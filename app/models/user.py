@@ -1,4 +1,4 @@
-from typing import List, Optional, TYPE_CHECKING
+from typing import List, Literal, Optional, TYPE_CHECKING
 from sqlmodel import Field, Relationship, SQLModel
 from .base import TimestampModel
 from datetime import datetime, date
@@ -106,10 +106,16 @@ class UserExtendedResponse(UserBasicResponse):
     city: Optional[str] = None
     avatar_file: Optional["FileResponse"] = None
 
+class UserCreateResponse(UserExtendedResponse):
+    # Only set when the user was created without a password: whether the email with the link
+    # to set one was "sent", "logged" (no [mail] configured) or "failed".
+    invite_email: Optional[Literal["sent", "logged", "failed"]] = None
+
 class UserCreate(SQLModel):
     name: str
     email: str
-    password: str
+    # Leave out to email the new user a link to set their own password.
+    password: Optional[str] = None
     birthdate: date
     address: str
     postalcode: str

@@ -14,6 +14,7 @@ from ..time_utils import now
 from ..permissions import *
 from ..file_utils import delete_file_from_disk, store_file
 from ..image_utils import compress_image
+from ..set_password import send_set_password_mail, unusable_password_hash
 import json
 
 # All user endpoints need authentication
@@ -176,19 +177,44 @@ async def upload_user_avatar(
         print(f"Avatar upload failed: {e}")
         raise HTTPException(status_code=500, detail="Failed to upload avatar")
 
-@router.post("", response_model=UserExtendedResponse)
+@router.post("", response_model=UserCreateResponse)
 async def create_user(data: UserCreate, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
+    """Without a password the account can't be logged into yet, and the user gets an email
+    with a link to set their password (POST /users/{id}/send-password-email sends it again)."""
     if not user_can(user_context.permissions, CREATE, "User"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
     
     t = now()
-    user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': hash_password(data.password)})
+    # OPEN DECISION: may the board set a password here, or should every new user get the email?
+    # For now both work: a password in the request is used, without one the user is invited.
+    # To always invite, ignore data.password here (and drop the field from NewUser.js).
+    password_hash = hash_password(data.password) if data.password else unusable_password_hash()
+    user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': password_hash})
     
     database.add(user)
     await database.commit()
     await database.refresh(user)
-     
-    return user
+
+    response = UserCreateResponse.model_validate(user)
+    if not data.password:
+        # The user exists either way; if the mail fails it can be sent again later.
+        response.invite_email = await send_set_password_mail(user, "invite")
+    return response
+
+@router.post("/{id}/send-password-email")
+async def send_password_email(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
+    """(Re)send the email with a link to set a password, e.g. when the first one expired."""
+    user = await database.get(User, id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not (user_can(user_context.permissions, EDIT_EXTENDED, "User", user)
+            or user_can(user_context.permissions, CREATE, "User")):
+        raise HTTPException(status.HTTP_403_FORBIDDEN)
+
+    result = await send_set_password_mail(user, "invite")
+    if result == "failed":
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="The email could not be sent.")
+    return {"detail": "Email sent.", "email": result}
 
 @router.get("/{id}/committees", response_model=list[CommitteePublicResponse])
 async def get_committees(id: int, database: Database):
