@@ -48,12 +48,13 @@ def create_token(user: User):
     e = datetime.now(timezone.utc) + timedelta(minutes=expires)
 
     # We will probably not use JWT token, but for now, give an empty token list
-    payload = {"sub": str(user.id), "scopes": [], "exp": int(e.timestamp())}
+    payload = {"sub": str(user.id), "scopes": [], "purpose": "access", "exp": int(e.timestamp())}
     
     token = jwt.encode(payload, secret, algorithm=algo)
     return token
 
 async def validate_token(token):
+    """Payload of a valid login token, else None."""
     secret = config["authentication"]["jwt"]["secret"]
     algo = config["authentication"]["jwt"]["algorithm"]
     try:
@@ -61,7 +62,12 @@ async def validate_token(token):
     except JWTError as e:
         print(e)
         return None
-    
+
+    # The same secret signs other tokens (e.g. set-password links); those must not log anyone in.
+    # Login tokens from before "purpose" existed have none.
+    if payload.get("purpose", "access") != "access":
+        return None
+
     return payload
 
 async def login(database, username, password):

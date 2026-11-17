@@ -32,6 +32,12 @@ expiration_minutes = 40320
 [authentication.refresh_token]
 expiration_minutes = 60
 
+# Optional: how long links to set a password stay valid (these are the defaults;
+# the final values haven't been decided yet).
+# [authentication.set_password_token]
+# invite_expiration_minutes = 2880   # new users, 48 hours
+# reset_expiration_minutes = 120     # "forgot password", 2 hours
+
 # Outgoing email (invites for new users, "forgot password").
 # These values are for the Mailpit container from docker-compose.yml: every mail
 # ends up in the inbox at http://localhost:8025, nothing is really sent.
