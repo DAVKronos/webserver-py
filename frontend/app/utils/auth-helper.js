@@ -36,18 +36,18 @@ function logout () {
   return http.post('/auth/logout', {})
 }
 
+// The backend emails a link to /users/reset_password?token=...
 function forgotPassword (email) {
-  const host = window && window.location && window.location.host // in case of server side rendering
-  const protocol = window && window.location && window.location.protocol // in case of server side rendering
-  return http.post('/auth/password', { email, redirect_url: `${protocol}//${host}/users/reset_password` })
+  return http.post('/auth/forgot-password', { email })
 }
 
 function changePassword (password, password_confirmation) {
   return http.put('/auth/password', { password, password_confirmation })
 }
 
-function resetPassword (password, password_confirmation, uid, client, access_token) {
-  return http.put('/auth/password', { password, password_confirmation })
+// token comes from the link in the email
+function resetPassword (token, password) {
+  return http.post('/auth/reset-password', { token, password })
 }
 
 const Can = createCanBoundTo(ability)

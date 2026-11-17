@@ -13,8 +13,8 @@ const UsersRouter = () => {
   return (
     <Switch>
       <PrivateRoute action='view' subject='User' exact path='/users' component={Users} />
-      {/* <Route exact path='/users/forgot_password' component={ForgotPasswordPage} />
-      <Route exact path='/users/reset_password' component={ResetPassword} /> */}
+      <Route exact path='/users/forgot_password' component={ForgotPasswordPage} />
+      <Route exact path='/users/reset_password' component={ResetPassword} />
       <PrivateRoute action='create' subject='User' path='/users/new' component={NewUser} />
       {/* <PrivateRoute action='editpassword' subject='User' path='/users/:id/password/edit' component={ChangePassword} /> */}
       <PrivateRoute action='edit' subject='User' path='/users/:id/edit' component={EditUser} />

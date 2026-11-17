@@ -153,9 +153,11 @@
     "kronosCloud": "Kronos cloud",
     "admin": "Admin",
     "forgotPassword": "Forgot password",
-    "resetPasswordSentMessage": "Password reset succesfull. An email is sent with instruction to proceed resetting your password.",
-    "resetPassword": "Reset password",
-    "incorrectCredentials": "Username or password incorrect."  
+    "resetPasswordSentMessage": "If an account with this email address exists, we have sent it a link to set a new password. Also check your spam folder.",
+    "resetPassword": "Send link",
+    "incorrectCredentials": "Username or password incorrect.",
+    "forgotPasswordExplanation": "Enter the email address of your account and we'll email you a link to set a new password.",
+    "resetPasswordFailedMessage": "Something went wrong. Please try again later."
   },
   "footer": {
     "sponsors": "Sponsors",
@@ -318,7 +320,19 @@
     "Committees": "Committees",
     "changePassword": "Change password",
     "changePasswordSentMessage": "Password has been changed.",
-    "unEqualPassword": "Passwords not the same"
+    "unEqualPassword": "Passwords not the same",
+    "setPassword": "Set password",
+    "newPassword": "New password",
+    "newPasswordConfirmation": "Repeat new password",
+    "passwordTooShort": "The password must be at least {{min}} characters long.",
+    "passwordRejected": "This password is not allowed. Use at least {{min}} characters (and not extremely long).",
+    "passwordSetMessage": "Your password has been set. You can now log in with your email address and new password via the menu at the top right.",
+    "toHomePage": "Go to the home page",
+    "invalidResetLink": "This link is invalid, has expired or has already been used.",
+    "requestNewLink": "Request a new link",
+    "somethingWentWrong": "Something went wrong. Please try again later.",
+    "newUserPasswordHint": "Optional: leave empty to email the new member a link to set their own password",
+    "inviteEmailFailed": "The member has been created, but the email with the link to set a password could not be sent."
   },
   "contactPage": {
     "title": "Send us a message"
@@ -498,7 +512,8 @@
       "unioncard_number": "Student number",
       "bank_account_number": "IBAN number",
       "joined_in": "Joined in (Year)",
-      "license_number": "AU license number"
+      "license_number": "AU license number",
+      "password": "Password"
     },
     "kronometer": {
       "name": "Name",
