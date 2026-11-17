@@ -11,6 +11,8 @@ FastAPI backend (`app/`) and React frontend (`frontend/`), run with Docker.
 
 The site runs at http://localhost:8000. Changes to the backend and frontend are picked up automatically; refresh the browser to see them.
 
+Emails the site sends (e.g. "forgot password") end up in Mailpit at http://localhost:8025 with the `[mail]` settings from `config.example.toml`. Without a `[mail]` section they are printed to the backend's log instead.
+
 # Debugging Python in VSCode
 Start with `docker compose -f docker-compose.yml -f docker-compose.dev.yml up`. The backend waits until a debugger attaches, using this `.vscode/launch.json` configuration:
 ```json
