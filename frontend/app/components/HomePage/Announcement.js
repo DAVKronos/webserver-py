@@ -1,59 +1,43 @@
-import React, { useState } from 'react'
+import React from 'react'
 import Spinner from '../Generic/Spinner'
 import { useQuery } from 'react-query'
 import { getCurrentAnnouncement } from './queries'
-import { Jumbotron, Button } from 'react-bootstrap'
+import { Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import { getLocalSettings, setLocalSettings } from '../../utils/local-settings'
 import { useTranslation } from 'react-i18next'
 
-function hideAnnouncement (id) {
-  const hiddenAnnouncements = getLocalSettings('hiddenAnnouncements') || []
-
-  hiddenAnnouncements.push(id)
-  setLocalSettings('hiddenAnnouncements', hiddenAnnouncements)
-}
-
 const Announcement = ({ announcement, isLoading }) => {
-  const [hidden, setHidden] = useState(false)
   const { t } = useTranslation('homepage')
-  if (hidden) {
-    return null
-  }
 
   if (isLoading) {
     return <Spinner />
   }
 
-  const onClick = () => {
-    hideAnnouncement(announcement.id)
-    setHidden(true)
-  }
+  // Photo as background of the banner (with a dark layer on top so the white text stays readable).
+  // No photo: the green gradient from .home-banner in App.scss.
+  const photo = announcement.photo_file?.path
+  const backgroundStyle = photo
+    ? { backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('${photo}')` } // size/position/fixed: .home-banner
+    : {}
 
   return (
-    <Jumbotron
-    style={{
-      marginTop: 10,
-      background: announcement.photo_file?.path
-        ? `#fff url('${announcement.photo_file.path}') no-repeat right top`
-        : '#fff'
-    }}
-  >
-    <h1>{announcement.title}</h1>
-    <p>{announcement.content}</p>
-    <p>
-      <Button to={announcement.url} as={Link}>{t('readMore')}</Button>
-      <Button onClick={onClick}>{t('hide')}</Button>
-    </p>
-  </Jumbotron>
+    <div
+      className='home-banner d-flex flex-column justify-content-center align-items-center mb-4 py-5 px-4 text-white text-center'
+      style={backgroundStyle}
+    >
+      {/* display-title = Bebas Neue (styles/_typography.scss) */}
+      <h1 className='display-title text-white'>{announcement.title}</h1>
+      <h6 className='mb-4'>{announcement.content}</h6>
+      <Button variant='primary' to={announcement.url} as={Link}>{t('readMore')}</Button>
+    </div>
   )
 }
 
 const AnnouncementWithData = () => {
-  const { isLoading, isError, data, error } = useQuery(['announcements', 'current'], getCurrentAnnouncement)
+  const { isLoading, data } = useQuery(['announcements', 'current'], getCurrentAnnouncement)
 
   const announcements = data
-  if (!announcements || announcements.length == 0) {
+  if (!announcements || announcements.length === 0) {
     return null
   }
 

@@ -36,7 +36,7 @@ const AgendaItemTypes = () => {
                 <td>{name}</td>
                 <td>
                   <Can I='update' an='Agendaitemtype'>
-                    <Button variant='warning' as={Link} to={`/agendaitemtypes/${id}/edit`}>{t('edit')}</Button>
+                    <Button size='sm' variant='warning' as={Link} to={`/agendaitemtypes/${id}/edit`}>{t('edit')}</Button>
                   </Can>
                 </td>
                 <td>

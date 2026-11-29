@@ -3,10 +3,9 @@ import ShortNewsItem from './ShortNewsItem'
 import NewsItemCarousel from './NewsItemCarousel'
 import { getNewsItems } from './queries'
 import DefaultSpinner from '../Generic/Spinner'
+import { sortNewsItems } from '../NewsItems/newsUtils'
 import { useQuery } from 'react-query'
-import { Button } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
-import { Can } from '../../utils/auth-helper'
 import { Link } from 'react-router-dom'
 
 const NewsItems = (props) => {
@@ -18,19 +17,15 @@ const NewsItems = (props) => {
   return (
     <div>
       {/* <NewsItemCarousel items={data.slice(0, 2)} /> */}
-      {data.sort(sort_newsItems).slice(0, 8).map(item => {
+      {sortNewsItems(data).slice(0, 4).map(item => {
         return <ShortNewsItem key={item.id} item={item} />
       })}
-      <Button as={Link} to='/newsitems'>{t('newsItemPage:morenews')}</Button>
-      <Can I='create' a='Newsitem'>
-        <Button as={Link} to='/newsitems/new'>{t('add')}  {t('homepage:newsitem')}s</Button>
-      </Can>
+      {/* Link to the news overview, right aligned, with space below */}
+      <div className='text-right pb-4'>
+        <Link to='/newsitems'>&gt;&gt;&gt; {t('homepage:viewAllNews')}</Link>
+      </div>
     </div>
   )
-}
-
-function sort_newsItems (a, b) {
-  return b.created_at - a.created_at
 }
 
 export default NewsItems

@@ -46,7 +46,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
   if (pageLayout) {
     return (
       <Row>
-        <Col md={{ span: 8, offset: 2 }}>
+        <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
           <div className='kronos-header'>
             <h1>{title}</h1>
           </div>
@@ -57,11 +57,11 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
         </Col>
         <Col md={2}>
           <AdminCard>
-            <Button block onClick={() => create()} disabled={creating}>
+            <Button size='sm' block onClick={() => create()} disabled={creating}>
               {creating && <DefaultSpinner inline size='sm' />}
               {!creating && t('create')}
             </Button>
-            <Button block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
+            <Button size='sm' block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
           </AdminCard>
         </Col>
       </Row>

@@ -17,7 +17,7 @@
 @import 'components/PhotoAlbums/PhotoAlbum';
 
 html {
-  font-size: 14px;
+  font-size: 16px; // base size: all rem values scale from this
 }
 
 body{
@@ -78,7 +78,7 @@ a {
 }
 
 .form-padding {
-  padding: 7px;
+  padding: 10px;
 }
 
 // Kronos header: green bar with three large Forest Green chevrons in the background, on the left.
@@ -175,4 +175,83 @@ a {
   width: auto;            // with the margin below: the pill doesn't touch the menu edges
   margin: 0 0.5rem;
   border-radius: 50rem;   // pill shape (visible on the active item)
+}
+
+// Homepage banner (components/HomePage/Announcement.js)
+.home-banner {
+  min-height: 80vh;
+  // Without a photo: Kronos green (top) to Forest Green (bottom).
+  // With a photo, the inline background-image (photo + dark layer) replaces this.
+  background-image: linear-gradient(to bottom, $kronos-green, $forest-green);
+  background-size: cover;
+  background-position: center bottom; // crop from the top, keep the bottom of the photo visible
+  background-repeat: no-repeat;
+  background-attachment: fixed; // background stays in place while the page scrolls
+
+  .display-title {
+    font-size: 10rem;
+    line-height: 1;
+  }
+
+  // Phones
+  @include media-breakpoint-down(sm) {
+    min-height: 50vh;
+    background-attachment: scroll; // fixed backgrounds are unreliable on phones (iOS ignores/zooms them)
+
+    .display-title {
+      font-size: 4.5rem;
+    }
+  }
+}
+
+// Textareas in edit/new forms (FormField, e.g. news/page content) start at 400px high instead of a few lines.
+// Users can still resize them (drag the corner); that overrides this height.
+// Small comment boxes elsewhere are not affected.
+.form-field-textarea {
+  height: 400px !important; // beats Bootstrap's `textarea.form-control { height: auto }`
+}
+
+// Tables (all Bootstrap .table): rounded with a light border like the cards, green header.
+// Colours (white bg, light green stripes, border colour) are set in styles/_variables.scss.
+.table {
+  border-collapse: separate; // needed for rounded corners (collapsed borders can't be rounded)
+  border-spacing: 0;
+  border: 1px solid $table-border-color;
+  border-radius: $card-border-radius;
+  overflow: hidden;
+
+  // Header: h6 style (Poppins Regular) in white on Kronos green
+  thead th {
+    background-color: $kronos-green;
+    color: $white;
+    border-color: $kronos-green;
+    border-bottom: none;
+    font-family: $headings-font-family;
+    font-weight: 400;
+    font-size: 1rem;
+  }
+
+  // Round the corner cells too, so their background follows the table's rounded corners
+  thead tr:first-child th:first-child,
+  tbody:first-child tr:first-child td:first-child { border-top-left-radius: $card-border-radius; }
+  thead tr:first-child th:last-child,
+  tbody:first-child tr:first-child td:last-child { border-top-right-radius: $card-border-radius; }
+  tbody tr:last-child td:first-child { border-bottom-left-radius: $card-border-radius; }
+  tbody tr:last-child td:last-child { border-bottom-right-radius: $card-border-radius; }
+
+  // No line above the first row (the table border is already there)
+  thead tr:first-child th,
+  tbody:first-child tr:first-child td {
+    border-top: none;
+  }
+}
+
+// Subtle link: looks like normal text, turns Kronos green on hover (e.g. names in the members table).
+.link-subtle {
+  color: inherit;
+
+  &:hover,
+  &:focus {
+    color: $kronos-green;
+  }
 }

@@ -6,12 +6,15 @@ import {
   createCommitteeMembership,
   getCommittee,
   getCommitteeMemberships,
-  removeCommitteeMembership
+  removeCommitteeMembership,
+  removeCommittee
 } from './queries'
 import DefaultSpinner from '../Generic/Spinner'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 import { FieldControl } from '../Generic/FormField'
 import { Can } from '../../utils/auth-helper'
+import { Link, useHistory } from 'react-router-dom'
+import AdminCard from '../Generic/AdminCard'
 
 import { getUsers } from '../Users/queries'
 import RemoveButton from '../Generic/RemoveButton'
@@ -111,6 +114,8 @@ const CommitteeMembershipRow = ({ membership, removeFunction }) => {
 function Committee (props) {
   const id = parseInt(props.match.params.id)
   const queryCache = useQueryCache()
+  const history = useHistory()
+  const { t } = useTranslation('generic')
 
   const { isLoading, data } = useQuery(
     ['committees', id],
@@ -132,6 +137,14 @@ function Committee (props) {
     return <h1>Committee not found</h1>
   }
 
+  // Remove the whole committee (Settings card), then back to the overview
+  const onClickRemoveCommittee = () => {
+    return removeCommittee(Committee.id).then(() => {
+      queryCache.invalidateQueries(['committees'], { exact: true })
+      history.push('/committees')
+    })
+  }
+
   const removeFunction = (membershipId) => {
     return removeCommitteeMembership(Committee.id, membershipId).then(() => {
       queryCache.invalidateQueries(
@@ -143,7 +156,14 @@ function Committee (props) {
 
   return (
     <Row>
-      <Col md={{ span: 8, offset: 2 }}>
+      {/* Left column: back to the committees overview, scrolled to this committee */}
+      <Col md={2}>
+        <Button variant='link' className='px-0' as={Link} to={`/committees#committee-${Committee.id}`}>
+          &lt;&lt;&lt; {t('committeePage:backToCommittees')}
+        </Button>
+      </Col>
+
+      <Col md={8} className='bg-white px-0'>
         <div className='kronos-header'>
           <h1>
             <MultiLanguageText nl={Committee.name_nl} en={Committee.name_en} />
@@ -189,6 +209,22 @@ function Committee (props) {
 
           {isMembershipsLoading && <DefaultSpinner />}
         </div>
+      </Col>
+
+      {/* Settings card on the side, like the news and info pages */}
+      <Col md={2}>
+        <Can I='update' a='Committee'>
+          <AdminCard>
+            <Button size='sm' variant='warning' block as={Link} to={`/committees/${Committee.id}/edit`}>
+              {t('edit')}
+            </Button>
+            <Can I='delete' a='Committee'>
+              <RemoveButton size='sm' block onRemove={onClickRemoveCommittee}>
+                {t('remove')}
+              </RemoveButton>
+            </Can>
+          </AdminCard>
+        </Can>
       </Col>
     </Row>
   )

@@ -1,4 +1,19 @@
 {
+  "admin": {
+    "approveNews": "Approve news items",
+    "infoPages": "Info pages",
+    "banners": "Banners",
+    "pageTitleNl": "Page title (NL)",
+    "pageTitleEn": "Page title (EN)",
+    "menu": "Menu",
+    "public": "Public",
+    "highlight": "Highlight",
+    "actions": "Actions",
+    "view": "View",
+    "title": "Title",
+    "author": "Author",
+    "lastChanged": "Last changed"
+  },
   "generic": {
     "confirmRemove": "Are you sure you want to delete this item?",
     "adminPage": "Admin page",
@@ -24,6 +39,9 @@
     "comment": "Leave a comment here"
   },
   "homepage": {
+    "latestNews": "Latest news",
+    "addNewsItem": "Add new article",
+    "viewAllNews": "View all news items",
     "readMore": "Read more",
     "birthdays": "Birthdays",
     "news": "News",
@@ -32,9 +50,11 @@
     "cookiesMessage": "Cookies help us deliver our services. By using our services, you agree to our use of cookies."
   },
   "navigation": {
+    "news": "News",
+    "members": "Members",
     "association": "Association",
     "trainings": "Training",
-    "matches": "Matches",
+    "matches": "Competitions",
     "agenda": "Agenda",
     "results": "Results",
     "photos": "Photos",
@@ -88,6 +108,9 @@
     "eventPage": "Event page"
   },
   "committeePage": {
+    "backToCommittees": "Back to committees",
+    "viewMore": "View more",
+    "noMembers": "No members yet",
     "headerText": "Kronos committees",
     "pageDescription": "Below you can find an overview af all the current committees of Kronos.",
     "name": "Name"
@@ -100,6 +123,19 @@
     "delete": "Delete"
   },
   "userpage": {
+    "backToMembers": "Back to members",
+    "studentNo": "S-no.",
+    "auNo": "AU-no.",
+    "filterOptions": "Filter options:",
+    "search": "Search:",
+    "searchPlaceholder": "Name or email",
+    "allMembers": "All members",
+    "name": "Name",
+    "birthday": "Birthday",
+    "auNumber": "AU-number",
+    "actions": "Action",
+    "view": "View",
+    "noResults": "No members found",
     "email": "Email",
     "phone": "Phone",
     "membership": "Membership",
@@ -167,6 +203,14 @@
     "women": "Women"
   },
   "newsItemPage": {
+    "continueToYear": "Continue to {{year}} ({{count}})",
+    "filterOptions": "Filter options:",
+    "allYears": "All news items",
+    "loadMore": "Load more",
+    "showingCount": "Showing {{shown}} of {{total}} news items",
+    "backToNews": "Back to news",
+    "previousItem": "Previous news item",
+    "nextItem": "Next news item",
     "news": "News",
     "morenews": "More Newsitems",
     "newsitem": "Newsitem",

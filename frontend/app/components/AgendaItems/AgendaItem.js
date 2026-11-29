@@ -52,7 +52,7 @@ function AgendaItem (props) {
 
         <Col md={4} className='d-flex'>
           <Can I='edit' this={subject('Agendaitem', agendaItem)}>
-            <Button
+            <Button size='sm'
               variant='warning' className='align-self-center' as={Link}
               to={`/agendaitems/${id}/edit`}
             >{t('edit')}

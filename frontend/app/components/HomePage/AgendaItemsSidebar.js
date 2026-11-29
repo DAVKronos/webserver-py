@@ -17,7 +17,7 @@ function AgendaItemsSideBar () {
 
   return (
     <Card className='side-panel'>
-      <Card.Header>Agenda</Card.Header>
+      <Card.Header><h6 className='mb-0'>Agenda</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

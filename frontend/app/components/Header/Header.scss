@@ -11,7 +11,11 @@
   padding: 0 1rem;
   .navbar-nav .nav-link {
     color: #ffffff;
-    padding: 1rem;
+    // Highlight block is a rounded pill like the buttons/dropdown items.
+    // 0.4rem margin + 0.6rem padding = same bar height as the old 1rem padding.
+    padding: 0.6rem 1rem;
+    margin: 0.4rem 0;
+    border-radius: 50rem;
 
     // Menu text in h6 style (Poppins Regular) for more clarity, at button size (1rem).
     // Done in CSS rather than with <h6> tags: a heading element inside a link/button isn't valid HTML.
@@ -121,14 +125,21 @@
 }
 
 #navbar-kronos .nav-link.dropdown-toggle:has(.navbar-avatar) {
-  padding-top: 0.6rem;      // keep the bar height the same as with text links
-  padding-bottom: 0.6rem;
+  padding-top: 0.2rem;      // keep the bar height the same as the text links (0.6rem padding + 0.4rem margin)
+  padding-bottom: 0.2rem;
 }
 
 // Highlighted pages as light buttons in the nav bar (NavBar.js)
+// Wrapper around the highlighted page buttons: buttons in a row with space between them,
+// and space before the Login button / profile picture
+#navbar-kronos .nav-highlight-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 0.75rem;
+}
+
 #navbar-kronos .nav-highlight-btn {
-  align-self: center;
-  // Spacing: between the buttons via `.btn + .btn` (App.scss); the user menu's own padding gives room on the right
 
   // No focus glow after clicking
   &:focus,
@@ -136,23 +147,22 @@
     box-shadow: none;
   }
 
-  // Button of the page you're on: not grey (hover stays Bootstrap's grey)
-  &.active:not(:hover) {
+  // Hover and the page you're on: stays white, text turns Kronos green
+  &:hover,
+  &.active,
+  &:active {
     background-color: $white;
     border-color: $white;
-    color: $body-color;
-
-    // To test Old Green instead, swap the three lines above for:
-    // background-color: $old-green;
-    // border-color: $old-green;
-    // color: $forest-green;
+    color: $kronos-green;
   }
 }
 
-// In the collapsed (mobile) menu: full width, with some space between
+// In the collapsed (mobile) menu: buttons below each other, full width, with space between
 @include media-breakpoint-down(md) {
-  #navbar-kronos .nav-highlight-btn {
-    margin: 0.25rem 0;
+  #navbar-kronos .nav-highlight-group {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0.5rem 0;
   }
 }
 
@@ -169,5 +179,79 @@
     .btn {
       flex: 1;  // NL and ENG equally wide
     }
+  }
+}
+
+// Mobile menu button: white circle with Kronos green stripes (stripe colour: $navbar-dark-toggler-icon-bg).
+// Only below the lg breakpoint: on desktop Bootstrap hides the button, and a `display` here would show it again.
+@include media-breakpoint-down(md) {
+  #navbar-kronos .navbar-toggler {
+    // Same height as the menu buttons: one line of text + 0.6rem padding above and below
+    width: calc(1rem * #{$headings-line-height} + 1.2rem);
+    height: calc(1rem * #{$headings-line-height} + 1.2rem);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $white;
+    border: none;
+    border-radius: 50%;
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 0 0.2rem rgba($white, 0.5);
+    }
+  }
+}
+
+// User menu (Login button / profile picture)
+#navbar-kronos .user-menu {
+  // Profile picture: no highlight block behind it...
+  > .nav-link:has(.navbar-avatar) {
+    &:hover,
+    &:focus,
+    &.active {
+      background-color: transparent;
+    }
+  }
+
+  // ...instead the photo gets a bit darker, only on hover
+  .navbar-avatar {
+    transition: filter 0.2s ease;
+  }
+
+  > .nav-link:hover .navbar-avatar {
+    filter: brightness(0.8);
+  }
+
+  // Logged out: "Login" as a white outlined (pill) button
+  &.user-menu--login > .nav-link {
+    border: 1px solid $white;
+    border-radius: 50rem;
+    padding: 0.35rem 1rem;
+    margin: 0.4rem 0;
+
+    &:hover,
+    &:focus {
+      background-color: $white;
+      color: $kronos-green;
+    }
+  }
+}
+
+// Collapsed (mobile) menu: user menu on the right, its dropdown content full width
+@include media-breakpoint-down(md) {
+  #navbar-kronos .user-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;   // Login button / profile picture on the right
+
+    .dropdown-menu {
+      align-self: stretch;   // ...but the opened menu uses the full width
+    }
+  }
+
+  #navbar-kronos .login-menu {
+    width: 100%;
   }
 }

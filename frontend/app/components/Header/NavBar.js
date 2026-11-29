@@ -1,11 +1,14 @@
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { Nav, Navbar, NavDropdown, Container, Button } from 'react-bootstrap'
 import { NavLink } from 'react-router-dom'
 import UserMenu from './LoginMenu'
 import { useQuery } from 'react-query'
 import { getPages } from './queries'
 import { useTranslation } from 'react-i18next'
-// import LanguageSwitch from './LanguageSwitch' // replaced by LanguageToggle in the user dropdown
+import { BsBoxArrowUpRight } from 'react-icons/bs'
+import { authContext } from '../../utils/AuthContext'
+// import LanguageSwitch from './LanguageSwitch' // replaced by NavLanguageSwitch
+import NavLanguageSwitch from './NavLanguageSwitch'
 import logo from '../../images/kronos-logo-icon.svg'
 import MultiLanguageText from "../Generic/MultiLanguageText";
 
@@ -38,39 +41,62 @@ const NavBar = () => {
   const { isLoading, isError, data } = useQuery('pages', getPages)
   const { t } = useTranslation('navigation')
   const pages = data || []
+  const { user } = useContext(authContext)
+  const memberPages = getPageLinksForMenu(pages, 'Leden')
   return (
     <Navbar id='navbar-kronos' expand='lg' variant='dark' collapseOnSelect>
-      <Container>
+      {/* When brand + menu don't fit on one line, the menu wraps to a second line by itself
+          (flexbox wrap). justify-content-center then centres the brand alone on the first line.
+          On one line nothing changes: the menu grows to fill the space, so the brand stays on the left.
+          flex-wrap is needed because Bootstrap sets `flex-wrap: nowrap` on the container from the lg breakpoint. */}
+      <Container className='flex-wrap justify-content-center'>
       <Navbar.Brand as={NavLink} to='/' href='/' exact>
         <img src={logo} alt='' className='navbar-brand-logo' />
         D.A.V. Kronos
       </Navbar.Brand>
+      {/* NL | EN on mobile: outside the collapsible menu, next to the menu button (hidden from lg) */}
+      <NavLanguageSwitch className='d-flex d-lg-none ml-auto mr-3' />
       <Navbar.Toggle aria-controls='basic-navbar-nav' />
       <Navbar.Collapse id='basic-navbar-nav' className='flex-wrap'>
         <Nav>
+          {/* Association: agenda, committees, association pages, photos */}
           <NavDropdown title={t('association')} id='basic-nav-dropdown'>
+            <NavDropdown.Item as={NavLink} to='/agendaitems'>{t('agenda')}</NavDropdown.Item>
+            <NavDropdown.Item as={NavLink} to='/newsitems'>{t('news')}</NavDropdown.Item>
             <NavDropdown.Item as={NavLink} to='/Committees' /* href='/Committees' */>{t('committees')}</NavDropdown.Item>
             {getPageLinksForMenu(pages, 'Vereniging')}
-            <NavDropdown.Item as={NavLink} to='/documents' /* href='/documents ' */>{t('documents')}</NavDropdown.Item>
+            <NavDropdown.Item as={NavLink} to='/photoalbums'>{t('photos')}</NavDropdown.Item>
+            {/* Documents moved to the user dropdown (LoginMenu.js) */}
           </NavDropdown>
           <NavDropdown title={t('trainings')} id='basic-nav-dropdown'>
             {getPageLinksForMenu(pages, 'Trainingen')}
           </NavDropdown>
           <NavDropdown title={t('matches')} id='basic-nav-dropdown'>
-            <NavDropdown.Item target='_blank' href='http://www.campusloop.nl'>Campusloop</NavDropdown.Item>
-            <NavDropdown.Item target='_blank' href='http://jkg.kronos.nl'>Johan Knaap Games</NavDropdown.Item>
-            <NavDropdown.Item target='_blank' href='http://nsk.kronos.nl'>NSK Kronos</NavDropdown.Item>
-            <NavDropdown.Item target='_blank' href='http://beermile.kronos.nl'>Beermile</NavDropdown.Item>
+            {/* External sites: icon in front, open in a new tab */}
+            <NavDropdown.Item target='_blank' rel='noopener noreferrer' href='http://www.campusloop.nl'><BsBoxArrowUpRight /> Campusloop</NavDropdown.Item>
+            <NavDropdown.Item target='_blank' rel='noopener noreferrer' href='http://jkg.kronos.nl'><BsBoxArrowUpRight /> Johan Knaap Games</NavDropdown.Item>
+            <NavDropdown.Item target='_blank' rel='noopener noreferrer' href='http://nsk.kronos.nl'><BsBoxArrowUpRight /> NSK Kronos</NavDropdown.Item>
+            <NavDropdown.Item target='_blank' rel='noopener noreferrer' href='http://beermile.kronos.nl'><BsBoxArrowUpRight /> Beermile</NavDropdown.Item>
             {getPageLinksForMenu(pages, 'Wedstrijden')}
           </NavDropdown>
-          <Nav.Link as={NavLink} to='/agendaitems' /* href='/agendaitems' */>{t('agenda')}</Nav.Link>
-          <Nav.Link as={NavLink} to='/photoalbums' /* href='/photoalbums' */>{t('photos')}</Nav.Link>
+          {/* Agenda and Photos moved into the Association dropdown */}
+          {/* Members: only for logged-in members, with the pages whose menu item is "Leden" */}
+          {user && memberPages.length > 0 && (
+            <NavDropdown title={t('members')} id='members-nav-dropdown'>
+              {memberPages}
+            </NavDropdown>
+          )}
 
         </Nav>
         <Nav className='ml-auto'>
-          {getHighlightPages(pages)}
+          {/* Group around the highlighted page buttons: spacing between them via gap (Header.scss) */}
+          <div className='nav-highlight-group'>
+            {getHighlightPages(pages)}
+          </div>
           {/* "Users" link moved to the user dropdown (LoginMenu.js) */}
           <UserMenu />
+          {/* NL | EN on larger screens: right of the user menu (hidden on mobile) */}
+          <NavLanguageSwitch className='d-none d-lg-flex ml-3' />
           {/* <LanguageSwitch /> */}
         </Nav>
       </Navbar.Collapse>

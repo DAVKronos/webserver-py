@@ -37,7 +37,7 @@ const PageComponent = ({ page, isLoading }) => {
 
   return (
     <Row>
-      <Col md={{ span: 8, offset: 2 }}>
+      <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
       <div className='kronos-header'>
       <h1><MultiLanguageText nl={page.page_title_nl} en={page.page_title_en} /></h1></div>
       
@@ -51,11 +51,11 @@ const PageComponent = ({ page, isLoading }) => {
         {/* Only shown to people who may edit this page */}
         <Can I='update' this={subject('Page', page)}>
           <AdminCard>
-            <Button variant='warning' block as={Link} to={`/pages/${page.id}/edit`}>
+            <Button size='sm' variant='warning' block as={Link} to={`/pages/${page.id}/edit`}>
               {t('edit')}
             </Button>
             <Can I='delete' this={subject('Page', page)}>
-              <RemoveButton variant='danger' block onRemove={onClickRemove}>
+              <RemoveButton size='sm' variant='danger' block onRemove={onClickRemove}>
                 {t('remove')}
               </RemoveButton>
             </Can>

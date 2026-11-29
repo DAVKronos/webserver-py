@@ -3,7 +3,7 @@ import { Alert, Button, Form, NavDropdown, Image, Col } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { login as loginRequest, logout as logoutRequest, Can } from '../../utils/auth-helper'
 import { authContext } from '../../utils/AuthContext'
-import { BsPersonFill, BsBoxArrowRight, BsFillCloudFill, BsFillGearFill } from 'react-icons/bs'
+import { BsPersonFill, BsPeopleFill, BsFillCloudFill, BsFillGearFill, BsFolderFill } from 'react-icons/bs'
 import DefaultSpinner from '../Generic/Spinner'
 import { NavLink, Link, useHistory } from 'react-router-dom'
 import missingAvatar from '../../images/avatar-missing.png'
@@ -54,7 +54,8 @@ const LoginMenu = () => {
           }}
         />
       </Form.Group>
-      <Form.Group controlId='formBasicCheckbox'>
+      {/* Remember me: right aligned */}
+      <Form.Group controlId='formBasicCheckbox' className='d-flex justify-content-end'>
         <Form.Check
           type='checkbox' label={t('rememberMe')} checked={rememberMe} onChange={() => {
             setRememberMe(!rememberMe)
@@ -64,13 +65,13 @@ const LoginMenu = () => {
 
       <Form.Row>
         <Col>
-          <Button variant='primary' type='submit'>
+          <Button variant='primary' type='submit' block>
             {t('login')}
           </Button>
         </Col>
       </Form.Row>
       <Form.Row>
-        <Col>
+        <Col className='text-center mt-2'>
           <Link to='/users/forgot_password'>{t('forgotPassword')}</Link>
         </Col>
       </Form.Row>
@@ -93,15 +94,23 @@ const LoggedInMenu = ({ user }) => {
     <>
       <div className='logged-in-menu'>
         <Image src={user.avatar_file?.path} roundedCircle />
-        <h3>{firstName}</h3>
+        <h4>{firstName}</h4>
       </div>
 
-      <NavDropdown.Item as={NavLink} to={`/users/${user.id}`}><BsPersonFill /> {firstName}&apos;s stek</NavDropdown.Item>
+      <NavDropdown.Item as={NavLink} to={`/users/${user.id}`}><BsPersonFill /> {t('myProfile')}</NavDropdown.Item>
+      <Can I='view' a='User'>
+        <NavDropdown.Item as={NavLink} to='/users' exact><BsPeopleFill /> {t('navigation:users')}</NavDropdown.Item>
+      </Can>
       <NavDropdown.Item active={false} target='_blank' href='https://cloud.kronos.nl'><BsFillCloudFill /> {t('kronosCloud')}</NavDropdown.Item>
+      <NavDropdown.Item as={NavLink} to='/documents'><BsFolderFill /> {t('navigation:documents')}</NavDropdown.Item>
       <Can I='manage' this='all'>
         <NavDropdown.Item as={NavLink} to='/admin'><BsFillGearFill /> {t('admin')}</NavDropdown.Item>
       </Can>
-      <NavDropdown.Item onClick={onClickLogout}><BsBoxArrowRight /> {t('logout')}</NavDropdown.Item>
+      <NavDropdown.Divider />
+      {/* Log out button (language switch is now in the nav bar) */}
+      <div className='dropdown-actions'>
+        <Button variant='danger' onClick={onClickLogout}>{t('logout')}</Button>
+      </div>
     </>
   )
 }
@@ -121,13 +130,13 @@ const UserMenu = () => {
       />
     )
     return (
-      <NavDropdown title={dropdownTitle} id='basic-nav-dropdown' alignRight>
+      <NavDropdown title={dropdownTitle} id='basic-nav-dropdown' alignRight className='user-menu'>
         <LoggedInMenu user={user} />
       </NavDropdown>
     )
   }
   return (
-    <NavDropdown title='Login' id='basic-nav-dropdown' alignRight>
+    <NavDropdown title='Login' id='basic-nav-dropdown' alignRight className='user-menu user-menu--login'>
       <LoginMenu />
     </NavDropdown>
   )

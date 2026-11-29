@@ -11,6 +11,22 @@
 }
 
 @font-face {
+  font-family: 'Lato';
+  src: url('./styles/fonts/Lato-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lato';
+  src: url('./styles/fonts/Lato-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Poppins';
   src: url('./styles/fonts/Poppins-Regular.ttf') format('truetype');
   font-weight: 400;

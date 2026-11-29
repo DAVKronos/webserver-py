@@ -1,4 +1,19 @@
 {
+  "admin": {
+    "approveNews": "Nieuwsitems goedkeuren",
+    "infoPages": "Informatiepagina's",
+    "banners": "Banners",
+    "pageTitleNl": "Paginatitel (NL)",
+    "pageTitleEn": "Paginatitel (EN)",
+    "menu": "Menu",
+    "public": "Openbaar",
+    "highlight": "Uitgelicht",
+    "actions": "Acties",
+    "view": "Bekijk",
+    "title": "Titel",
+    "author": "Auteur",
+    "lastChanged": "Laatst gewijzigd"
+  },
   "generic": {
     "confirmRemove": "Weet je zeker dat je dit item wilt verwijderen?",
     "adminPage": "Beheerpagina",
@@ -24,6 +39,9 @@
     "comment": "Laat hier een reactie achter"
   },
   "homepage": {
+    "latestNews": "Laatste nieuws",
+    "addNewsItem": "Nieuw artikel toevoegen",
+    "viewAllNews": "Bekijk alle nieuwsberichten",
     "readMore": "Lees meer",
     "birthdays": "Verjaardagen",
     "news": "Nieuws",
@@ -32,6 +50,8 @@
     "cookiesMessage": "Wij maken gebruik van cookies voor onze service. Bezoek je onze website dan ga je akkoord met de cookies."
   },
   "navigation": {
+    "news": "Nieuws",
+    "members": "Leden",
     "association" : "Vereniging",
     "trainings": "Trainingen",
     "matches": "Wedstrijden",
@@ -85,6 +105,9 @@
     "eventPage": "Evenementpagina"
   },
   "committeePage": {
+    "backToCommittees": "Terug naar commissies",
+    "viewMore": "Bekijk meer",
+    "noMembers": "Nog geen leden",
     "headerText": "Commissies van Kronos",
     "pageDescription": "Onderstaand treft u een overzicht aan van de huidige commissies van Kronos.",
     "name": "Naam"
@@ -97,6 +120,19 @@
     "delete": "Verwijderen"
   },
   "userpage": {
+    "backToMembers": "Terug naar leden",
+    "studentNo": "S-nr.",
+    "auNo": "AU-nr.",
+    "filterOptions": "Filteropties:",
+    "search": "Zoeken:",
+    "searchPlaceholder": "Naam of e-mail",
+    "allMembers": "Alle leden",
+    "name": "Naam",
+    "birthday": "Verjaardag",
+    "auNumber": "AU-nummer",
+    "actions": "Acties",
+    "view": "Bekijk",
+    "noResults": "Geen leden gevonden",
     "email": "Mail",
     "phone": "Tel.",
     "membership": "Lidmaatschap",
@@ -164,6 +200,14 @@
     "women": "Vrouwen"
   },
   "newsItemPage": {
+    "continueToYear": "Verder naar {{year}} ({{count}})",
+    "filterOptions": "Filteropties:",
+    "allYears": "Alle nieuwsberichten",
+    "loadMore": "Meer laden",
+    "showingCount": "{{shown}} van {{total}} nieuwsberichten",
+    "backToNews": "Terug naar nieuws",
+    "previousItem": "Vorig nieuwsbericht",
+    "nextItem": "Volgend nieuwsbericht",
     "news": "Nieuws",
     "morenews": "Meer Nieuwsitems",
     "readMore": "Lees meer",

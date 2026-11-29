@@ -21,7 +21,7 @@ const ListObjectsComponent = ({
           {columns.map((column) => {
             return <th key={column}>{t(`models:${modelName}.${column}`)}</th>
           })}
-          <th colSpan={2}>Acties</th>
+          <th colSpan={2}>{t('admin:actions')}</th>
         </tr>
       </thead>
       <tbody>
@@ -48,7 +48,7 @@ const ListObjectsComponent = ({
                     as={Link}
                     to={`${baseUrl}/${object.id}/edit`}
                   >
-                    Bewerk
+                    {t('edit')}
                   </Button>
                 </td>
                 <td>
@@ -63,7 +63,7 @@ const ListObjectsComponent = ({
                         <DefaultSpinner inline size='sm' />
                         )
                       : (
-                          'Verwijder'
+                          t('remove')
                         )}
                   </RemoveButton>
                 </td>

@@ -50,3 +50,13 @@ $btn-border-radius:    50rem;
 $btn-border-radius-sm: 50rem;
 $btn-border-radius-lg: 50rem;
 $btn-padding-x:        1.1rem;
+
+// ---------- Tables ----------
+$table-bg:           $white;                    // white instead of transparent (the grey page showed through)
+$table-accent-bg:    rgba($kronos-green, 0.06); // striped rows: very light green instead of light grey
+$table-hover-bg:     rgba($kronos-green, 0.12); // hover (tables with `hover`): a bit stronger green
+$table-border-color: #e3e8e5;                   // light border, slightly green-tinted grey
+
+// ---------- Navbar ----------
+// Mobile menu button (hamburger): Kronos green stripes (%23009245 = #009245); the white circle is in Header.scss
+$navbar-dark-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3e%3cpath stroke='%23009245' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");

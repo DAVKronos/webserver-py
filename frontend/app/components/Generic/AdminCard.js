@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 const AdminCard = ({ children }) => {
   const { t } = useTranslation('generic')
   return (
-    <Card className='mt-5'>
+    <Card className='mt-5 mb-5'>
       <Card.Header><h6 className='mb-0'>{t('settings')}</h6></Card.Header>
       <Card.Body>{children}</Card.Body>
     </Card>

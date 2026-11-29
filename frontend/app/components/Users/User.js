@@ -9,6 +9,7 @@ import { subject } from '@casl/ability'
 
 import { Link, useHistory } from 'react-router-dom'
 import missingAvatar from '../../images/avatar-missing.png'
+import AdminCard from '../Generic/AdminCard'
 
 import './User.scss'
 
@@ -32,7 +33,16 @@ const User = (props) => {
 
   return (
     <Row>
-      <Col md={{ span: 8, offset: 2 }}>
+      {/* Left column: back to the members overview, scrolled to this member */}
+      <Col md={2}>
+        <Can I='view' a='User'>
+          <Button variant='link' className='px-0' as={Link} to={`/users#user-${user.id}`}>
+            &lt;&lt;&lt; {t('backToMembers')}
+          </Button>
+        </Can>
+      </Col>
+
+      <Col md={8} className='bg-white px-0'>
         <div className='kronos-header user-header'>
           <h1>{user.name}</h1>
           {/* Profile picture: circle, its centre on the bottom edge of the header */}
@@ -114,15 +124,18 @@ const User = (props) => {
               )
             : <p>-</p>}
 
-          {/* Settings at the bottom of the content */}
-          <Can I='edit' this={subject('User', user)}>
-            <hr />
-            <h6>{t('generic:settings')}</h6>
-            <Button variant='warning' as={Link} to={`/users/${user.id}/edit`}>
+        </div>
+      </Col>
+
+      {/* Settings card on the side, like the news, info and committee pages */}
+      <Col md={2}>
+        <Can I='edit' this={subject('User', user)}>
+          <AdminCard>
+            <Button size='sm' variant='warning' block as={Link} to={`/users/${user.id}/edit`}>
               {t('generic:edit')}
             </Button>
-          </Can>
-        </div>
+          </AdminCard>
+        </Can>
       </Col>
     </Row>
   )

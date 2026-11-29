@@ -25,7 +25,7 @@ const UserBirthdays = () => {
 
   return (
     <Card className='side-panel'>
-      <Card.Header>{t('birthdays')}</Card.Header>
+      <Card.Header><h6 className='mb-0'>{t('birthdays')}</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

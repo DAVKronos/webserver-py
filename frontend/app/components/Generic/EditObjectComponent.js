@@ -48,7 +48,7 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
   if (pageLayout) {
     return (
       <Row>
-        <Col md={{ span: 8, offset: 2 }}>
+        <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
           {message && <Alert variant='success' dismissible onClose={() => setMessage('')}>{message}</Alert>}
           <div className='kronos-header'>
             <h1>{title}</h1>
@@ -59,11 +59,11 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
         </Col>
         <Col md={2}>
           <AdminCard>
-            <Button block onClick={() => update()} disabled={saving}>
+            <Button size='sm' block onClick={() => update()} disabled={saving}>
               {saving && <DefaultSpinner inline size='sm' />}
               {!saving && t('save')}
             </Button>
-            <Button block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
+            <Button size='sm' block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
           </AdminCard>
         </Col>
       </Row>
