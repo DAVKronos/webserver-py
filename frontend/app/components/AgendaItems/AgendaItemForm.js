@@ -49,7 +49,7 @@ const agendaItemFields = [{
   type: 'datetime',
   conditionField: 'can_subscribe'
 }, {
-  name: 'max_subscription',
+  name: 'max_subscriptions',
   type: 'number',
   conditionField: 'can_subscribe'
 }]

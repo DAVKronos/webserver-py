@@ -256,7 +256,7 @@
       "name_nl": "Name (Dutch)",
       "name_en": "Name (English)",
       "date": "Date",
-      "agendaitemtype_id": "Agenda item type",
+      "agendaitem_type_id": "Agenda item type",
       "is_internal": "Internal",
       "description_nl": "Description (Dutch)",
       "description_en": "Description (English)",
@@ -265,7 +265,7 @@
       "committee_id": "Committee",
       "can_subscribe": "Subscription",
       "subscription_deadline": "Subscription deadline",
-      "max_subscription": "Maximum subscriptions"
+      "max_subscriptions": "Maximum subscriptions"
     },
     "newsitem": {
       "title_nl": "Title (Dutch)",

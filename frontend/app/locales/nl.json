@@ -253,7 +253,7 @@
       "name_nl": "Naam (Nederlands)",
       "name_en": "Naam (Engels)",
       "date": "Datum",
-      "agendaitemtype_id": "Agenda item type",
+      "agendaitem_type_id": "Agendaitemtype",
       "is_internal": "Intern",
       "description_nl": "Beschrijving (Nederlands)",
       "description_en": "Beschrijving (Engels)",
@@ -262,7 +262,7 @@
       "committee_id": "Commissie",
       "can_subscribe": "Inschrijven",
       "subscription_deadline": "Inschrijfdeadline",
-      "max_subscription": "Maximum inschrijvingen"
+      "max_subscriptions": "Maximum inschrijvingen"
     },
     "newsitem": {
       "title_nl": "Kop (Nederlands)",
