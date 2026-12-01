@@ -1,11 +1,38 @@
-from fastapi import APIRouter, HTTPException
+from datetime import date as Date
+from pathlib import Path, PurePosixPath
+from typing import Annotated
+from fastapi import APIRouter, Depends, File as UploadFileField, Form, HTTPException, UploadFile, status
+from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
+from ..authentication import get_current_user
 from ..dependencies import Database
-from ..models.documents import Folder, Document
-from ..models.files import File, FileResponse
+from ..models.documents import Folder, Document, DocumentResponse
+from ..file_utils import store_file
+from ..permissions import CREATE, UserContext, user_can
+from ..time_utils import now
 
 router = APIRouter()
+DOCUMENT_DIR = Path("static/documents")
+
+
+def _document_response(document: Document) -> DocumentResponse:
+    if not document.file:
+        raise HTTPException(status_code=404, detail="Document file not found")
+
+    file = document.file
+    return DocumentResponse(
+        id=document.id,
+        name=document.name,
+        date=document.date,
+        public=document.is_public,
+        file_id=document.file_id,
+        folder_id=document.folder_id,
+        path=file.path,
+        file_name=PurePosixPath(file.path.replace("\\", "/")).name,
+        content_type=file.content_type or "application/octet-stream",
+        file_size=file.file_size,
+    )
 
 # -------------------------
 # FOLDERS
@@ -36,35 +63,69 @@ async def get_subfolders(id: int, database: Database):
 # FILES 
 # -------------------------
 
-@router.get("/documents", response_model=list[FileResponse])
-async def get_all_files(database: Database):
-    query = select(File).order_by(File.path.desc())
+@router.get("/documents", response_model=list[DocumentResponse])
+async def get_all_documents(database: Database):
+    query = select(Document).options(selectinload(Document.file)).order_by(Document.date.desc())
     result = await database.exec(query)
-    return result.all()
+    return [_document_response(document) for document in result.all()]
 
 
+@router.post("/documents", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
+async def create_document(
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+    name: str = Form(..., alias="document[name]"),
+    document_date: Date = Form(..., alias="document[date]"),
+    is_public: bool = Form(..., alias="document[public]"),
+    folder_id: int = Form(..., alias="document[folder_id]"),
+    uploaded_file: UploadFile = UploadFileField(..., alias="document[file]"),
+):
+    if not user_can(user_context.permissions, CREATE, "File"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
 
-@router.get("/documents/{id}", response_model=FileResponse)
+    folder = await database.get(Folder, folder_id)
+    if not folder:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Folder not found")
+
+    stored_file = await store_file(database, uploaded_file, DOCUMENT_DIR)
+    timestamp = now()
+    document = Document(
+        name=name,
+        date=document_date,
+        is_public=is_public,
+        file_id=stored_file.id,
+        folder_id=folder_id,
+        created_at=timestamp,
+        updated_at=timestamp,
+    )
+    database.add(document)
+    await database.commit()
+    await database.refresh(document)
+    document.file = stored_file
+    return _document_response(document)
+
+
+@router.get("/documents/{id}", response_model=DocumentResponse)
 async def get_document_by_id(id: int, database: Database):
-    query = select(File).where(File.id == id)
+    query = select(Document).where(Document.id == id).options(selectinload(Document.file))
     result = await database.exec(query)
-    file = result.first()
+    document = result.first()
 
-    if not file:
-        raise HTTPException(status_code=404, detail="File not found")
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
 
-    return file
+    return _document_response(document)
 
 
 # ✅ GET FILES BY FOLDER (via Document link table)
-@router.get("/folders/{id}/documents", response_model=list[FileResponse])
+@router.get("/folders/{id}/documents", response_model=list[DocumentResponse])
 async def get_files_by_folder(id: int, database: Database):
     query = (
-        select(File)
-        .join(Document, Document.file_id == File.id)
+        select(Document)
         .where(Document.folder_id == id)
-        .order_by(File.path.desc())
+        .options(selectinload(Document.file))
+        .order_by(Document.date.desc())
     )
 
     result = await database.exec(query)
-    return result.all()
+    return [_document_response(document) for document in result.all()]

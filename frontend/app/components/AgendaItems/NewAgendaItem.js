@@ -20,6 +20,7 @@ const NewAgendaItem = () => {
       createFunction={createAgendaitem}
       onSuccess={onSuccess}
       initialValues={{ date: new Date() }}
+      requiredFields={['name_nl', 'name_en', 'agendaitem_type_id', 'date', 'committee_id']}
     />
   )
 }

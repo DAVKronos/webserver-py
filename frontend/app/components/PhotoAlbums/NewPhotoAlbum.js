@@ -19,6 +19,8 @@ const NewPhotoAlbum = () => {
       createFunction={createPhotoAlbum}
       onSuccess={onSuccess}
       FormComponent={PhotoAlbumForm}
+      initialValues={{ is_public: false, event_date: new Date() }}
+      requiredFields={['name_nl', 'name_en', 'is_public', 'event_date']}
     />
   )
 }

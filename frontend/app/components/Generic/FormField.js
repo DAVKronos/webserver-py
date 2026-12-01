@@ -13,22 +13,27 @@ import { langFromLocale } from '../../utils/date-format'
 registerLocale('nl', nl)
 registerLocale('en', en)
 
-const FormField = ({ modelName, fieldName, value, setValue, type, ...props }) => {
+const FormField = ({ modelName, fieldName, value, setValue, type, required, ...props }) => {
   return (
     <Form.Group as={Row} controlId={fieldName}>
       <Form.Label column sm='2'>
-        <FieldLabel modelName={modelName} fieldName={fieldName} />
+        <FieldLabel modelName={modelName} fieldName={fieldName} required={required} />
       </Form.Label>
       <Col sm='10'>
-        <FieldControl setValue={setValue} value={value} type={type} {...props} />
+        <FieldControl setValue={setValue} value={value} type={type} required={required} {...props} />
       </Col>
     </Form.Group>
   )
 }
 
-const FieldLabel = ({ modelName, fieldName }) => {
+const FieldLabel = ({ modelName, fieldName, required }) => {
   const { t } = useTranslation('models')
-  return t(`${modelName}.${fieldName}`)
+  return (
+    <>
+      {t(`${modelName}.${fieldName}`)}
+      {required && <span className='text-danger' aria-hidden='true'> *</span>}
+    </>
+  )
 }
 
 const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, ...props }) => {

@@ -40,6 +40,7 @@ const agendaItemFields = [{
 }, {
   name: 'committee_id',
   type: 'reference',
+  required: true,
   itemQuery: userId => [['committees'], getCommittees, { enabled: userId }]
 }, {
   name: 'can_subscribe',

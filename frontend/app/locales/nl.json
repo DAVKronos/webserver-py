@@ -27,6 +27,10 @@
     "cancel": "Annuleren",
     "empty": "Leeg",
     "create": "Aanmaken",
+    "error": "Fout",
+    "close": "Sluiten",
+    "missingFields": "Vul de volgende verplichte velden in: {{fields}}",
+    "savedSuccessfully": "Wijzigingen opgeslagen",
     "new": "Nieuw",
     "not_found": "Not found",
     "previous": "Vorige",
@@ -232,6 +236,8 @@
       "newsItem_plural": "Nieuws items",
       "page": "Pagina",
       "page_plural": "Pagina's",
+      "document": "Document",
+      "document_plural": "Documenten",
       "photoAlbum": "Fotoalbum",
       "photoAlbum_plural": "Fotoalbums",
       "mailingList": "Mailing lijst",
@@ -346,6 +352,13 @@
       "joined_in": "Lid sinds"
     },
     "kronometer": {
+      "name": "Naam",
+      "date": "Datum",
+      "public": "Publiek",
+      "folder_id": "Bovenliggende map",
+      "file": "Bestand"
+    },
+    "document": {
       "name": "Naam",
       "date": "Datum",
       "public": "Publiek",

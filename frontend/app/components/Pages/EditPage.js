@@ -37,6 +37,7 @@ const EditPage = ({ page }) => {
       onSuccess={onSuccess}
       pageLayout
       FormComponent={PageForm}
+      requiredFields={['page_title_nl', 'page_title_en', 'content_nl', 'content_en']}
     />
   )
 }

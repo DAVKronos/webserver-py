@@ -59,7 +59,7 @@ class AgendaItemCreate(SQLModel):
     date: datetime
     location: Optional[str] = None
     agendaitem_type_id: int = Field(foreign_key="agendaitem_types.id")
-    committee_id: Optional[int] = Field(default=None, foreign_key="committees.id")
+    committee_id: int = Field(foreign_key="committees.id")
     is_internal: bool = False
     url: Optional[str] = None
     can_subscribe: bool =False
