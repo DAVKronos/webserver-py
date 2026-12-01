@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactMarkdown from 'react-markdown'
+import Markdown from '../Generic/Markdown'
 import { Button, Card, Col, Row } from 'react-bootstrap'
 import { AgendaItemTypeName } from './AgendaItemType'
 import { BsGeoAlt, BsClock, BsList, BsLink } from 'react-icons/bs'
@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { subject } from '@casl/ability'
 import SubscriptionsCard from './Components/SubscriptionsCard'
 import AgendaItemEventsCard from './Components/AgendaItemEventsCard'
+import RemoveButton from '../Generic/RemoveButton'
 
 function AgendaItem (props) {
   const { t, i18n } = useTranslation('generic')
@@ -40,7 +41,7 @@ function AgendaItem (props) {
   const date = new Date(agendaItem.date)
 
   const renderDescription = (text) => {
-    return <ReactMarkdown>{text}</ReactMarkdown>
+    return <Markdown>{text}</Markdown>
   }
   return (
     <>
@@ -51,16 +52,16 @@ function AgendaItem (props) {
 
         <Col md={4} className='d-flex'>
           <Can I='edit' this={subject('Agendaitem', agendaItem)}>
-            <Button
+            <Button size='sm'
               variant='warning' className='align-self-center' as={Link}
               to={`/agendaitems/${id}/edit`}
             >{t('edit')}
             </Button>
           </Can>
           <Can I='delete' this={subject('Agendaitem', agendaItem)}>
-            <Button variant='danger' className='align-self-center' onClick={onClickRemove}>
+            <RemoveButton variant='danger' className='align-self-center' onRemove={onClickRemove}>
               {t('remove')}
-            </Button>
+            </RemoveButton>
           </Can>
 
         </Col>

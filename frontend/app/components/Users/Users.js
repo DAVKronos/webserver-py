@@ -1,148 +1,209 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Nav, Col, Row, Image, FormControl, Button } from 'react-bootstrap'
-import { format } from '../../utils/date-format'
+import React, { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { Image, Form, Button, Table } from 'react-bootstrap'
 import { useQuery } from 'react-query'
-import { getUsers, getUserTypes } from './queries'
 import { useTranslation } from 'react-i18next'
+import { BsPlusLg, BsCaretUpFill, BsCaretDownFill } from 'react-icons/bs'
+import { subject } from '@casl/ability'
+import { getUsers, getUserTypes } from './queries'
+import { format } from '../../utils/date-format'
 import DefaultSpinner from '../Generic/Spinner'
 import { Can } from '../../utils/auth-helper'
 import missingAvatar from '../../images/avatar-missing.png'
 
-function UserTypesFilter ({ filter, onChangeFilter }) {
-  const { t, i18n } = useTranslation('generic')
-  const { isLoading, isError, data, error } = useQuery('usertypes', getUserTypes)
-  const lang = i18n.language
-  return (
-    <Nav variant='pills'>
-      <Nav.Item key='all'>
-        <Nav.Link active={filter == null} onClick={() => onChangeFilter(null)}>
-          {t('allItems')}
-        </Nav.Link>
-      </Nav.Item>
-      {data && data.map(userType => {
-        return (
-          <Nav.Item key={userType.id}>
-            <Nav.Link
-              active={filter === userType.id}
-              onClick={() => onChangeFilter(userType.id)}
-            >
-              {i18n.language === 'nl' ? userType && userType.name : userType && userType.name_en}
-            </Nav.Link>
-          </Nav.Item>
-        )
-      })}
-    </Nav>
-  )
-}
-
-function LetterFilter ({ filter, onChangeFilter, alpha_params }) {
-  return (
-    <Nav variant='tabs'>
-      {alpha_params && alpha_params.map(letter => {
-        return (
-          <Nav.Item key={alpha_params.indexOf(letter)}>
-            <Nav.Link
-              active={filter === letter}
-              onClick={() => onChangeFilter(letter)}
-            >
-              {letter}
-            </Nav.Link>
-          </Nav.Item>
-        )
-      })}
-    </Nav>
-  )
+// Sortable columns: how to read the value to sort on
+const sortValues = {
+  name: user => user.name || '',
+  birthdate: user => (user.birthdate ? new Date(user.birthdate).getTime() : 0),
+  email: user => user.email || ''
 }
 
 const Users = () => {
   const { t, i18n } = useTranslation('userpage')
-  const lang = i18n.language
-  const [filter, setFilter] = useState(null)
-  const [lfilter, setlFilter] = useState(null)
-  const [nameFilter, setNameFilter] = useState('')
+  const lang = i18n.language?.startsWith('nl') ? 'nl' : 'en'
 
-  let { isLoading, isError, data: users } = useQuery('users', getUsers)
-  if (isLoading) {
-    return <DefaultSpinner />
-  }
+  const { isLoading, data: users = [] } = useQuery('users', getUsers)
+  const location = useLocation()
 
-  const names = users.map(item => item.name)
-  let alpha_params = names.map(name => name.charAt(0).normalize('NFD').replace(/([\u0300-\u036f]|[^0-9a-zA-Z])/g, '').toUpperCase())
-  alpha_params = [...new Set(alpha_params)].sort()
-
-  const onChangeFilter = (newFilter) => {
-    if (filter !== newFilter) {
-      setFilter(newFilter)
+  // Coming back from a profile (#user-123): scroll that member's row into view
+  useEffect(() => {
+    if (!isLoading && location.hash) {
+      const row = document.getElementById(location.hash.slice(1))
+      if (row) row.scrollIntoView({ block: 'center' })
     }
-  }
-  const onChangeLfilter = (newFilter) => {
-    if (lfilter !== newFilter) {
-      setlFilter(newFilter)
-    } else {
-      setlFilter(null)
-    }
+  }, [isLoading, location.hash])
+  const { data: userTypes = [] } = useQuery('usertypes', getUserTypes)
+
+  const [typeFilter, setTypeFilter] = useState('')
+  const [search, setSearch] = useState('')
+  const [sort, setSort] = useState({ column: 'name', ascending: true }) // default: name A-Z
+
+  const userTypeName = (userType) => (lang === 'nl' ? (userType.name_nl || userType.name) : (userType.name_en || userType.name))
+
+  // Number of members per user type, for the dropdown
+  const countPerType = users.reduce((counts, user) => {
+    counts[user.user_type_id] = (counts[user.user_type_id] || 0) + 1
+    return counts
+  }, {})
+
+  // Filter (type + search on name/email), then sort
+  const query = search.trim().toLowerCase()
+  const shownUsers = users
+    .filter(user => !typeFilter || String(user.user_type_id) === typeFilter)
+    .filter(user => !query ||
+      (user.name || '').toLowerCase().includes(query) ||
+      (user.email || '').toLowerCase().includes(query))
+    .sort((a, b) => {
+      const getValue = sortValues[sort.column]
+      const x = getValue(a)
+      const y = getValue(b)
+      const result = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), lang)
+      return sort.ascending ? result : -result
+    })
+
+  // Click on a column header: sort on it, click again to reverse
+  const onClickSort = (column) => {
+    setSort(current => ({
+      column,
+      ascending: current.column === column ? !current.ascending : true
+    }))
   }
 
-  if (users && filter) {
-    users = users.filter(user => user.user_type_id === filter)
-  }
-  if (users && lfilter) {
-    users = users.filter((user) => user.name.startsWith(lfilter))
-  }
-  if (users && nameFilter) {
-    users = users.filter(user => user.name.toLowerCase().indexOf(nameFilter.toLowerCase()) >= 0)
-  }
+  // Header cell that can be clicked to sort
+  const SortHeader = ({ column, children }) => (
+    <th
+      onClick={() => onClickSort(column)}
+      className='text-nowrap'
+      style={{ cursor: 'pointer', userSelect: 'none' }}
+      aria-sort={sort.column === column ? (sort.ascending ? 'ascending' : 'descending') : 'none'}
+    >
+      {children}{' '}
+      {sort.column === column && (sort.ascending ? <BsCaretUpFill /> : <BsCaretDownFill />)}
+    </th>
+  )
 
-  
   return (
     <>
-      <h1>{t('kronauts')}</h1>
-      <Row className='row-margin'>
-        <Col md={12}>
-          <UserTypesFilter filter={filter} onChangeFilter={onChangeFilter} />
-        </Col>
-      </Row>
-      <Row className='row-margin'>
-        <Col md={9}>
-          <LetterFilter filter={lfilter} onChangeFilter={onChangeLfilter} alpha_params={alpha_params} />
-        </Col>
-        <Col md={3}>
-          <FormControl className='mr-sm-1' type='text' placeholder='Name' value={nameFilter} onChange={(event) => setNameFilter(event.target.value)} />
+      {/* Title with the "new member" button on the right */}
+      <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
+        <h1 className='m-0'>{t('kronauts')}</h1>
+        <Can I='create' a='User'>
+          <Button size='sm' variant='warning' as={Link} to='/users/new'>
+            <BsPlusLg />{' '}
+            {t('generic:addModel', { model: t('models:modelNames.user', { count: 1 }) })}
+          </Button>
+        </Can>
+      </div>
 
-        </Col>
-      </Row>
-      <Row className='row-margin'>
-        <Col md={12}>
-          <Row>
-            {isLoading && <DefaultSpinner />}
-            {users && users.map(user => {
-              return (
-                <Col key={user.id} sm={6} md={3}>
-                  <Link to={`/users/${user.id}`} className='user'>
-                    <div className='thumbnail'>
-                      <figure>
-                        {user.avatar_file && <Image src={user.avatar_file.path}/>}
-                        {!user.avatar_file && <Image src={missingAvatar}/>}
-                        <figcaption>{user.name}</figcaption>
-                      </figure>
-                    </div>
+      {/* Filter options + search, on one line */}
+      <div className='d-flex flex-wrap align-items-center mb-3'>
+        <h6 className='mb-0 mr-2'>{t('filterOptions')}</h6>
+        <Form.Control
+          as='select'
+          className='w-auto mr-4 mb-2 mb-md-0'
+          value={typeFilter}
+          onChange={e => setTypeFilter(e.target.value)}
+        >
+          <option value=''>{t('allMembers')} ({users.length})</option>
+          {userTypes.map(userType => (
+            <option key={userType.id} value={userType.id}>
+              {userTypeName(userType)} ({countPerType[userType.id] || 0})
+            </option>
+          ))}
+        </Form.Control>
+
+        <h6 className='mb-0 mr-2'>{t('search')}</h6>
+        <Form.Control
+          type='search'
+          className='w-auto flex-grow-1'
+          placeholder={t('searchPlaceholder')}
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+        />
+      </div>
+
+      {isLoading && <DefaultSpinner />}
+
+      {!isLoading && (
+        <Table striped responsive size='sm' className='mb-5'>
+          <thead>
+            <tr>
+              <th />
+              {/* Sortable: name, birthday, email */}
+              <SortHeader column='name'>{t('name')}</SortHeader>
+              <SortHeader column='birthdate'>{t('birthday')}</SortHeader>
+              <SortHeader column='email'>{t('email')}</SortHeader>
+              <th className='text-nowrap'>{t('phone')}</th>
+              <Can I='view.extended' this='User'>
+                <th className='text-nowrap'>{t('address')}</th>
+                <th className='text-nowrap'>{t('studentNo')}</th>
+                <th className='text-nowrap'>{t('auNo')}</th>
+              </Can>
+              <Can I='edit' a='User'>
+                <th className='text-nowrap'>{t('actions')}</th>
+              </Can>
+            </tr>
+          </thead>
+          <tbody>
+            {shownUsers.map(user => (
+              <tr key={user.id} id={`user-${user.id}`}>
+                <td className='align-middle text-center'>
+                  {/* Photo and name both link to the profile (green on hover: .link-subtle in App.scss) */}
+                  <Link to={`/users/${user.id}`} className='link-subtle'>
+                    <Image
+                      src={user.avatar_file?.path || missingAvatar}
+                      alt=''
+                      roundedCircle
+                      style={{ width: 36, height: 36, objectFit: 'cover' }}
+                    />
                   </Link>
-                </Col>
-              )
-            })}
-          </Row>
-        </Col>
-        <Col>
-          <Can I='create' a='User'>
-            <Button as={Link} to='/users/new'>
-              {t('generic:addModel', {
-                model: t('models:modelNames.user', { count: 0 })
-              })}
-            </Button>
-          </Can>
-        </Col>
-      </Row>
+                </td>
+                <td className='align-middle'>
+                  <Link to={`/users/${user.id}`} className='link-subtle'>{user.name}</Link>
+                </td>
+                <td className='align-middle'>{user.birthdate ? format(user.birthdate, 'P', lang) : '-'}</td>
+                {/* Email may only wrap right after the @ (<wbr />), and only when needed */}
+                <td className='align-middle'>
+                  {user.email
+                    ? (
+                      <a href={`mailto:${user.email}`}>
+                        {user.email.includes('@')
+                          ? <>{user.email.split('@')[0]}@<wbr />{user.email.split('@').slice(1).join('@')}</>
+                          : user.email}
+                      </a>
+                      )
+                    : '-'}
+                </td>
+                {/* Phone number may wrap, so this column can be narrow */}
+                <td className='align-middle text-break'>{user.phonenumber || '-'}</td>
+                <Can I='view.extended' this='User'>
+                  <td className='align-middle text-break'>
+                    {user.address || user.city
+                      ? `${user.address || ''}, ${user.postalcode || ''} ${user.city || ''}`
+                      : '-'}
+                  </td>
+                  <td className='align-middle'>{user.unioncard_number || '-'}</td>
+                  <td className='align-middle'>{user.license_number || '-'}</td>
+                </Can>
+                <Can I='edit' a='User'>
+                  <td className='align-middle text-nowrap'>
+                    <Can I='edit' this={subject('User', user)}>
+                      <Button size='sm' variant='warning' as={Link} to={`/users/${user.id}/edit`}>
+                        {t('generic:edit')}
+                      </Button>
+                    </Can>
+                  </td>
+                </Can>
+              </tr>
+            ))}
+            {shownUsers.length === 0 && (
+              <tr>
+                <td colSpan={10} className='text-center text-muted'>{t('noResults')}</td>
+              </tr>
+            )}
+          </tbody>
+        </Table>
+      )}
     </>
   )
 }

@@ -58,6 +58,7 @@ const EditCommittee = ({ committee }) => {
       objectName='committee'
       updateFunction={updateCommittee}
       onSuccess={onSuccess}
+      pageLayout
       FormComponent={CommitteeForm}
     />
   )

@@ -154,7 +154,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     }
     return <Form.Control type='text' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'textarea') {
-    return <Form.Control as='textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
+    return <Form.Control as='textarea' className='form-field-textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'number') {
     return <Form.Control type='number' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'file') {

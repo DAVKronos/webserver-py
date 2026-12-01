@@ -1,43 +1,131 @@
-import React from 'react'
-import {getNewsItems} from "../HomePage/queries";
-import {useQuery} from 'react-query'
-import {useTranslation} from 'react-i18next'
-import {Button, Col, Row} from 'react-bootstrap'
-import {Link} from 'react-router-dom'
-import DefaultSpinner from "../Generic/Spinner";
-import Paginate from "../Generic/Paginate";
-import ShortNewsItem from "./ShortNewsItem";
-import {Can} from "../../utils/auth-helper";
+import React, { useEffect } from 'react'
+import { getNewsItems } from '../HomePage/queries'
+import { useQuery } from 'react-query'
+import { useTranslation } from 'react-i18next'
+import { Button, Col, Row, Form } from 'react-bootstrap'
+import { Link, useHistory, useLocation } from 'react-router-dom'
+import { BsPlusLg } from 'react-icons/bs'
+import DefaultSpinner from '../Generic/Spinner'
+import { Can } from '../../utils/auth-helper'
+import NewsCard from '../HomePage/ShortNewsItem' // same card as on the homepage
+import { NEWS_STEP, sortNewsItems, newsYear, saveListSearch } from './newsUtils'
 
 const NewsItems = () => {
-    const {isLoading, isError, data, error} = useQuery('newsitems', getNewsItems)
-    const {t} = useTranslation('newsItemPage')
+  const { isLoading, data } = useQuery('newsitems', getNewsItems)
+  const { t } = useTranslation('newsItemPage')
+  const history = useHistory()
+  const location = useLocation()
 
-    return (
-        <>
-            <Row>
-                <Col lg={12}>
-                    <h1>{t('news')}</h1>
-                </Col>
-            </Row>
-            <Row>
-                <Col lg={12}>
-                    {isLoading && <DefaultSpinner/>}
-                    {data && data.length > 0 && <Paginate data={data} itemsPerPage={8} colSize={{lg: 8}}
-                                                          Item={({item}) => <ShortNewsItem item={item}/>}/>}
-                </Col>
-            </Row>
-            <Row>
-                <Col lg={12}>
-                    <Can I='create' a='Newsitem'>
-                        <Button as={Link} to='/newsitems/new'>
-                            {t('new')}
-                        </Button>
-                    </Can>
-                </Col>
-            </Row>
-        </>
-    )
+  // Filter and number of shown items live in the URL (?year=2025&show=24),
+  // so the back button, refreshing and sharing a link keep the same list.
+  const params = new URLSearchParams(location.search)
+  const year = params.get('year') || ''
+  const show = parseInt(params.get('show')) || NEWS_STEP
+
+  const setParams = (newYear, newShow) => {
+    const p = new URLSearchParams()
+    if (newYear) p.set('year', newYear)
+    if (newShow > NEWS_STEP) p.set('show', newShow)
+    const query = p.toString()
+    history.replace(`/newsitems${query ? `?${query}` : ''}`)
+  }
+
+  // Remember the list state for "Back to all news" on the article page
+  useEffect(() => {
+    saveListSearch(location.search)
+  }, [location.search])
+
+  // Coming back from an article (#news-123): scroll that card into view
+  useEffect(() => {
+    if (data && location.hash) {
+      const el = document.getElementById(location.hash.slice(1))
+      if (el) el.scrollIntoView({ block: 'center' })
+    }
+  }, [data, location.hash])
+
+  const allItems = sortNewsItems(data || [])
+
+  // Stats for the dropdown: number of items per year, newest year first
+  const countsPerYear = allItems.reduce((counts, item) => {
+    const y = newsYear(item)
+    counts[y] = (counts[y] || 0) + 1
+    return counts
+  }, {})
+  const years = Object.keys(countsPerYear).sort((a, b) => b - a)
+
+  const filtered = year ? allItems.filter(item => String(newsYear(item)) === year) : allItems
+  const visible = filtered.slice(0, show)
+
+  // When a year is selected: the next older year that has news (years are sorted newest first)
+  const olderYear = year ? years.find(y => Number(y) < Number(year)) : null
+
+  // Switch the filter to the older year and start at the top of the page
+  const continueToOlderYear = () => {
+    setParams(olderYear, NEWS_STEP)
+    window.scrollTo(0, 0)
+  }
+
+  return (
+    <Row>
+      <Col md={{ span: 8, offset: 2 }}>
+        {/* Title with the "add new article" button on the right */}
+        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0'>{t('news')}</h1>
+          <Can I='create' a='Newsitem'>
+            <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
+              <BsPlusLg />{' '}{t('homepage:addNewsItem')}
+            </Button>
+          </Can>
+        </div>
+
+        {/* Filters (more can be added here later) */}
+        <h6>{t('filterOptions')}</h6>
+        <Form.Group controlId='newsYearFilter'>
+          <Form.Control
+            as='select'
+            value={year}
+            onChange={e => setParams(e.target.value, NEWS_STEP)}
+            disabled={isLoading}
+          >
+            <option value=''>{t('allYears')} ({allItems.length})</option>
+            {years.map(y => (
+              <option key={y} value={y}>{y} ({countsPerYear[y]})</option>
+            ))}
+          </Form.Control>
+        </Form.Group>
+
+        {isLoading && <DefaultSpinner />}
+
+        {/* News cards, same as on the homepage. The id is used to scroll back to an article. */}
+        {visible.map(item => (
+          <div key={item.id} id={`news-${item.id}`}>
+            <NewsCard item={item} />
+          </div>
+        ))}
+
+        {/* Load more + how many are shown */}
+        {!isLoading && (
+          <div className='text-center mb-5'>
+            <p className='text-muted'>
+              {t('showingCount', { shown: visible.length, total: filtered.length })}
+            </p>
+            {visible.length < filtered.length
+              ? (
+                <Button variant='primary' onClick={() => setParams(year, show + NEWS_STEP)}>
+                  {t('loadMore')}
+                </Button>
+                )
+              : olderYear && (
+                // Year finished: continue with the next older year
+                <Button variant='primary' onClick={continueToOlderYear}>
+                  {t('continueToYear', { year: olderYear, count: countsPerYear[olderYear] })} &gt;&gt;&gt;
+                </Button>
+              )}
+          </div>
+        )}
+      </Col>
+    </Row>
+  )
 }
 
 export default NewsItems

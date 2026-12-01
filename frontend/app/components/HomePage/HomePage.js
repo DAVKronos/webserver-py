@@ -1,23 +1,33 @@
 import React from 'react'
-import { Row, Col } from 'react-bootstrap'
+import { Row, Col, Button } from 'react-bootstrap'
 import NewsItems from './HomePageNewsItems'
 import AgendaItemsSidebar from './AgendaItemsSidebar'
 import StravaSidebar from './StravaSidebar'
 import UserBirthdays from './UserBirthdays'
 import { useTranslation } from 'react-i18next'
 import { Can } from '../../utils/auth-helper'
-import Announcement from './Announcement'
+import { Link } from 'react-router-dom'
+import { BsPlusLg } from 'react-icons/bs'
 
 
 const HomePage = () => {
   const { t } = useTranslation('homepage')
   return (
     <>
+      {/* Heading in its own row, so the news cards and the agenda cards below start at the same height */}
       <Row>
-        <Col md={12}>
-          <Announcement />
+        <Col md={8}>
+          {/* Title with the "new article" button on the right, in line with it */}
+          <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
+            <h1 className='m-0'><Link to='/newsitems'>{t('latestNews')}</Link></h1>
+            <Can I='create' a='Newsitem'>
+              <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
+                <BsPlusLg />{' '}
+                {t('addNewsItem')}
+              </Button>
+            </Can>
+          </div>
         </Col>
-        <Col><h1>{t('news')}</h1></Col>
       </Row>
       <Row>
         <Col md={8}>

@@ -1,0 +1,62 @@
+// Bootstrap overrides. This file MUST be imported BEFORE Bootstrap in App.scss:
+// Bootstrap only uses its own defaults for variables that aren't set yet.
+@import 'colors';
+
+// ---------- Theme colours ----------
+$primary:   $kronos-green;
+$secondary: $old-green;
+$success:   $old-green;
+$danger:    $track-red;   // Bootstrap calls "error" danger
+// $warning and $info: Bootstrap defaults (yellow / blue)
+
+// Extra brand colours as theme colours. This generates classes like
+// .btn-forest-green, .bg-track-red, .text-old-green, .badge-kronos-green, .alert-forest-green
+$theme-colors: (
+  'kronos-green': $kronos-green,
+  'forest-green': $forest-green,
+  'track-red':    $track-red,
+  'old-green':    $old-green
+);
+
+// ---------- Fonts ----------
+$font-stack-fallback: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+$font-family-sans-serif: 'Lato', $font-stack-fallback;      // body text, <p>
+$headings-font-family:   'Poppins', $font-stack-fallback;   // h1-h6
+$headings-font-weight:   600;                                // odd headings; even ones are set to 400 in _typography.scss
+$btn-font-family:        'Poppins', $font-stack-fallback;   // buttons
+$btn-font-weight:        400;
+$font-family-display:    'Bebas Neue', 'Poppins', sans-serif; // own variable, used by .display-title
+
+// Heading sizes in pairs: h1 = h2, h3 = h4, h5 = h6
+$h1-font-size: 2.25rem;
+$h2-font-size: 2.25rem;
+$h3-font-size: 1.75rem;
+$h4-font-size: 1.75rem;
+$h5-font-size: 1.25rem;
+$h6-font-size: 1.25rem;
+
+// ---------- Cards ----------
+$card-border-radius: 15px;   // all Bootstrap cards (inner radius for images/headers follows automatically)
+$dropdown-border-radius: 15px; // all dropdown menus, same rounding as the cards
+$modal-content-border-radius: $card-border-radius; // pop-ups (e.g. remove confirmation), same rounding as the cards
+$dropdown-link-hover-bg: transparent;      // no grey background on hover...
+$dropdown-link-hover-color: $kronos-green; // ...the text turns green (primary) instead
+$dropdown-item-padding-x: 1rem;       // + 0.5rem margin in App.scss = text stays 1.5rem from the edge
+
+// ---------- Buttons ----------
+// Pill-shaped buttons; small and large buttons keep Bootstrap's own proportions
+$btn-border-radius:    50rem;
+$btn-border-radius-sm: 50rem;
+$btn-border-radius-lg: 50rem;
+$btn-padding-x:        1.1rem;
+
+// ---------- Tables ----------
+$table-bg:           $white;                    // white instead of transparent (the grey page showed through)
+$table-accent-bg:    rgba($kronos-green, 0.06); // striped rows: very light green instead of light grey
+$table-hover-bg:     rgba($kronos-green, 0.12); // hover (tables with `hover`): a bit stronger green
+$table-border-color: #e3e8e5;                   // light border, slightly green-tinted grey
+
+// ---------- Navbar ----------
+// Mobile menu button (hamburger): Kronos green stripes (%23009245 = #009245); the white circle is in Header.scss
+$navbar-dark-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3e%3cpath stroke='%23009245' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
