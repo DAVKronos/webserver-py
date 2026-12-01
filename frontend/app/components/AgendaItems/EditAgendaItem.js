@@ -33,6 +33,7 @@ const EditAgendaItem = ({ agendaItem }) => {
       updateFunction={updateAgendaitem}
       onSuccess={onSuccess}
       FormComponent={AgendaItemForm}
+      requiredFields={['name_nl', 'name_en', 'agendaitem_type_id', 'date', 'committee_id']}
     />
   )
 }

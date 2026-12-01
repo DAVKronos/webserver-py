@@ -38,7 +38,11 @@ function convertToFormData (objectName, data) {
   const formData = new FormData()
   Object.keys(data).forEach((field) => {
     if (data[field] !== undefined && data[field] !== null) {
-      formData.append(`${objectName}[${field}]`, data[field])
+      const value = data[field]
+      const formValue = value instanceof Date
+        ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+        : value
+      formData.append(`${objectName}[${field}]`, formValue)
     }
   })
   return formData
@@ -49,10 +53,41 @@ function restCall (url, params = {}, method = 'get') {
   return http.request({ method, ...params, url: `${API_HOST}/${url}` })
 }
 
+function getApiErrorMessage (error) {
+  const data = error?.response?.data
+  if (data) {
+    if (typeof data.detail === 'string') {
+      return data.detail
+    }
+    if (Array.isArray(data.detail) && data.detail.length) {
+      return data.detail.map(item => {
+        const field = Array.isArray(item.loc) ? item.loc.filter(part => part !== 'body').join('.') : null
+        return field ? `${field}: ${item.msg || 'Invalid value'}` : (item.msg || 'Invalid value')
+      }).join(', ')
+    }
+    if (typeof data.message === 'string') {
+      return data.message
+    }
+    if (Array.isArray(data.message) && data.message.length) {
+      return data.message.join(', ')
+    }
+    if (typeof data === 'string') {
+      return data
+    }
+  }
+
+  if (error?.request) {
+    return 'Could not contact the server. Please try again.'
+  }
+
+  return error?.message || 'Something went wrong. Please try again.'
+}
+
 export {
   http,
   restCall,
   API_HOST,
   convertToFormData,
-  setUnauthorizedHandler
+  setUnauthorizedHandler,
+  getApiErrorMessage
 }

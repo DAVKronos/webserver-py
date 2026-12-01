@@ -27,6 +27,10 @@
     "cancel": "Cancel",
     "empty": "Empty",
     "create": "Create",
+    "error": "Error",
+    "close": "Close",
+    "missingFields": "Please fill in these required fields: {{fields}}",
+    "savedSuccessfully": "Changes saved",
     "new": "New",
     "not_found": "Not found",
     "previous": "Previous",
@@ -235,6 +239,8 @@
       "newsItem_plural": "News items",
       "page": "Page",
       "page_plural": "Pages",
+      "document": "Document",
+      "document_plural": "Documents",
       "photoAlbum": "Photo album",
       "photoAlbum_plural": "Photo albums",
       "mailingList": "Mailing list",
@@ -256,7 +262,7 @@
       "name_nl": "Name (Dutch)",
       "name_en": "Name (English)",
       "date": "Date",
-      "agendaitemtype_id": "Agenda item type",
+      "agendaitem_type_id": "Agenda item type",
       "is_internal": "Internal",
       "description_nl": "Description (Dutch)",
       "description_en": "Description (English)",
@@ -265,7 +271,7 @@
       "committee_id": "Committee",
       "can_subscribe": "Subscription",
       "subscription_deadline": "Subscription deadline",
-      "max_subscription": "Maximum subscriptions"
+      "max_subscriptions": "Maximum subscriptions"
     },
     "newsitem": {
       "title_nl": "Title (Dutch)",
@@ -347,6 +353,13 @@
       "joined_in": "Joined in"
     },
     "kronometer": {
+      "name": "Name",
+      "date": "Date",
+      "public": "Public",
+      "folder_id": "Parent folder",
+      "file": "File"
+    },
+    "document": {
       "name": "Name",
       "date": "Date",
       "public": "Public",

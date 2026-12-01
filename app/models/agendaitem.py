@@ -58,7 +58,8 @@ class AgendaItemCreate(SQLModel):
     description_en: Optional[str] = None
     date: datetime
     location: Optional[str] = None
-    committee_id: Optional[int] = Field(default=None, foreign_key="committees.id")
+    agendaitem_type_id: int = Field(foreign_key="agendaitem_types.id")
+    committee_id: int = Field(foreign_key="committees.id")
     is_internal: bool = False
     url: Optional[str] = None
     can_subscribe: bool =False
@@ -72,6 +73,7 @@ class AgendaItemUpdate(SQLModel):
     description_en: Optional[str] = None
     date: Optional[datetime] = None
     location: Optional[str] = None
+    agendaitem_type_id: Optional[int] = None
     committee_id: Optional[int] = None
     is_internal: Optional[bool] = None
     url: Optional[str] = None

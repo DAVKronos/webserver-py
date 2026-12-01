@@ -11,8 +11,8 @@ const AdminHome = () => {
         <h1>{t('adminPage')}</h1>
         <ListGroup>
           <ListGroup.Item as={NavLink} to='/admin/approve-news' action>{t('admin:approveNews')}</ListGroup.Item>
-          {/* <ListGroup.Item as={NavLink} to='/admin/mailinglists' action>Mailinglijsten</ListGroup.Item>
-          <ListGroup.Item as={NavLink} to='/admin/aliases' action>Aliassen</ListGroup.Item> */}
+          <ListGroup.Item as={NavLink} to='/admin/mailinglists' action>Mailinglijsten</ListGroup.Item>
+          <ListGroup.Item as={NavLink} to='/admin/aliases' action>Aliassen</ListGroup.Item>
           <ListGroup.Item as={NavLink} to='/admin/pages' action>{t('admin:infoPages')}</ListGroup.Item>
           <ListGroup.Item as={NavLink} to='/admin/announcements' action>{t('admin:banners')}</ListGroup.Item>
         </ListGroup>

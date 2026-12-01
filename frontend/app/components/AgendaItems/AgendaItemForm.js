@@ -40,6 +40,7 @@ const agendaItemFields = [{
 }, {
   name: 'committee_id',
   type: 'reference',
+  required: true,
   itemQuery: userId => [['committees'], getCommittees, { enabled: userId }]
 }, {
   name: 'can_subscribe',
@@ -49,7 +50,7 @@ const agendaItemFields = [{
   type: 'datetime',
   conditionField: 'can_subscribe'
 }, {
-  name: 'max_subscription',
+  name: 'max_subscriptions',
   type: 'number',
   conditionField: 'can_subscribe'
 }]

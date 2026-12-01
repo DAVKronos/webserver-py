@@ -18,6 +18,7 @@ const DocumentView = () => {
 
   // IMPORTANT: backend must return real file URL
   const fileUrl =
+  data.path ||
   data.file_url ||
   data.url ||
   data.download_url ||
@@ -28,15 +29,17 @@ const DocumentView = () => {
     return <div>No file URL provided by API</div>
   }
 
+  const documentTitle = data.name || data.file_name
+
   return (
     <Container className="py-3">
-      <h4>{data.file_name}</h4>
+      <h4>{documentTitle}</h4>
 
       <iframe
         src={fileUrl}
         width="100%"
         height="800px"
-        title={data.file_name}
+        title={documentTitle}
       />
     </Container>
   )

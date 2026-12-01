@@ -34,6 +34,7 @@ const EditNewsItem = ({ newsItem }) => {
       onSuccess={onSuccess}
       pageLayout
       FormComponent={NewsItemForm}
+      requiredFields={['title_nl', 'title_en', 'content_nl', 'content_en']}
     />
   )
 }

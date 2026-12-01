@@ -1,3 +1,5 @@
+from pydantic import computed_field
+from pathlib import PurePosixPath
 from typing import Optional, List
 from sqlmodel import Field, SQLModel, Relationship
 from .documents import Document
@@ -17,3 +19,8 @@ class File(FileBase, table=True):
 
 class FileResponse(FileBase):
     id: int
+
+    @computed_field
+    @property
+    def file_name(self) -> str:
+        return PurePosixPath(self.path.replace("\\", "/")).name
