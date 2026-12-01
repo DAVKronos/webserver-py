@@ -19,6 +19,7 @@ const NewAgendaItem = () => {
       FormComponent={AgendaItemForm}
       createFunction={createAgendaitem}
       onSuccess={onSuccess}
+      initialValues={{ date: new Date() }}
     />
   )
 }

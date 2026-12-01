@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 
 // pageLayout: kronos-header + white content container in the centre column, Create/Cancel in a card on the side.
 // Without it the page looks as before (used by all other "new" pages).
-const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, pageLayout = false, ...rest }) => {
+const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, ...rest }) => {
   const history = useHistory()
 
-  const [values, setValues] = useState({})
+  const [values, setValues] = useState(initialValues)
   const setValue = (fieldName, value) => {
     const newValues = { ...values, [fieldName]: value }
     setValues(newValues)
