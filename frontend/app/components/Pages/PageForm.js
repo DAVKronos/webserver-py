@@ -37,7 +37,7 @@ const pageFields = [{
 }]
 
 // TODO: make required do something (with react-hook-form)
-const PageForm = ({ values, setValue, children }) => {
+const PageForm = ({ values, setValue, children, invalidFields = [] }) => {
   return (
     <Form>
       {pageFields.map((field) => {
@@ -50,6 +50,7 @@ const PageForm = ({ values, setValue, children }) => {
             setValue={(v) => setValue(field.name, v)}
             type={field.type}
             required={field.required}
+            invalid={invalidFields.includes(field.name)}
           />
         )
       })}

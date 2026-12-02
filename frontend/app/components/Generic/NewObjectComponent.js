@@ -2,19 +2,25 @@ import React, { useState } from 'react'
 import { Button, Modal, Row, Col } from 'react-bootstrap'
 import { useHistory } from 'react-router-dom'
 import DefaultSpinner from '../Generic/Spinner'
-import AdminCard from './AdminCard'
 import { useTranslation } from 'react-i18next'
 import { getApiErrorMessage } from '../../utils/rest-helper'
 
-// pageLayout: kronos-header + white content container in the centre column, Create/Cancel in a card on the side.
+// pageLayout: kronos-header + white content container in the centre column, Discard/Create at the bottom right.
 // Without it the page looks as before (used by all other "new" pages).
-const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], ...rest }) => {
+// title: optional own page title (default: "New <model>")
+// requiredFields: empty required fields are highlighted in the form (forms pass `invalidFields` on to FormField)
+const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], title: customTitle, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState(initialValues)
+  const [invalidFields, setInvalidFields] = useState([])
   const setValue = (fieldName, value) => {
     const newValues = { ...values, [fieldName]: value }
     setValues(newValues)
+    // Field filled in: remove its highlight
+    if (invalidFields.includes(fieldName)) {
+      setInvalidFields(invalidFields.filter(name => name !== fieldName))
+    }
   }
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState(null)
@@ -32,12 +38,23 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
         (typeof value === 'string' && value.trim() === '')
     })
     if (missingFields.length) {
-      const fieldLabels = missingFields.map(fieldName =>
-        t(`${objectName.toLowerCase()}.${fieldName}`, { ns: 'models', defaultValue: fieldName })
-      )
-      setError(t('missingFields', { fields: fieldLabels.join(', ') }))
+      if (pageLayout) {
+        // Highlight the empty required fields and jump to the first one (no pop-up)
+        setInvalidFields(missingFields)
+        const firstField = document.getElementById(missingFields[0])
+        if (firstField) {
+          firstField.scrollIntoView({ block: 'center' })
+          firstField.focus()
+        }
+      } else {
+        const fieldLabels = missingFields.map(fieldName =>
+          t(`${objectName.toLowerCase()}.${fieldName}`, { ns: 'models', defaultValue: fieldName })
+        )
+        setError(t('missingFields', { fields: fieldLabels.join(', ') }))
+      }
       return
     }
+    setInvalidFields([])
 
     setCreating(true)
     createFunction({ ...values }).then(result => {
@@ -49,7 +66,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
     })
   }
 
-  const title = t('addModel', { model: t(`models:modelNames.${objectName}`) })
+  const title = customTitle || t('addModel', { model: t(`models:modelNames.${objectName}`) })
   const errorModal = (
     <Modal show={Boolean(error)} onHide={() => setError(null)}>
       <Modal.Header closeButton>
@@ -66,22 +83,32 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
     return (
       <>
         <Row>
-          <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
+          {/* Left column: go back (= cancel) without scrolling down */}
+          <Col md={2} className='text-center'>
+            <Button variant='outline-primary' size='sm' className='mt-4 mb-3' onClick={() => cancel()} aria-label={t('goBack')}>
+              &lt;&lt;&lt; {t('back')}
+            </Button>
+          </Col>
+
+          <Col md={8} className='bg-white px-0'>
             <div className='kronos-header'>
               <h1>{title}</h1>
             </div>
             <div className='page-content'>
-              <FormComponent values={values} setValue={setValue} {...rest} />
+              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} {...rest} />
+
+              {/* Buttons at the bottom right: done editing -> create, or discard */}
+              <div className='d-flex justify-content-end align-items-center mt-4'>
+                {invalidFields.length > 0 && (
+                  <span className='text-danger small mr-auto'>{t('fillInHighlighted')}</span>
+                )}
+                <Button size='sm' variant='danger' className='mr-2' onClick={() => cancel()}>{t('discard')}</Button>
+                <Button size='sm' onClick={() => create()} disabled={creating}>
+                  {creating && <DefaultSpinner inline size='sm' />}
+                  {!creating && t('create')}
+                </Button>
+              </div>
             </div>
-          </Col>
-          <Col md={2}>
-            <AdminCard>
-              <Button size='sm' block onClick={() => create()} disabled={creating}>
-                {creating && <DefaultSpinner inline size='sm' />}
-                {!creating && t('create')}
-              </Button>
-              <Button size='sm' block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
-            </AdminCard>
           </Col>
         </Row>
         {errorModal}

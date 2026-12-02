@@ -6,3 +6,118 @@
 .agenda-item-card {
   margin-bottom: 10px;
 }
+
+// Month calendar (AgendaCalendar.js). Uses the site-wide table look (green header, rounded card).
+.agenda-calendar-card {
+  overflow: hidden;
+
+  .card-header h4 {
+    color: $forest-green;
+  }
+}
+
+.agenda-calendar {
+  table-layout: fixed; // all 7 columns equally wide
+  border: none;
+  border-radius: 0;
+
+  thead th {
+    border-radius: 0 !important;
+    text-align: center;
+  }
+
+  td {
+    height: 110px;
+    padding: 0.35rem;
+    vertical-align: top;
+    border-top: 1px solid $table-border-color;
+    border-left: 1px solid $table-border-color;
+    border-radius: 0 !important;
+
+    &:first-child {
+      border-left: none;
+    }
+  }
+
+  .calendar-empty {
+    background-color: $gray-100;
+  }
+
+  .calendar-day {
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba($kronos-green, 0.06);
+    }
+
+    &:focus {
+      outline: 2px solid $kronos-green;
+      outline-offset: -2px;
+    }
+  }
+
+  // Day number in a small circle
+  .calendar-day-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    font-size: 0.875rem;
+  }
+
+  // Today: green circle around the day number
+  .is-today .calendar-day-number {
+    background-color: $kronos-green;
+    color: $white;
+    font-weight: 700;
+  }
+
+  // Selected day: light green cell with a green inner border
+  .is-selected {
+    background-color: rgba($kronos-green, 0.12);
+    box-shadow: inset 0 0 0 2px $kronos-green;
+  }
+
+  // Activity titles and birthdays in a cell
+  .calendar-event,
+  .calendar-birthday {
+    font-size: 0.75rem;
+    line-height: 1.3;
+    margin-top: 0.2rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 50rem;
+  }
+
+  .calendar-event {
+    background-color: $kronos-green;
+    color: $white;
+  }
+
+  .calendar-birthday {
+    background-color: rgba($old-green, 0.35);
+    color: $forest-green;
+  }
+
+  // Phones: dots instead of titles
+  .calendar-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.2rem;
+    border-radius: 50%;
+    background-color: $kronos-green;
+
+    &--birthday {
+      background-color: $old-green;
+    }
+  }
+
+  @include media-breakpoint-down(sm) {
+    td {
+      height: 60px;
+      padding: 0.2rem;
+    }
+  }
+}

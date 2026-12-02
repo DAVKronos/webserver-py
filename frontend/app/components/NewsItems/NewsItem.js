@@ -200,9 +200,9 @@ function NewsItem(props) {
     <>
       <Row>
         {/* Left column: back to the overview, at the position of this article */}
-        <Col md={2}>
-          <Button variant='link' className='px-0' as={Link} to={backToListLink}>
-            &lt;&lt;&lt; {t('newsItemPage:backToNews')}
+        <Col md={2} className='text-center'>
+          <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={backToListLink} aria-label={t('newsItemPage:backToNews')}>
+            &lt;&lt;&lt; {t('generic:back')}
           </Button>
         </Col>
 

@@ -17,15 +17,22 @@ const HomePage = () => {
       {/* Heading in its own row, so the news cards and the agenda cards below start at the same height */}
       <Row>
         <Col md={8}>
-          {/* Title with the "new article" button on the right, in line with it */}
+          {/* News title with the "new article" button on the right, in line with it */}
           <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
-            <h1 className='m-0'><Link to='/newsitems'>{t('latestNews')}</Link></h1>
+            <h1 className='m-0'><Link to='/newsitems'>{t('news')}</Link></h1>
             <Can I='create' a='Newsitem'>
               <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
                 <BsPlusLg />{' '}
                 {t('addNewsItem')}
               </Button>
             </Can>
+          </div>
+          <p>{t('newsSubtitle')}</p>
+        </Col>
+        {/* Agenda title, clickable like the news title (from md; on phones it sits above the agenda cards, see below) */}
+        <Col md={4} className='d-none d-md-block'>
+          <div className='d-flex align-items-center mt-4 mb-2'>
+            <h1 className='m-0'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
           </div>
         </Col>
       </Row>
@@ -34,6 +41,8 @@ const HomePage = () => {
           <NewsItems />
         </Col>
         <Col md={4}>
+          {/* Phones: Agenda title directly above its own cards */}
+          <h1 className='d-md-none mt-4'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
           <AgendaItemsSidebar />
           {/* <StravaSidebar /> */}
           <Can I='view' a='User'>

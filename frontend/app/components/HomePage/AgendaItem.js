@@ -10,15 +10,19 @@ const AgendaItem = ({ item }) => {
   const date = new Date(item.date)
   const { i18n } = useTranslation('homepage')
   return (
-    <Row as={Link} to={`/agendaitems/${item.id}`}>
-      <Col xs={2}><h5>
-        <small>{format(date, 'ccc', i18n.language)}</small> <br />
-        {date.getDate()}<br />
-        <small>{format(date, 'MMM', i18n.language)}</small>
-                  </h5>
+    // Paragraphs instead of headings, like the birthdays: day italic, number bold, month small
+    <Row as={Link} to={`/agendaitems/${item.id}`} className='align-items-center'>
+      <Col xs={2}>
+        <p className='mb-0'>
+          <em>{format(date, 'ccc', i18n.language)}</em><br />
+          <b>{date.getDate()}</b><br />
+          <small>{format(date, 'MMM', i18n.language)}</small>
+        </p>
       </Col>
-      <Col xs={8}><h5><MultiLanguageText nl={item.name_nl} en={item.name_en} /></h5></Col>
-      { item.subscriptions?.length ? <Col xs={2}><h5><BsPersonFill /><small>{item.subscriptions.length}</small></h5></Col> : null }
+      <Col xs={8}><p className='mb-0'><MultiLanguageText nl={item.name_nl} en={item.name_en} /></p></Col>
+      {item.subscriptions?.length
+        ? <Col xs={2}><p className='mb-0'><BsPersonFill /> {item.subscriptions.length}</p></Col>
+        : null}
     </Row>
   )
   

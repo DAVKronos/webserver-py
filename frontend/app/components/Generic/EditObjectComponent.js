@@ -78,7 +78,14 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
     return (
       <>
         <Row>
-          <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
+          {/* Left column: go back (= cancel) without scrolling down */}
+          <Col md={2} className='text-center'>
+            <Button variant='outline-primary' size='sm' className='mt-4 mb-3' onClick={() => cancel()} aria-label={t('goBack')}>
+              &lt;&lt;&lt; {t('back')}
+            </Button>
+          </Col>
+
+          <Col md={8} className='bg-white px-0'>
             {message && <Alert variant='success' dismissible onClose={() => setMessage('')}>{message}</Alert>}
             <div className='kronos-header'>
               <h1>{title}</h1>

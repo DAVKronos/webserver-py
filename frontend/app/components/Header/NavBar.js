@@ -96,7 +96,7 @@ const NavBar = () => {
           {/* "Users" link moved to the user dropdown (LoginMenu.js) */}
           <UserMenu />
           {/* NL | EN on larger screens: right of the user menu (hidden on mobile) */}
-          <NavLanguageSwitch className='d-none d-lg-flex ml-3' />
+          <NavLanguageSwitch className='d-none d-lg-flex ml-2' />
           {/* <LanguageSwitch /> */}
         </Nav>
       </Navbar.Collapse>

@@ -4,9 +4,11 @@ import { Card, ListGroup } from 'react-bootstrap'
 import { useQuery } from 'react-query'
 import { getAgendaitems } from '../AgendaItems/queries'
 import DefaultSpinner from '../Generic/Spinner'
+import { useTranslation } from 'react-i18next'
 
 function AgendaItemsSideBar () {
   const { isLoading, isError, data, error } = useQuery('agendaitems', agendaItems)
+  const { t } = useTranslation('homepage')
   const agendaitems = data && data.filter(agendaitem => !agendaitem.agendaitem_type.name_nl.match('Training'))
   let content
   if (isLoading) {
@@ -17,7 +19,7 @@ function AgendaItemsSideBar () {
 
   return (
     <Card className='side-panel'>
-      <Card.Header><h6 className='mb-0'>Agenda</h6></Card.Header>
+      <Card.Header><h6 className='mb-0'>{t('upcomingActivities')}</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

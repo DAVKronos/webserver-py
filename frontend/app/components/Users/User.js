@@ -34,10 +34,10 @@ const User = (props) => {
   return (
     <Row>
       {/* Left column: back to the members overview, scrolled to this member */}
-      <Col md={2}>
+      <Col md={2} className='text-center'>
         <Can I='view' a='User'>
-          <Button variant='link' className='px-0' as={Link} to={`/users#user-${user.id}`}>
-            &lt;&lt;&lt; {t('backToMembers')}
+          <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={`/users#user-${user.id}`} aria-label={t('backToMembers')}>
+            &lt;&lt;&lt; {t('generic:back')}
           </Button>
         </Can>
       </Col>

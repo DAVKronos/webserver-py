@@ -13,17 +13,25 @@ import { langFromLocale } from '../../utils/date-format'
 registerLocale('nl', nl)
 registerLocale('en', en)
 
-const FormField = ({ modelName, fieldName, value, setValue, type, required, ...props }) => {
+// invalid: highlight the field in red with "This field is required" below it
+const FormField = ({ modelName, fieldName, value, setValue, type, required, invalid = false, ...props }) => {
+  const { t } = useTranslation('generic')
   return (
     <Form.Group as={Row} controlId={fieldName}>
       <Form.Label column sm='2'>
         <FieldLabel modelName={modelName} fieldName={fieldName} required={required} />
       </Form.Label>
       <Col sm='10'>
-        <FieldControl setValue={setValue} value={value} type={type} required={required} {...props} />
+        <FieldControl setValue={setValue} value={value} type={type} required={required} invalid={invalid} {...props} />
+        {invalid && <div className='invalid-feedback d-block'>{t('requiredField')}</div>}
       </Col>
     </Form.Group>
   )
+}
+
+// Red border for react-select dropdowns (they don't use Bootstrap's is-invalid class)
+const invalidSelectStyles = {
+  control: (base) => ({ ...base, borderColor: '#dc3545', '&:hover': { borderColor: '#dc3545' } })
 }
 
 const FieldLabel = ({ modelName, fieldName, required }) => {
@@ -36,7 +44,7 @@ const FieldLabel = ({ modelName, fieldName, required }) => {
   )
 }
 
-const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, ...props }) => {
+const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, invalid, ...props }) => {
   const { isLoading, data = [] } = useQuery(...itemQuery)
 
   const { i18n } = useTranslation()
@@ -78,11 +86,12 @@ const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, ...p
       isDisabled={isLoading}
       isMulti={multiple}
       isClearable={!required}
+      styles={invalid ? invalidSelectStyles : undefined}
     />
   )
 }
 
-const OptionControl = ({ value, setValue, required, options, ...props }) => {
+const OptionControl = ({ value, setValue, required, options, invalid, ...props }) => {
   const selectOptions = options.map(option => ({ label: option, value: option }))
 
   const selectValue = value ? selectOptions.find(option => option.value == value) : null
@@ -98,14 +107,15 @@ const OptionControl = ({ value, setValue, required, options, ...props }) => {
       value={selectValue}
       onChange={onChange}
       isClearable={!required}
+      styles={invalid ? invalidSelectStyles : undefined}
     />
   )
 }
 
-const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) => {
+const FieldControl = ({ type, value, setValue, required, itemQuery, invalid = false, ...props }) => {
   const { i18n } = useTranslation()
   if (type === 'reference') {
-    const allProps = { type, value, setValue, required, itemQuery, ...props }
+    const allProps = { type, value, setValue, required, itemQuery, invalid, ...props }
     return <ReferenceControl {...allProps} />
   } else if (type === 'date' || type === 'datetime' || type === 'time') {
     const lang = langFromLocale(i18n.language)
@@ -116,7 +126,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
       date = new Date(date)
     }
     const { size } = props
-    const className = size ? `form-control form-control-${size}` : 'form-control'
+    const className = `${size ? `form-control form-control-${size}` : 'form-control'}${invalid ? ' is-invalid' : ''}`
 
     if (type === 'datetime') {
       return (
@@ -155,20 +165,20 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     return <Form.Check type='checkbox' checked={value} onChange={() => setValue(!value)} {...props} />
   } else if (type === 'text') {
     if (props.options) {
-      return <OptionControl value={value} setValue={setValue} {...props} />
+      return <OptionControl value={value} setValue={setValue} invalid={invalid} {...props} />
     }
-    return <Form.Control type='text' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
+    return <Form.Control type='text' value={value || ''} onChange={(e) => setValue(e.target.value)} isInvalid={invalid} {...props} />
   } else if (type === 'textarea') {
-    return <Form.Control as='textarea' className='form-field-textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
+    return <Form.Control as='textarea' className='form-field-textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} isInvalid={invalid} {...props} />
   } else if (type === 'number') {
-    return <Form.Control type='number' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
+    return <Form.Control type='number' value={value || ''} onChange={(e) => setValue(e.target.value)} isInvalid={invalid} {...props} />
   } else if (type === 'file') {
     const handleFileUpload = (e) => {
       setValue(e.target.files[0])
     }
-    return <Form.File onChange={handleFileUpload} {...props} />
+    return <Form.File onChange={handleFileUpload} isInvalid={invalid} {...props} />
   }
-  return <Form.Control type={type || 'text'} value={value} onChange={(e) => setValue(e.target.value)} {...props} />
+  return <Form.Control type={type || 'text'} value={value} onChange={(e) => setValue(e.target.value)} isInvalid={invalid} {...props} />
 }
 
 export default FormField

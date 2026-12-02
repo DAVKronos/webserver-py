@@ -11,9 +11,6 @@
   padding: 0 1rem;
   .navbar-nav .nav-link {
     color: #ffffff;
-    // Highlight block is a rounded pill like the buttons/dropdown items.
-    // 0.4rem margin + 0.6rem padding = same bar height as the old 1rem padding.
-    padding: 0.6rem 1rem;
     margin: 0.4rem 0;
     border-radius: 50rem;
 
@@ -39,12 +36,6 @@
       background-color: $kronos-green-highlight;
     }
 
-  }
-
-
-  .nav-item.dropdown .dropdown-menu {
-    // border-radius: 0; // now 15px via $dropdown-border-radius in _variables.scss
-    //font-size: 14px;
   }
 
   .nav-link.highlight {
@@ -228,7 +219,10 @@
   &.user-menu--login > .nav-link {
     border: 1px solid $white;
     border-radius: 50rem;
-    padding: 0.35rem 1rem;
+    // Same padding, line height and border as a Bootstrap button,
+    // so it is exactly as high as the highlighted page buttons next to it
+    padding: $btn-padding-y $btn-padding-x;
+    line-height: $btn-line-height;
     margin: 0.4rem 0;
 
     &:hover,

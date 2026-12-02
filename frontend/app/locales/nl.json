@@ -15,6 +15,10 @@
     "lastChanged": "Laatst gewijzigd"
   },
   "generic": {
+    "goBack": "Terug",
+    "discard": "Verwerpen",
+    "requiredField": "Dit veld is verplicht",
+    "fillInHighlighted": "Vul de gemarkeerde velden in",
     "confirmRemove": "Weet je zeker dat je dit item wilt verwijderen?",
     "adminPage": "Beheerpagina",
     "settings": "Instellingen",
@@ -43,6 +47,9 @@
     "comment": "Laat hier een reactie achter"
   },
   "homepage": {
+    "newsSubtitle": "Het laatste nieuws van D.A.V. Kronos",
+    "agenda": "Agenda",
+    "upcomingActivities": "Komende activiteiten",
     "latestNews": "Laatste nieuws",
     "addNewsItem": "Nieuw artikel toevoegen",
     "viewAllNews": "Bekijk alle nieuwsberichten",
@@ -89,6 +96,12 @@
     "externalLinks": "Externe links"
   },
   "agendaItemPage": {
+    "today": "Vandaag",
+    "year": "Jaar",
+    "go": "Ga",
+    "previousMonth": "Vorige maand",
+    "nextMonth": "Volgende maand",
+    "noActivities": "Geen activiteiten op deze dag",
     "header": "Agenda",
     "subscriptions": {
       "list": "Inschrijflijst",
@@ -204,14 +217,15 @@
     "women": "Vrouwen"
   },
   "newsItemPage": {
+    "addNewsItemTitle": "Nieuwsbericht toevoegen",
     "continueToYear": "Verder naar {{year}} ({{count}})",
     "filterOptions": "Filteropties:",
     "allYears": "Alle nieuwsberichten",
     "loadMore": "Meer laden",
     "showingCount": "{{shown}} van {{total}} nieuwsberichten",
     "backToNews": "Terug naar nieuws",
-    "previousItem": "Vorig nieuwsbericht",
-    "nextItem": "Volgend nieuwsbericht",
+    "previousItem": "vorige",
+    "nextItem": "volgende",
     "news": "Nieuws",
     "morenews": "Meer Nieuwsitems",
     "readMore": "Lees meer",

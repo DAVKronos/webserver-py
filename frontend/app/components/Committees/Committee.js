@@ -157,9 +157,9 @@ function Committee (props) {
   return (
     <Row>
       {/* Left column: back to the committees overview, scrolled to this committee */}
-      <Col md={2}>
-        <Button variant='link' className='px-0' as={Link} to={`/committees#committee-${Committee.id}`}>
-          &lt;&lt;&lt; {t('committeePage:backToCommittees')}
+      <Col md={2} className='text-center'>
+        <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={`/committees#committee-${Committee.id}`} aria-label={t('committeePage:backToCommittees')}>
+          &lt;&lt;&lt; {t('back')}
         </Button>
       </Col>
 

@@ -25,7 +25,7 @@ const newsItemFields = [{
 }]
 
 // TODO: make required do something (with react-hook-form)
-const NewsItemForm = ({ values, setValue, children }) => {
+const NewsItemForm = ({ values, setValue, children, invalidFields = [] }) => {
   return (
     <Form>
       {newsItemFields.map((field) => {
@@ -38,6 +38,7 @@ const NewsItemForm = ({ values, setValue, children }) => {
             setValue={(v) => setValue(field.name, v)}
             type={field.type}
             required={field.required}
+            invalid={invalidFields.includes(field.name)}
           />
         )
       })}
