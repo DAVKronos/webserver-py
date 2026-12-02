@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Col, Row, Form } from 'react-bootstrap'
 import { Link, useHistory, useLocation } from 'react-router-dom'
 import { BsPlusLg } from 'react-icons/bs'
-import DefaultSpinner from '../Generic/Spinner'
+import { NewsCardSkeleton } from '../Generic/Skeletons'
 import { Can } from '../../utils/auth-helper'
 import NewsCard from '../HomePage/ShortNewsItem' // same card as on the homepage
 import { NEWS_STEP, sortNewsItems, newsYear, saveListSearch } from './newsUtils'
@@ -94,7 +94,8 @@ const NewsItems = () => {
           </Form.Control>
         </Form.Group>
 
-        {isLoading && <DefaultSpinner />}
+        {/* While loading: placeholder cards in the shape of the news cards */}
+        {isLoading && <NewsCardSkeleton count={4} />}
 
         {/* News cards, same as on the homepage. The id is used to scroll back to an article. */}
         {visible.map(item => (

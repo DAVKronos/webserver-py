@@ -1,6 +1,6 @@
 import React from 'react'
 import { useQuery, useQueryCache } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 import { getNewsItem, updateNewsItem } from './queries'
@@ -10,7 +10,7 @@ const EditNewsItemWithData = (props) => {
   const id = parseInt(props.match.params.id)
   const { isLoading, isError, data, error } = useQuery(['newsitems', id], getNewsItem)
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton />
   }
   return data && <EditNewsItem newsItem={data} />
 }
@@ -34,6 +34,7 @@ const EditNewsItem = ({ newsItem }) => {
       onSuccess={onSuccess}
       pageLayout
       FormComponent={NewsItemForm}
+      formProps={{ currentImage: newsItem.photo_file?.path }}
       requiredFields={['title_nl', 'title_en', 'content_nl', 'content_en']}
     />
   )

@@ -1,7 +1,7 @@
 import React from 'react'
 import Markdown from '../Generic/Markdown'
 import { Button, Col, Row, Image, Form } from 'react-bootstrap'
-import Spinner from '../Generic/Spinner'
+import { PageSkeleton } from '../Generic/Skeletons'
 import AdminCard from '../Generic/AdminCard'
 import { useQuery } from 'react-query'
 import { getPage, getPageByPageTag, removePage } from './queries'
@@ -18,7 +18,7 @@ const PageComponent = ({ page, isLoading }) => {
   const history = useHistory()
 
   if (isLoading) {
-    return <Spinner />
+    return <PageSkeleton />
   }
 
   if (!page) {

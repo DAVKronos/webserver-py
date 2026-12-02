@@ -1,14 +1,13 @@
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import { Link, useLocation, useHistory } from 'react-router-dom'
 import { Row, Col, Card, Button, ListGroup, Image } from 'react-bootstrap'
-import { useQuery } from 'react-query'
+import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { BsPlusLg, BsGiftFill } from 'react-icons/bs'
+import { BsPlusLg, BsGiftFill, BsChevronLeft, BsChevronRight } from 'react-icons/bs'
 import { getAgendaitems } from './queries'
 import { getUsers } from '../Users/queries'
 import { format } from '../../utils/date-format'
 import { parseParams } from '../../utils/generic'
-import DefaultSpinner from '../Generic/Spinner'
 import { Can, ability } from '../../utils/auth-helper'
 import { authContext } from '../../utils/AuthContext'
 import MultiLanguageText from '../Generic/MultiLanguageText'
@@ -16,8 +15,8 @@ import AgendaCalendar, { isSameDay, isBirthdayOn } from './AgendaCalendar'
 import AgendaItemsSidebar from '../HomePage/AgendaItemsSidebar'
 import missingAvatar from '../../images/avatar-missing.png'
 
-// Side card: activities and birthdays of the selected day
-const SelectedDayCard = ({ date, agendaItems, birthdays }) => {
+// Side card: activities and birthdays of the selected day, with arrows to go to the previous/next day
+const SelectedDayCard = ({ date, agendaItems, birthdays, onChangeDay }) => {
   const { t, i18n } = useTranslation('agendaItemPage')
   const lang = i18n.language
   const dayItems = agendaItems.filter(item => isSameDay(new Date(item.date), date))
@@ -25,7 +24,20 @@ const SelectedDayCard = ({ date, agendaItems, birthdays }) => {
 
   return (
     <Card className='side-panel'>
-      <Card.Header><h6 className='mb-0 text-capitalize'>{format(date, 'EEEE d MMMM', lang)}</h6></Card.Header>
+      <Card.Header className='d-flex justify-content-between align-items-center'>
+        <Button size='sm' variant='outline-light' onClick={() => onChangeDay(-1)} aria-label={t('previousDay')}>
+          <BsChevronLeft />
+        </Button>
+        {/* Weekday (h5 = Poppins SemiBold Italic) on its own line above the date,
+            so the date never runs into the arrows */}
+        <div className='mx-2 text-center text-capitalize'>
+          <h5 className='mb-0'>{format(date, 'EEEE', lang)}</h5>
+          <h6 className='mb-0'>{format(date, 'd MMMM', lang)}</h6>
+        </div>
+        <Button size='sm' variant='outline-light' onClick={() => onChangeDay(1)} aria-label={t('nextDay')}>
+          <BsChevronRight />
+        </Button>
+      </Card.Header>
       <ListGroup variant='flush'>
         {dayItems.map(item => (
           <ListGroup.Item key={item.id} action as={Link} to={`/agendaitems/${item.id}`}>
@@ -66,14 +78,40 @@ const AgendaItems = () => {
 
   const [selectedDate, setSelectedDate] = useState(new Date())
 
-  const changeMonth = (newYear, newMonth) => {
+  // newSelected: optional day to select; otherwise today (current month) or the 1st
+  const changeMonth = (newYear, newMonth, newSelected) => {
     history.replace({ pathname: '/agendaitems', search: `?year=${newYear}&month=${newMonth + 1}` })
-    // Select today when going to the current month, otherwise the 1st
     const now = new Date()
-    setSelectedDate(now.getFullYear() === newYear && now.getMonth() === newMonth ? now : new Date(newYear, newMonth, 1))
+    setSelectedDate(newSelected ||
+      (now.getFullYear() === newYear && now.getMonth() === newMonth ? now : new Date(newYear, newMonth, 1)))
   }
 
-  const { isLoading, data: agendaItems = [] } = useQuery(['agendaitems', { year, month }], getAgendaitems)
+  // Previous/next day in the day card; when it crosses into another month, the calendar follows
+  const changeDay = (offset) => {
+    const next = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate() + offset)
+    if (next.getMonth() !== month || next.getFullYear() !== year) {
+      changeMonth(next.getFullYear(), next.getMonth(), next)
+    } else {
+      setSelectedDate(next)
+    }
+  }
+
+  // Agenda data barely changes within minutes: keep loaded months fresh for 5 minutes (no refetch when going back)
+  const AGENDA_STALE_TIME = 5 * 60 * 1000
+  const { isLoading, data: agendaItems = [] } = useQuery(['agendaitems', { year, month }], getAgendaitems, { staleTime: AGENDA_STALE_TIME })
+
+  // Prefetch the previous and next month in the background, so the < and > buttons are instant
+  const queryCache = useQueryCache()
+  useEffect(() => {
+    [-1, 1].forEach(offset => {
+      const neighbour = new Date(year, month + offset, 1)
+      queryCache.prefetchQuery(
+        ['agendaitems', { year: neighbour.getFullYear(), month: neighbour.getMonth() }],
+        getAgendaitems,
+        { staleTime: AGENDA_STALE_TIME }
+      )
+    })
+  }, [year, month])
 
   // Birthdays: only for people who may see members
   const canSeeMembers = Boolean(user) && ability.can('view', 'User')
@@ -95,7 +133,6 @@ const AgendaItems = () => {
 
       <Row className='mb-5'>
         <Col md={8}>
-          {isLoading && <DefaultSpinner />}
           <AgendaCalendar
             year={year}
             month={month}
@@ -104,11 +141,17 @@ const AgendaItems = () => {
             selectedDate={selectedDate}
             onSelectDate={setSelectedDate}
             onChangeMonth={changeMonth}
+            isLoading={isLoading}
           />
         </Col>
         <Col md={4}>
+          {/* Same height as the "Calendar" heading row, so both cards start at the same height */}
+          <div className='d-flex align-items-center mb-2' style={{ minHeight: '31px' }}>
+            <h3 className='dark-green mb-0'>{t('agendaItemPage:schedule')}</h3>
+          </div>
           <AgendaItemsSidebar />
-          <SelectedDayCard date={selectedDate} agendaItems={agendaItems} birthdays={birthdays} />
+          <h3 className='dark-green mb-2'>{t('agendaItemPage:selectedDay')}</h3>
+          <SelectedDayCard date={selectedDate} agendaItems={agendaItems} birthdays={birthdays} onChangeDay={changeDay} />
         </Col>
       </Row>
     </>

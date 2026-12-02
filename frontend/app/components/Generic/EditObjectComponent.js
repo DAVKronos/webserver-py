@@ -2,13 +2,12 @@ import React, { useState, useEffect } from 'react'
 import { Alert, Button, Modal, Row, Col } from 'react-bootstrap'
 import { useHistory } from 'react-router-dom'
 import DefaultSpinner from '../Generic/Spinner'
-import AdminCard from './AdminCard'
 import { useTranslation } from 'react-i18next'
 import { getApiErrorMessage } from '../../utils/rest-helper'
 
-// pageLayout: kronos-header + white content container in the centre column, Save/Cancel in a card on the side.
+// pageLayout: admin-header + white content container in the centre column, Cancel/Save at the bottom right.
 // Without it the edit page looks as before (used by all other edit pages).
-const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], ...rest }) => {
+const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState({ ...existingObject })
@@ -20,9 +19,12 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
     }
   }, [existingObject])
 
+  const [invalidFields, setInvalidFields] = useState([])
   const setValue = (fieldName, value) => {
-    const newValues = { ...values, [fieldName]: value }
-    setValues(newValues)
+    // Functional update: forms can set several fields right after each other (e.g. date + deadline)
+    setValues(previous => ({ ...previous, [fieldName]: value }))
+    // Field filled in: remove its highlight
+    setInvalidFields(previous => previous.filter(name => name !== fieldName))
   }
 
   const [saving, setSaved] = useState(false)
@@ -43,12 +45,23 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
         (typeof value === 'string' && value.trim() === '')
     })
     if (missingFields.length) {
-      const fieldLabels = missingFields.map(fieldName =>
-        t(`${objectName.toLowerCase()}.${fieldName}`, { ns: 'models', defaultValue: fieldName })
-      )
-      setError(t('missingFields', { fields: fieldLabels.join(', ') }))
+      if (pageLayout) {
+        // Highlight the empty required fields and jump to the first one (no pop-up)
+        setInvalidFields(missingFields)
+        const firstField = document.getElementById(missingFields[0])
+        if (firstField) {
+          firstField.scrollIntoView({ block: 'center' })
+          firstField.focus()
+        }
+      } else {
+        const fieldLabels = missingFields.map(fieldName =>
+          t(`${objectName.toLowerCase()}.${fieldName}`, { ns: 'models', defaultValue: fieldName })
+        )
+        setError(t('missingFields', { fields: fieldLabels.join(', ') }))
+      }
       return
     }
+    setInvalidFields([])
 
     setSaved(true)
     updateFunction(id, { ...values }).then(result => {
@@ -87,21 +100,25 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
 
           <Col md={8} className='bg-white px-0'>
             {message && <Alert variant='success' dismissible onClose={() => setMessage('')}>{message}</Alert>}
-            <div className='kronos-header'>
+            {/* Edit pages: calm grey admin header instead of the green kronos-header */}
+            <div className='admin-header'>
               <h1>{title}</h1>
             </div>
             <div className='page-content'>
-              <FormComponent values={values} setValue={setValue} />
+              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} {...formProps} />
+
+              {/* Buttons at the bottom right: done editing -> save, or cancel */}
+              <div className='d-flex justify-content-end align-items-center mt-4'>
+                {invalidFields.length > 0 && (
+                  <span className='text-danger small mr-auto'>{t('fillInHighlighted')}</span>
+                )}
+                <Button variant='danger' className='mr-2' onClick={() => cancel()}>{t('discard')}</Button>
+                <Button onClick={() => update()} disabled={saving}>
+                  {saving && <DefaultSpinner inline size='sm' />}
+                  {!saving && t('save')}
+                </Button>
+              </div>
             </div>
-          </Col>
-          <Col md={2}>
-            <AdminCard>
-              <Button size='sm' block onClick={() => update()} disabled={saving}>
-                {saving && <DefaultSpinner inline size='sm' />}
-                {!saving && t('save')}
-              </Button>
-              <Button size='sm' block variant='secondary' onClick={() => cancel()}>{t('cancel')}</Button>
-            </AdminCard>
           </Col>
         </Row>
         {errorModal}

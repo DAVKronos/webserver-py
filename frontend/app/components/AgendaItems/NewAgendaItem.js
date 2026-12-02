@@ -2,7 +2,7 @@ import React from 'react'
 import { createAgendaitem } from './queries'
 import { useQueryCache } from 'react-query'
 import { useHistory } from 'react-router-dom'
-import AgendaItemForm from './AgendaItemForm'
+import AgendaItemForm, { prepareAgendaItem } from './AgendaItemForm'
 import NewObjectComponent from '../Generic/NewObjectComponent'
 
 const NewAgendaItem = () => {
@@ -17,8 +17,9 @@ const NewAgendaItem = () => {
     <NewObjectComponent
       objectName='agendaItem'
       FormComponent={AgendaItemForm}
-      createFunction={createAgendaitem}
+      createFunction={data => createAgendaitem(prepareAgendaItem(data))}
       onSuccess={onSuccess}
+      pageLayout
       initialValues={{ date: new Date() }}
       requiredFields={['name_nl', 'name_en', 'agendaitem_type_id', 'date', 'committee_id']}
     />

@@ -14,6 +14,7 @@ import {
 } from './queries'
 
 import DefaultSpinner from '../Generic/Spinner'
+import { PageSkeleton } from '../Generic/Skeletons'
 import AdminCard from '../Generic/AdminCard'
 import { Can } from '../../utils/auth-helper'
 import { useTranslation } from 'react-i18next'
@@ -163,7 +164,7 @@ function NewsItem(props) {
     window.scrollTo(0, 0)
   }, [id])
 
-  if (isLoading) return <DefaultSpinner />
+  if (isLoading) return <PageSkeleton withImage withMeta />
   if (isError) return <div>Error: {error.message}</div>
   if (!data) return null
 

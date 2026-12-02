@@ -1,6 +1,6 @@
 import React from 'react'
 import { useQuery, useQueryCache } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 import { getCommittee, updateCommittee } from './queries'
@@ -16,7 +16,7 @@ const EditCommitteeWithData = (props) => {
   )
 
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton />
   }
 
   return data && <EditCommittee committee={data} />

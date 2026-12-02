@@ -3,7 +3,7 @@
 
 .markdown-content {
   // Fallback in case a table/image/quote arrives as raw HTML instead of via the Markdown component
-  table      { @extend .table; @extend .table-striped; @extend .table-sm; }
+  table      { @extend .table; @extend .table-striped; }
   img        { @extend .img-fluid; }
   blockquote { @extend .blockquote; }
 

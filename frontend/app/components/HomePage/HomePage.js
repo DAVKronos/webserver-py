@@ -27,7 +27,6 @@ const HomePage = () => {
               </Button>
             </Can>
           </div>
-          <p>{t('newsSubtitle')}</p>
         </Col>
         {/* Agenda title, clickable like the news title (from md; on phones it sits above the agenda cards, see below) */}
         <Col md={4} className='d-none d-md-block'>

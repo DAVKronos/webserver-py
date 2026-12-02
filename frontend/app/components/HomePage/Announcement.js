@@ -1,17 +1,13 @@
 import React from 'react'
-import Spinner from '../Generic/Spinner'
+import { BannerSkeleton } from '../Generic/Skeletons'
 import { useQuery } from 'react-query'
 import { getCurrentAnnouncement } from './queries'
 import { Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
-const Announcement = ({ announcement, isLoading }) => {
+const Announcement = ({ announcement }) => {
   const { t } = useTranslation('homepage')
-
-  if (isLoading) {
-    return <Spinner />
-  }
 
   // Photo as background of the banner (with a dark layer on top so the white text stays readable).
   // No photo: the green gradient from .home-banner in App.scss.
@@ -36,12 +32,17 @@ const Announcement = ({ announcement, isLoading }) => {
 const AnnouncementWithData = () => {
   const { isLoading, data } = useQuery(['announcements', 'current'], getCurrentAnnouncement)
 
+  // While loading: a placeholder banner of the same size
+  if (isLoading) {
+    return <BannerSkeleton />
+  }
+
   const announcements = data
   if (!announcements || announcements.length === 0) {
     return null
   }
 
-  return <Announcement announcement={announcements[0]} isLoading={isLoading} />
+  return <Announcement announcement={announcements[0]} />
 }
 
 export default AnnouncementWithData

@@ -1,6 +1,6 @@
 import React from 'react'
 import { useQuery, useQueryCache } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 import { getPage, updatePage } from './queries'
@@ -10,7 +10,7 @@ const EditPageWithData = (props) => {
   const id = parseInt(props.match.params.id)
   const { isLoading, isError, data, error } = useQuery(['pages', id], getPage)
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton />
   }
   return data && <EditPage page={data} />
 }

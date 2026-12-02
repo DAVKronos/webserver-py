@@ -5,7 +5,7 @@ import DefaultSpinner from '../Generic/Spinner'
 import { useTranslation } from 'react-i18next'
 import { getApiErrorMessage } from '../../utils/rest-helper'
 
-// pageLayout: kronos-header + white content container in the centre column, Discard/Create at the bottom right.
+// pageLayout: admin-header + white content container in the centre column, Discard/Create at the bottom right.
 // Without it the page looks as before (used by all other "new" pages).
 // title: optional own page title (default: "New <model>")
 // requiredFields: empty required fields are highlighted in the form (forms pass `invalidFields` on to FormField)
@@ -15,12 +15,10 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
   const [values, setValues] = useState(initialValues)
   const [invalidFields, setInvalidFields] = useState([])
   const setValue = (fieldName, value) => {
-    const newValues = { ...values, [fieldName]: value }
-    setValues(newValues)
+    // Functional update: forms can set several fields right after each other (e.g. date + deadline)
+    setValues(previous => ({ ...previous, [fieldName]: value }))
     // Field filled in: remove its highlight
-    if (invalidFields.includes(fieldName)) {
-      setInvalidFields(invalidFields.filter(name => name !== fieldName))
-    }
+    setInvalidFields(previous => previous.filter(name => name !== fieldName))
   }
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState(null)
@@ -91,7 +89,8 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
           </Col>
 
           <Col md={8} className='bg-white px-0'>
-            <div className='kronos-header'>
+            {/* New-item pages: calm grey admin header instead of the green kronos-header */}
+            <div className='admin-header'>
               <h1>{title}</h1>
             </div>
             <div className='page-content'>
@@ -102,8 +101,8 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
                 {invalidFields.length > 0 && (
                   <span className='text-danger small mr-auto'>{t('fillInHighlighted')}</span>
                 )}
-                <Button size='sm' variant='danger' className='mr-2' onClick={() => cancel()}>{t('discard')}</Button>
-                <Button size='sm' onClick={() => create()} disabled={creating}>
+                <Button variant='danger' className='mr-2' onClick={() => cancel()}>{t('discard')}</Button>
+                <Button onClick={() => create()} disabled={creating}>
                   {creating && <DefaultSpinner inline size='sm' />}
                   {!creating && t('create')}
                 </Button>

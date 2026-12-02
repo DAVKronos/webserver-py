@@ -3,7 +3,7 @@ import AgendaItem from './AgendaItem'
 import { Card, ListGroup } from 'react-bootstrap'
 import { useQuery } from 'react-query'
 import { getAgendaitems } from '../AgendaItems/queries'
-import DefaultSpinner from '../Generic/Spinner'
+import { AgendaListSkeleton } from '../Generic/Skeletons'
 import { useTranslation } from 'react-i18next'
 
 function AgendaItemsSideBar () {
@@ -12,7 +12,7 @@ function AgendaItemsSideBar () {
   const agendaitems = data && data.filter(agendaitem => !agendaitem.agendaitem_type.name_nl.match('Training'))
   let content
   if (isLoading) {
-    content = <DefaultSpinner />
+    content = <AgendaListSkeleton count={4} />
   } else {
     content = agendaitems.map(item => (<ListGroup.Item key={item.id}><AgendaItem item={item} /></ListGroup.Item>))
   }

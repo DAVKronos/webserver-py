@@ -7,7 +7,7 @@ import { BsPlusLg } from 'react-icons/bs'
 import { getCommittees, getCommitteeMemberships } from './queries'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 import { Can } from '../../utils/auth-helper'
-import DefaultSpinner from '../Generic/Spinner'
+import { CommitteeCardSkeleton, CommitteeMembersSkeleton } from '../Generic/Skeletons'
 import missingAvatar from '../../images/avatar-missing.png'
 
 // Max. number of words of the description shown in a card
@@ -49,7 +49,7 @@ const CommitteeCard = ({ committee }) => {
         <hr />
 
         {/* Members: profile picture with full name and function below, wrapping onto new lines */}
-        {isLoading && <DefaultSpinner inline size='sm' />}
+        {isLoading && <CommitteeMembersSkeleton count={4} />}
         {memberships && memberships.length > 0
           ? (
             <div className='d-flex flex-wrap'>
@@ -116,7 +116,8 @@ function Committees () {
         </div>
         <p className='lead'>{t('pageDescription')}</p>
 
-        {isLoading && <DefaultSpinner />}
+        {/* While loading: placeholder cards in the shape of the real committee cards */}
+        {isLoading && <CommitteeCardSkeleton count={3} />}
 
         {committees && committees.map(committee => (
           <div key={committee.id} id={`committee-${committee.id}`}>

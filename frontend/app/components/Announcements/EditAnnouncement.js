@@ -1,6 +1,6 @@
   import React from 'react'
   import { useQuery, useQueryCache } from 'react-query'
-  import DefaultSpinner from '../Generic/Spinner'
+  import { FormPageSkeleton } from '../Generic/Skeletons'
   import { useHistory } from 'react-router-dom'
   import EditObjectComponent from '../Generic/EditObjectComponent'
   import { getAnnouncement, updateAnnouncement } from './queries'
@@ -10,7 +10,7 @@
     const id = parseInt(props.match.params.id)
     const { isLoading, isError, data, error } = useQuery(['announcements', id], getAnnouncement)
     if (isLoading) {
-      return <DefaultSpinner />
+      return <FormPageSkeleton />
     }
     return data && <EditAnnouncement announcement={data} />
   }
@@ -37,6 +37,7 @@
         onSuccess={onSuccess}
         pageLayout
         FormComponent={AnnouncementForm}
+        formProps={{ currentImage: announcement.photo_file?.path }}
       />
     )
   }

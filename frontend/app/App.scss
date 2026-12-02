@@ -7,6 +7,8 @@
 @import "~bootstrap/scss/bootstrap";
 
 @import 'styles/typography';
+@import 'styles/placeholders';
+@import 'styles/datepicker';
 @import 'styles/markdown';
 @import 'components/Header/Header.scss';
 @import 'components/Footer/Footer';
@@ -14,6 +16,7 @@
 @import 'components/HomePage/HomePage';
 // @import 'components/Results/Result';
 @import 'components/Generic/MonthSwitcher';
+@import 'components/Generic/MarkdownEditor';
 @import 'components/PhotoAlbums/PhotoAlbum';
 
 html {
@@ -109,6 +112,26 @@ a {
     text-decoration: none;
   }
 
+}
+
+// Admin header: for edit and new pages. Same size and chevrons as .kronos-header, but calmer:
+// Old Green background, the chevrons in Forest Green at 25% (fill-opacity) so the dark green text stays readable.
+.admin-header {
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+  padding: 0.75rem 1.25rem;
+  background-color: $old-green;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'%3E%3Cg fill='%2311602d' fill-opacity='0.25'%3E%3Cpolygon points='0,0 36,0 76,50 36,100 0,100 40,50'/%3E%3Cpolygon points='60,0 96,0 136,50 96,100 60,100 100,50'/%3E%3Cpolygon points='120,0 156,0 196,50 156,100 120,100 160,50'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: auto 100%;
+  color: $forest-green;
+
+  h1, h2, h3, h4, h5, h6 {
+    color: $forest-green;
+    margin: 0;
+  }
 }
 
 // White reading area for text-heavy pages (news articles, info pages).
@@ -207,8 +230,18 @@ a {
 // Textareas in edit/new forms (FormField, e.g. news/page content) start at 400px high instead of a few lines.
 // Users can still resize them (drag the corner); that overrides this height.
 // Small comment boxes elsewhere are not affected.
-.form-field-textarea {
-  height: 400px !important; // beats Bootstrap's `textarea.form-control { height: auto }`
+// Start height 400px. The selector is specific enough to beat Bootstrap's
+// `textarea.form-control { height: auto }` without !important, so dragging the
+// resize handle (which sets an inline height) still works.
+textarea.form-control.form-field-textarea {
+  height: 400px;
+  min-height: 150px;
+  resize: vertical;
+
+  // Shorter variant, e.g. agenda descriptions
+  &.form-field-textarea--small {
+    height: 200px;
+  }
 }
 
 // Tables (all Bootstrap .table): rounded with a light border like the cards, green header.
@@ -254,4 +287,26 @@ a {
   &:focus {
     color: $kronos-green;
   }
+}
+
+// Form labels (above the fields, see FormField.js): Poppins like h6, a bit smaller
+.form-label,
+.custom-control-label {
+  font-family: $headings-font-family;
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.form-label {
+  margin-bottom: 0.35rem;
+}
+
+// Checkboxes: no focus ring/green border after clicking with the mouse
+// (keyboard users still get the ring via :focus-visible)
+.custom-control-input:focus:not(:focus-visible) ~ .custom-control-label::before {
+  box-shadow: none;
+}
+
+.custom-control-input:focus:not(:focus-visible):not(:checked) ~ .custom-control-label::before {
+  border-color: $custom-control-indicator-border-color;
 }

@@ -2,15 +2,15 @@ import React from 'react'
 import { updateAgendaitem, getAgendaitem } from './queries'
 import { useQuery, useQueryCache } from 'react-query'
 import { useHistory } from 'react-router-dom'
-import DefaultSpinner from '../Generic/Spinner'
-import AgendaItemForm from './AgendaItemForm'
+import { FormPageSkeleton } from '../Generic/Skeletons'
+import AgendaItemForm, { prepareAgendaItem } from './AgendaItemForm'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 
 const EditAgendaItemWithData = (props) => {
   const id = parseInt(props.match.params.id)
   const { isLoading, isError, data, error } = useQuery(['agendaitems', id], getAgendaitem)
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton fields={6} />
   }
   return data && <EditAgendaItem agendaItem={data} />
 }
@@ -30,9 +30,10 @@ const EditAgendaItem = ({ agendaItem }) => {
       id={id}
       existingObject={visibleFields}
       objectName='agendaItem'
-      updateFunction={updateAgendaitem}
+      updateFunction={(id, data) => updateAgendaitem(id, prepareAgendaItem(data))}
       onSuccess={onSuccess}
       FormComponent={AgendaItemForm}
+      pageLayout
       requiredFields={['name_nl', 'name_en', 'agendaitem_type_id', 'date', 'committee_id']}
     />
   )
