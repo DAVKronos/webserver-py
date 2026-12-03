@@ -53,7 +53,14 @@ async def get_birthdays(database: Database):
         extract("day", User.birthdate)
     )
     users = await database.exec(query)
-    return users.all()
+    birthdays = users.all()
+    return sorted(
+        birthdays,
+        key=lambda user: (
+            (user.birthdate.month - today.month) % 12,
+            user.birthdate.day
+        )
+    )
 
 @router.get("/{id}")
 async def get_one(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
