@@ -105,9 +105,9 @@ const Users = () => {
           onChange={e => setTypeFilter(e.target.value)}
         >
           <option value=''>{t('allMembers')} ({users.length})</option>
-          {userTypes.map(userType => (
+          {userTypes.filter(userType => countPerType[userType.id]).map(userType => (
             <option key={userType.id} value={userType.id}>
-              {userTypeName(userType)} ({countPerType[userType.id] || 0})
+              {userTypeName(userType)} ({countPerType[userType.id]})
             </option>
           ))}
         </Form.Control>

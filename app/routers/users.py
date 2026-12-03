@@ -22,10 +22,23 @@ router = APIRouter(
 AVATAR_DIR = Path("static/avatars")
 AVATAR_DIR.mkdir(parents=True, exist_ok=True)
 
+DISCOVERABLE_USER_TYPE_IDS = {1, 2, 6}
+
+
+def _is_discoverable_user(user: User) -> bool:
+    return user.user_type_id in DISCOVERABLE_USER_TYPE_IDS
+
+
+def _filter_discoverable_users(query):
+    return query.where(User.user_type_id.in_(DISCOVERABLE_USER_TYPE_IDS))
+
+
 @router.get("")
 async def get_all(database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
     query = select(User) \
         .order_by(User.name.asc())
+    if not user_can(user_context.permissions, VIEW_EXTENDED, "User"):
+        query = _filter_discoverable_users(query)
     users = (await database.exec(query)).all()
 
     users_response = []
@@ -38,7 +51,7 @@ async def get_all(database: Database, user_context: Annotated[UserContext, Depen
     return users_response
 
 @router.get("/birthdays", response_model=list[UserBasicResponse])
-async def get_birthdays(database: Database):
+async def get_birthdays(database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
     today = date.today()
     next_month = (today.month % 12) + 1
     query = select(User).where(
@@ -52,6 +65,8 @@ async def get_birthdays(database: Database):
         extract("month", User.birthdate),
         extract("day", User.birthdate)
     )
+    if not user_can(user_context.permissions, VIEW_EXTENDED, "User"):
+        query = _filter_discoverable_users(query)
     users = await database.exec(query)
     birthdays = users.all()
     return sorted(
@@ -69,8 +84,10 @@ async def get_one(id: int, database: Database, user_context: Annotated[UserConte
         raise HTTPException(status_code=404, detail="User not found")
     if user_can(user_context.permissions, VIEW_EXTENDED, "User", user):
         return UserExtendedResponse.model_validate(user)
-    
-    return UserBasicResponse.model_validate(user)
+    if user_can(user_context.permissions, VIEW, "User", user) or _is_discoverable_user(user):
+        return UserBasicResponse.model_validate(user)
+
+    raise HTTPException(status_code=404, detail="User not found")
 
 
 @router.delete("/{id}")
