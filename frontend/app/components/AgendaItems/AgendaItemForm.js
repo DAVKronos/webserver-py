@@ -57,11 +57,24 @@ const agendaItemFields = [{
 
 const toDate = (value) => (value ? new Date(value) : null)
 
+// Date/time for the backend: local time without timezone, "2026-12-06T09:00:00".
+// The database column is TIMESTAMP WITHOUT TIME ZONE and the site reads these values as
+// Dutch local time. A value with timezone ("...Z", what JSON makes of a Date) makes the
+// server crash (500: can't subtract offset-naive and offset-aware datetimes).
+const pad = (n) => String(n).padStart(2, '0')
+const toLocalDateTime = (value) => {
+  const d = toDate(value)
+  if (!d || isNaN(d)) return null
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
 // Clean the form data before it goes to the backend:
 // - no sign-up: max_subscriptions and subscription_deadline are null
 // - an empty "max subscriptions" field becomes null (not ''), otherwise a whole number
 // - the deadline is never after the activity, and defaults to the activity date
 // - checkboxes that were never touched become false instead of undefined
+// - date and deadline are sent as local time without timezone (see toLocalDateTime)
+// - only the form's own fields are sent, not the nested objects the server returns
 export const prepareAgendaItem = (values) => {
   const canSubscribe = Boolean(values.can_subscribe)
   const max = values.max_subscriptions
@@ -72,12 +85,19 @@ export const prepareAgendaItem = (values) => {
     deadline = values.date
   }
 
+  // Only the fields of this form
+  const formValues = {}
+  agendaItemFields.forEach(({ name }) => {
+    if (values[name] !== undefined) formValues[name] = values[name]
+  })
+
   return {
-    ...values,
+    ...formValues,
     is_internal: Boolean(values.is_internal),
     can_subscribe: canSubscribe,
     max_subscriptions: canSubscribe && Number.isInteger(maxNumber) ? maxNumber : null,
-    subscription_deadline: deadline
+    date: toLocalDateTime(values.date),
+    subscription_deadline: toLocalDateTime(deadline)
   }
 }
 

@@ -17,6 +17,7 @@
 // @import 'components/Results/Result';
 @import 'components/Generic/MonthSwitcher';
 @import 'components/Generic/MarkdownEditor';
+@import 'components/NewsItems/Comments';
 @import 'components/PhotoAlbums/PhotoAlbum';
 
 html {
@@ -277,6 +278,7 @@ textarea.form-control.form-field-textarea {
   tbody:first-child tr:first-child td {
     border-top: none;
   }
+
 }
 
 // Subtle link: looks like normal text, turns Kronos green on hover (e.g. names in the members table).

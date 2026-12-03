@@ -1,31 +1,52 @@
 import React from 'react'
-import { Row, Col } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { format } from '../../utils/date-format'
 import { useTranslation } from 'react-i18next'
-import { BsPersonFill } from 'react-icons/bs'
+import { BsClockFill, BsPeopleFill } from 'react-icons/bs'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 
-const AgendaItem = ({ item }) => {
-  const date = new Date(item.date)
-  const { i18n } = useTranslation('homepage')
+// Month as "Dec." / "Dec." (capital, always ending with a dot)
+const shortMonth = (date, lang) => {
+  const month = format(date, 'MMM', lang)
+  const capital = month.charAt(0).toUpperCase() + month.slice(1)
+  return capital.endsWith('.') ? capital : capital + '.'
+}
+
+// Date in a dark green circle: day number with the month underneath (also used for birthdays)
+export const DateCircle = ({ date }) => {
+  const { i18n } = useTranslation()
   return (
-    // Paragraphs instead of headings, like the birthdays: day italic, number bold, month small
-    <Row as={Link} to={`/agendaitems/${item.id}`} className='align-items-center'>
-      <Col xs={2}>
-        <p className='mb-0'>
-          <em>{format(date, 'ccc', i18n.language)}</em><br />
-          <b>{date.getDate()}</b><br />
-          <small>{format(date, 'MMM', i18n.language)}</small>
-        </p>
-      </Col>
-      <Col xs={8}><p className='mb-0'><MultiLanguageText nl={item.name_nl} en={item.name_en} /></p></Col>
-      {item.subscriptions?.length
-        ? <Col xs={2}><p className='mb-0'><BsPersonFill /> {item.subscriptions.length}</p></Col>
-        : null}
-    </Row>
+    <div className='upcoming-activity__date' aria-label={format(date, 'PPP', i18n.language)}>
+      <span className='upcoming-activity__day'>{date.getDate()}</span>
+      <span className='upcoming-activity__month'>{shortMonth(date, i18n.language)}</span>
+    </div>
   )
-  
-} 
+}
+
+// One activity in the "Upcoming activities" card: date in a dark green circle,
+// name next to it, time and number of sign-ups underneath. Styling: HomePage.scss
+// showDate={false}: without the circle (selected day card on the agenda page)
+const AgendaItem = ({ item, showDate = true }) => {
+  const date = new Date(item.date)
+  const { t, i18n } = useTranslation('homepage')
+  const signUps = item.subscriptions?.length || 0
+
+  return (
+    <Link to={`/agendaitems/${item.id}`} className='upcoming-activity d-flex align-items-center'>
+      {showDate && <DateCircle date={date} />}
+      <div className='min-w-0'>
+        <h6 className='upcoming-activity__title mb-1'>
+          <MultiLanguageText nl={item.name_nl} en={item.name_en} />
+        </h6>
+        <div className='upcoming-activity__meta green'>
+          <span className='mr-3'><BsClockFill className='mr-1' aria-hidden='true' />{format(date, 'HH:mm', i18n.language)}</span>
+          {(item.can_subscribe || signUps > 0) && (
+            <span title={t('signUps')}><BsPeopleFill className='mr-1' aria-label={t('signUps')} />{signUps}</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
 
 export default AgendaItem

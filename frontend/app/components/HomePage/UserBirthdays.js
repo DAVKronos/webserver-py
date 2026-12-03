@@ -1,6 +1,7 @@
 import React from 'react'
-import { Card, Col, ListGroup, Row, Image } from 'react-bootstrap'
-import { format } from '../../utils/date-format'
+import { Card, ListGroup } from 'react-bootstrap'
+import { BsGiftFill } from 'react-icons/bs'
+import { DateCircle } from './AgendaItem'
 import { useQuery } from 'react-query'
 import DefaultSpinner from '../Generic/Spinner'
 import { getUserBirthdays } from './queries'
@@ -25,7 +26,7 @@ const UserBirthdays = () => {
 
   return (
     <Card className='side-panel'>
-      <Card.Header><h6 className='mb-0'>{t('birthdays')}</h6></Card.Header>
+      <Card.Header className='bg-primary text-white'><h6 className='mb-0'>{t('birthdays')}</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>
@@ -33,19 +34,17 @@ const UserBirthdays = () => {
   )
 }
 
+// Same layout as the upcoming activities: date circle, green gift icon + name
 const UserBirthday = ({ user }) => {
-  const [year, month, day] = user && user.birthdate && user.birthdate.split('-')
-  const birthdate = new Date(year, month - 1, day)
+  const [, month, day] = user && user.birthdate && user.birthdate.split('-')
+  const birthday = new Date(new Date().getFullYear(), month - 1, day)
   return (
-    <Row as={Link} to={`/users/${user.id}`} className='align-items-center'>
-      <Col xs={2}><p><b>
-        {birthdate.getDate()}<br /></b>
-        <small>{format(birthdate, 'MMM')}</small>
-      </p>
-      </Col>
-      <Col xs={2}><Image roundedCircle src={user.avatar_file?.path} /> </Col>
-      <Col xs={7}><p>{user.name}</p></Col>
-    </Row>
+    <Link to={`/users/${user.id}`} className='upcoming-activity d-flex align-items-center'>
+      <DateCircle date={birthday} />
+      <h6 className='upcoming-activity__title mb-0 min-w-0'>
+        <BsGiftFill className='green mr-2' aria-hidden='true' />{user.name}
+      </h6>
+    </Link>
   )
 }
 

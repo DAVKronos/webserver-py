@@ -10,9 +10,9 @@ import { format } from '../../utils/date-format'
 import { parseParams } from '../../utils/generic'
 import { Can, ability } from '../../utils/auth-helper'
 import { authContext } from '../../utils/AuthContext'
-import MultiLanguageText from '../Generic/MultiLanguageText'
 import AgendaCalendar, { isSameDay, isBirthdayOn } from './AgendaCalendar'
 import AgendaItemsSidebar from '../HomePage/AgendaItemsSidebar'
+import UpcomingActivity from '../HomePage/AgendaItem'
 import missingAvatar from '../../images/avatar-missing.png'
 
 // Side card: activities and birthdays of the selected day, with arrows to go to the previous/next day
@@ -39,19 +39,31 @@ const SelectedDayCard = ({ date, agendaItems, birthdays, onChangeDay }) => {
         </Button>
       </Card.Header>
       <ListGroup variant='flush'>
+        {/* Activities: same layout as "Upcoming activities", without the date circle */}
+        {dayItems.length > 0 && (
+          <ListGroup.Item className='border-bottom-0 pb-0'><h5 className='mb-0'>{t('dayActivities')}</h5></ListGroup.Item>
+        )}
         {dayItems.map(item => (
-          <ListGroup.Item key={item.id} action as={Link} to={`/agendaitems/${item.id}`}>
-            <small className='text-muted'>{format(new Date(item.date), 'p', lang)}</small><br />
-            <MultiLanguageText nl={item.name_nl} en={item.name_en} />
+          <ListGroup.Item key={item.id}>
+            <UpcomingActivity item={item} showDate={false} />
           </ListGroup.Item>
         ))}
+
+        {/* Birthdays: profile photo (size of the date circle), green gift icon + name */}
+        {dayBirthdays.length > 0 && (
+          <ListGroup.Item className='border-bottom-0 pb-0'><h5 className='mb-0'>{t('dayBirthdays')}</h5></ListGroup.Item>
+        )}
         {dayBirthdays.map(user => (
-          <ListGroup.Item key={`b${user.id}`} action as={Link} to={`/users/${user.id}`} className='d-flex align-items-center'>
-            <Image
-              src={user.avatar_file?.path || missingAvatar} alt='' roundedCircle className='mr-2'
-              style={{ width: 32, height: 32, objectFit: 'cover' }}
-            />
-            <span><BsGiftFill /> {user.name}</span>
+          <ListGroup.Item key={`b${user.id}`}>
+            <Link to={`/users/${user.id}`} className='upcoming-activity d-flex align-items-center'>
+              <Image
+                src={user.avatar_file?.path || missingAvatar} alt='' roundedCircle className='mr-3 flex-shrink-0'
+                style={{ width: 56, height: 56, objectFit: 'cover' }}
+              />
+              <h6 className='upcoming-activity__title mb-0 min-w-0'>
+                <BsGiftFill className='green mr-2' aria-hidden='true' />{user.name}
+              </h6>
+            </Link>
           </ListGroup.Item>
         ))}
         {dayItems.length === 0 && dayBirthdays.length === 0 && (

@@ -19,7 +19,7 @@ function AgendaItemsSideBar () {
 
   return (
     <Card className='side-panel'>
-      <Card.Header><h6 className='mb-0'>{t('upcomingActivities')}</h6></Card.Header>
+      <Card.Header className='bg-primary text-white'><h6 className='mb-0'>{t('upcomingActivities')}</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

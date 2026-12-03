@@ -1,5 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react'
 import { Button, Col, Row, Image, Form } from 'react-bootstrap'
+import missingAvatar from '../../images/avatar-missing.png'
 import { format } from '../../utils/date-format'
 import { useQuery, useQueryCache } from 'react-query'
 
@@ -27,23 +28,41 @@ import { getNewsItems } from '../HomePage/queries'
 import { sortNewsItems, newsListLinkFor } from './newsUtils'
 
 /* ---------------- COMMENTS ---------------- */
+// Chat style: profile photo with name on the left, comment in an Old Green bubble
+// with a small tail towards the photo. Newest first; the form for a new comment on top.
+// Styling: NewsItems/Comments.scss
+
+// Profile photo (circle) with the name underneath
+const CommentAuthor = ({ user }) => (
+  <div className='comment-author'>
+    <Image src={user?.avatar_file?.path || missingAvatar} alt='' roundedCircle className='comment-avatar' />
+    <h6 className='small mt-1 mb-0 text-break'>{user?.name}</h6>
+  </div>
+)
 
 const NewsItemComments = ({ newsItemId }) => {
+  const { t } = useTranslation('generic')
   const { isLoading, data: comments } = useQuery(
     ['comments', newsItemId],
     getNewsItemComments
   )
+  // Newest comment on top
+  const sorted = [...(comments || [])].sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
 
   return (
-    <div>
-      {comments?.map(comment => (
-        <Comment key={comment.id} comment={comment} />
-      ))}
+    <section className='comments'>
+      <hr className='my-4' />
+      <h6>{t('commentSection')}{!isLoading && ` (${sorted.length})`}</h6>
 
       <Can I="create" a="Comment">
         {!isLoading && <NewComment newsItemId={newsItemId} />}
       </Can>
-    </div>
+
+      {isLoading && <DefaultSpinner inline />}
+      {sorted.map(comment => (
+        <Comment key={comment.id} comment={comment} />
+      ))}
+    </section>
   )
 }
 
@@ -57,6 +76,7 @@ const NewComment = ({ newsItemId }) => {
   const queryCache = useQueryCache()
 
   const createComment = () => {
+    if (!text.trim()) return
     setLoading(true)
 
     const comment = {
@@ -73,38 +93,28 @@ const NewComment = ({ newsItemId }) => {
   }
 
   return (
-    <Row style={{ borderTop: '1px solid #eee', paddingTop: 10 }}>
-      <Col md={2} className="text-center">
-        {user && (
-          <>
-            <Image src={user.avatar_file?.path} roundedCircle />
-            <h5>{user.name}</h5>
-          </>
-        )}
-      </Col>
-
-      <Col md={8}>
-        <Form.Control
-          as="textarea"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t('comment')}
-        />
-      </Col>
-
-      <Col md={2}>
-        <Button variant="success" onClick={createComment} disabled={loading}>
-          {loading ? <DefaultSpinner inline /> : t('send')}
-        </Button>
-      </Col>
-    </Row>
+    <div className='comment d-flex align-items-start'>
+      <CommentAuthor user={user} />
+      <Form.Control
+        as='textarea'
+        rows={2}
+        className='comment-input'
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={t('comment')}
+        aria-label={t('comment')}
+      />
+      <Button variant='primary' className='ml-2' onClick={createComment} disabled={loading || !text.trim()}>
+        {loading ? <DefaultSpinner inline size='sm' /> : t('send')}
+      </Button>
+    </div>
   )
 }
 
 /* ---------------- COMMENT ---------------- */
 
 const Comment = ({ comment }) => {
-  const { t } = useTranslation('generic')
+  const { t, i18n } = useTranslation('generic')
   const queryCache = useQueryCache()
 
   const onClickRemove = () => {
@@ -114,28 +124,21 @@ const Comment = ({ comment }) => {
   }
 
   return (
-    <Row style={{ borderTop: '1px solid #eee', paddingTop: 10 }}>
-      <Col md={2} className="text-center">
-        {comment.user && (
-          <>
-            <Image src={comment.user.avatar_file?.path} roundedCircle />
-            <h5>{comment.user.name}</h5>
-          </>
+    <div className='comment d-flex align-items-start'>
+      <CommentAuthor user={comment.user} />
+      <div className='comment-bubble'>
+        <div className='comment-text'>{comment.content}</div>
+        {comment.created_at && (
+          <div className='comment-time'>{format(comment.created_at, 'PPP p', i18n.language)}</div>
         )}
-      </Col>
-
-      <Col md={8}>
-        {comment.content}
-      </Col>
-
-      <Col md={2}>
-        <Can I="destroy" this={subject('Comment', comment)}>
-          <RemoveButton variant="danger" onRemove={onClickRemove}>
-            {t('remove')}
-          </RemoveButton>
-        </Can>
-      </Col>
-    </Row>
+      </div>
+      {/* Admins: remove the comment */}
+      <Can I="destroy" this={subject('Comment', comment)}>
+        <RemoveButton size='sm' className='ml-2 align-self-center' onRemove={onClickRemove}>
+          {t('remove')}
+        </RemoveButton>
+      </Can>
+    </div>
   )
 }
 

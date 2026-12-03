@@ -29,6 +29,12 @@
     margin: 1rem 0;
   }
 
+  // Embeds (YouTube, Google Forms, Canva, ...): never wider than the content, no default border
+  iframe {
+    max-width: 100%;
+    border: 0;
+  }
+
   > :first-child {
     margin-top: 0;
   }

@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react'
-import { Button, Form, Image, Table } from 'react-bootstrap'
+import { Alert, Button, Form, Image, Table } from 'react-bootstrap'
 import { BsAlarmFill, BsPeopleFill } from 'react-icons/bs'
 import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
@@ -52,27 +52,38 @@ export const SignUpForm = ({ agendaItem }) => {
   if (isLoading) {
     body = <DefaultSpinner inline />
   } else if (ownSubscription) {
-    body = (
-      <div className='d-flex justify-content-between align-items-center'>
-        <p className='mb-0 green'>{t('youAreSignedUp')}</p>
-        {!deadlinePassed && (
-          <Button size='sm' variant='danger' onClick={onUnsubscribe} disabled={busy}>
-            {t('subscriptions.unsubscribe')}
-          </Button>
-        )}
-      </div>
-    )
-  } else if (deadlinePassed || isFull) {
-    body = <p className='text-muted mb-0'>{t('subscriptions.closed')}</p>
-  } else {
+    // Signed up: green alert, Unsubscribe below on the right (until the deadline)
     body = (
       <>
-        <Form.Control
-          as='textarea' rows={3} value={comment} onChange={e => setComment(e.target.value)}
-          placeholder={t('commentPlaceholder')} aria-label={t('commentPlaceholder')}
-        />
-        <div className='text-right mt-2'>
-          <Button size='sm' variant='primary' onClick={onSignUp} disabled={busy}>
+        <Alert variant='success' className='mb-2'>{t('youAreSignedUp')}</Alert>
+        {!deadlinePassed && (
+          <div className='text-right'>
+            <Button size='sm' variant='danger' onClick={onUnsubscribe} disabled={busy}>
+              {t('subscriptions.unsubscribe')}
+            </Button>
+          </div>
+        )}
+      </>
+    )
+  } else if (deadlinePassed || isFull) {
+    // Closed or full: red alert
+    body = <Alert variant='danger' className='mb-0'>{t('subscriptions.closed')}</Alert>
+  } else {
+    // Like the comment section: your photo + name, the comment field next to it, Sign-up below on the right
+    body = (
+      <>
+        <div className='comment d-flex align-items-start mb-2'>
+          <div className='comment-author'>
+            <Image src={user?.avatar_file?.path || missingAvatar} alt='' roundedCircle className='comment-avatar' />
+            <h6 className='small mt-1 mb-0 text-break'>{user?.name}</h6>
+          </div>
+          <Form.Control
+            as='textarea' rows={2} className='comment-input' value={comment} onChange={e => setComment(e.target.value)}
+            placeholder={t('commentPlaceholder')} aria-label={t('commentPlaceholder')}
+          />
+        </div>
+        <div className='text-right'>
+          <Button variant='primary' onClick={onSignUp} disabled={busy}>
             {busy ? <DefaultSpinner inline size='sm' /> : t('signUp')}
           </Button>
         </div>
@@ -84,7 +95,7 @@ export const SignUpForm = ({ agendaItem }) => {
   const showPlacesLeft = !isLoading && !deadlinePassed && agendaItem.max_subscriptions
 
   return (
-    <section className='mt-4'>
+    <section className='comments mt-4'>
       <h4 className='green'>{t('signUpTitle')}</h4>
       <ul className='list-unstyled mb-3'>
         {deadline && (
@@ -105,27 +116,35 @@ export const SignUpForm = ({ agendaItem }) => {
   )
 }
 
-// Everyone who signed up: profile photo, name (Poppins, small h6) and comment
+// Everyone who signed up (directly under the sign-up form, no heading), in one column: photo + name, and when someone left a comment
+// an Old Green bubble next to it (same design as the news comments, NewsItems/Comments.scss).
 export const Participants = ({ agendaItem }) => {
   const { t } = useTranslation('agendaItemPage')
   const { isLoading, subscriptions } = useSubscriptions(agendaItem)
 
   return (
-    <section className='mt-4'>
-      <h4 className='green'>{t('signUpsTitle')}</h4>
+    // No heading: the list continues straight under the sign-up form, like comments
+    <section className='comments mt-3' aria-label={t('signUpsTitle')}>
       {isLoading && <DefaultSpinner inline />}
       {!isLoading && subscriptions.length === 0 && <p className='text-muted'>{t('noParticipants')}</p>}
-      <div className='d-flex flex-wrap'>
-        {subscriptions.map(subscription => (
-          <div key={subscription.id} className='text-center mr-3 mb-3' style={{ width: 110 }}>
-            <Image
-              src={subscription.user?.avatar_file?.path || missingAvatar} alt='' roundedCircle
-              style={{ width: 64, height: 64, objectFit: 'cover' }}
-            />
-            <h6 className='small mt-1 mb-0'>{subscription.user?.name}</h6>
-            {subscription.comment && <div className='small text-muted text-break'>{subscription.comment}</div>}
-          </div>
-        ))}
+
+      <div>
+        {subscriptions.map(subscription => {
+          const comment = subscription.comment && subscription.comment.trim()
+          return (
+            <div key={subscription.id} className='comment d-flex align-items-start'>
+              <div className='comment-author'>
+                <Image src={subscription.user?.avatar_file?.path || missingAvatar} alt='' roundedCircle className='comment-avatar' />
+                <h6 className='small mt-1 mb-0 text-break'>{subscription.user?.name}</h6>
+              </div>
+              {comment && (
+                <div className='comment-bubble'>
+                  <div className='comment-text'>{comment}</div>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </section>
   )
@@ -142,7 +161,7 @@ export const SubscriptionList = ({ agendaItem }) => {
       {isLoading && <DefaultSpinner inline />}
       {!isLoading && subscriptions.length === 0 && <p className='text-muted'>{t('noParticipants')}</p>}
       {!isLoading && subscriptions.length > 0 && (
-        <Table striped hover responsive>
+        <Table striped responsive>
           <thead>
             <tr>
               <th>{t('subscriptions.name')}</th>

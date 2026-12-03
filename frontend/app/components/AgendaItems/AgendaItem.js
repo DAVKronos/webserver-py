@@ -1,6 +1,6 @@
 import React, { useContext } from 'react'
 import { Button, Card, Col, OverlayTrigger, Row, Tooltip } from 'react-bootstrap'
-import { BsCalendarFill, BsClockFill, BsGeoAltFill } from 'react-icons/bs'
+import { BsBoxArrowUpRight, BsCalendarFill, BsClockFill, BsGeoAltFill } from 'react-icons/bs'
 import { useQuery } from 'react-query'
 import { Link, useHistory } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +30,22 @@ const inLanguage = (lang, nl, en) => (lang.startsWith('nl') ? (nl || en) : (en |
 // External links need http(s); "www.site.nl" becomes "http://www.site.nl"
 const fullUrl = (url) => (/^https?:\/\//.test(url) ? url : `http://${url}`)
 
+// A shared Google Form link (docs.google.com/forms/.../viewform) becomes its embed link
+// (?embedded=true), to show the form on the page. Anything else (other sites, the owner's
+// /edit link, short forms.gle links, which can't be followed from the browser) returns null.
+const googleFormEmbedUrl = (url) => {
+  try {
+    const parsed = new URL(fullUrl(url))
+    const isForm = parsed.hostname === 'docs.google.com' && /^\/forms\/(u\/\d+\/)?d\/(e\/)?[\w-]+\/viewform\/?$/.test(parsed.pathname)
+    if (!isForm) return null
+    parsed.protocol = 'https:'
+    parsed.searchParams.set('embedded', 'true') // keeps other parameters, e.g. pre-filled answers
+    return parsed.toString()
+  } catch (e) {
+    return null
+  }
+}
+
 function AgendaItem (props) {
   const { t, i18n } = useTranslation('agendaItemPage')
   const lang = i18n.language
@@ -46,6 +62,7 @@ function AgendaItem (props) {
   const typeName = type ? inLanguage(lang, type.name_nl, type.name_en) : ''
   const committee = agendaItem.committee
   const committeeName = committee ? inLanguage(lang, committee.name_nl, committee.name_en) : ''
+  const formEmbedUrl = agendaItem.url ? googleFormEmbedUrl(agendaItem.url) : null
   // Sign-up and participants are only for logged-in members
   const canSeeSubscriptions = Boolean(user) && ability.can('view', 'User')
 
@@ -98,7 +115,7 @@ function AgendaItem (props) {
                     <InfoLine icon={<BsClockFill />}>{format(date, 'HH:mm', lang)}</InfoLine>
                     {agendaItem.location && <InfoLine icon={<BsGeoAltFill />}>{agendaItem.location}</InfoLine>}
                   </ul>
-                  {agendaItem.url && (
+                  {agendaItem.url && !formEmbedUrl && (
                     <OverlayTrigger placement='bottom' overlay={<Tooltip id='agenda-item-url'>{fullUrl(agendaItem.url)}</Tooltip>}>
                       <Button variant='primary' block className='mt-3' href={fullUrl(agendaItem.url)} target='_blank' rel='noopener noreferrer'>
                         {t('moreInformation')}
@@ -109,6 +126,26 @@ function AgendaItem (props) {
               </Card>
             </Col>
           </Row>
+
+          {/* Google Form from the URL field, above the website's own sign-up */}
+          {formEmbedUrl && (
+            <section className='mt-4'>
+              {/* Heading with an "Open in new tab" button next to it */}
+              <div className='d-flex flex-wrap align-items-center justify-content-between mb-2'>
+                <h4 className='green mb-0 mr-3'>{t('formTitle')}</h4>
+                <Button variant='outline-primary' size='sm' className='my-1' href={fullUrl(agendaItem.url)} target='_blank' rel='noopener noreferrer'>
+                  <BsBoxArrowUpRight className='mr-2' aria-hidden='true' />{t('openForm')}
+                </Button>
+              </div>
+              <iframe
+                src={formEmbedUrl}
+                title={t('formTitle')}
+                loading='lazy'
+                className='d-block w-100 border-0'
+                style={{ height: 800 }}
+              />
+            </section>
+          )}
 
           {/* Sign up: deadline, places left and the form */}
           {agendaItem.can_subscribe && (

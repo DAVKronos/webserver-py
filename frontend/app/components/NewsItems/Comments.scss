@@ -1,0 +1,64 @@
+// Comments on a news item (NewsItem.js): chat style with Old Green speech bubbles.
+.comments {
+  .comment {
+    margin-bottom: 1rem;
+  }
+
+  // Photo with the name underneath
+  .comment-author {
+    flex: 0 0 5rem;
+    width: 5rem;
+    text-align: center;
+    margin-right: 0.75rem;
+  }
+
+  .comment-avatar {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+  }
+
+  // Text field for a new comment: fills the row
+  .comment-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-radius: $card-border-radius;
+  }
+
+  // Speech bubble with a rounded tail pointing to the photo.
+  // As wide as its text, up to a maximum; longer text wraps.
+  .comment-bubble {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 32rem;
+    border-radius: $card-border-radius;
+    background-color: $old-green;
+    padding: 0.6rem 0.9rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -6px;
+      top: 17px; // middle of the 48px photo
+      width: 14px;
+      height: 14px;
+      background-color: inherit;
+      border-radius: 3px;
+      transform: rotate(45deg);
+    }
+  }
+
+  .comment-text {
+    white-space: pre-wrap; // keep line breaks from the comment
+    overflow-wrap: anywhere;
+  }
+
+  .comment-time {
+    font-size: 0.75rem;
+    color: $forest-green;
+    text-align: right;
+    margin-top: 0.25rem;
+  }
+
+}

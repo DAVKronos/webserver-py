@@ -61,16 +61,14 @@ export const AgendaListSkeleton = ({ count = 4 }) => (
   <>
     {[...Array(count)].map((_, i) => (
       <ListGroup.Item key={i} className='placeholder-glow' aria-hidden='true'>
-        <Row className='align-items-center'>
-          <Col xs={2}>
-            <span className='placeholder d-block mb-1' style={{ width: '1.5rem', height: '0.75rem' }} />
-            <span className='placeholder d-block mb-1' style={{ width: '1.25rem', height: '1rem' }} />
-            <span className='placeholder d-block' style={{ width: '1.5rem', height: '0.75rem' }} />
-          </Col>
-          <Col xs={8}>
-            <span className={`placeholder ${i % 2 ? 'w-50' : 'w-75'}`} />
-          </Col>
-        </Row>
+        {/* Same shape as HomePage/AgendaItem: date circle, name, time line */}
+        <div className='d-flex align-items-center'>
+          <span className='placeholder rounded-circle flex-shrink-0 mr-3' style={{ width: 56, height: 56 }} />
+          <div className='flex-grow-1'>
+            <span className={`placeholder d-block mb-2 ${i % 2 ? 'w-50' : 'w-75'}`} style={{ height: '1.1rem' }} />
+            <span className='placeholder d-block w-25' style={{ height: '0.8rem' }} />
+          </div>
+        </div>
       </ListGroup.Item>
     ))}
   </>
