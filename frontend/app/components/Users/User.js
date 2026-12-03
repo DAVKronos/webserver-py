@@ -58,6 +58,7 @@ const User = (props) => {
           </Row>
 
           {/* Contact & address */}
+          <Can I='view.extended' this='User'>
           <Row>
             <Col md={6}>
               <h3>{t('contact')}</h3>
@@ -66,7 +67,6 @@ const User = (props) => {
                 {t('phone')}: <b>{show(user.phonenumber)}</b>
               </p>
             </Col>
-            <Can I='view.extended' this='User'>
               <Col md={6}>
                 <h3>{t('address')}</h3>
                 <p>
@@ -74,9 +74,8 @@ const User = (props) => {
                   {user.postalcode}, {user.city}
                 </p>
               </Col>
-            </Can>
           </Row>
-
+          </Can>
           <hr />
 
           {/* Membership & study */}
