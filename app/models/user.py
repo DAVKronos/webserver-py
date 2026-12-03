@@ -83,11 +83,21 @@ class User(UserBase, table=True):
     )
 
 
-class UserBasicResponse(UserBase):
+class UserBasicResponse(TimestampModel):
     id: int
+    name: str
+    initials: Optional[str] = None
+    birthdate: Optional[date] = None
+    sex: Optional[str] = None
+    institution: Optional[str] = None
+    joined_in: Optional[int] = None
+    avatar_file_id: Optional[int] = None
+    user_type_id: Optional[int] = None
     user_type: UserTypeResponse
 
 class UserExtendedResponse(UserBasicResponse):
+    email: str
+    phonenumber: Optional[str] = None
     bank_account_number: Optional[str] = None
     unioncard_number: Optional[str] = None
     address: Optional[str] = None

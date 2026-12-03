@@ -105,9 +105,9 @@ const Users = () => {
           onChange={e => setTypeFilter(e.target.value)}
         >
           <option value=''>{t('allMembers')} ({users.length})</option>
-          {userTypes.map(userType => (
+          {userTypes.filter(userType => countPerType[userType.id]).map(userType => (
             <option key={userType.id} value={userType.id}>
-              {userTypeName(userType)} ({countPerType[userType.id] || 0})
+              {userTypeName(userType)} ({countPerType[userType.id]})
             </option>
           ))}
         </Form.Control>
@@ -132,9 +132,9 @@ const Users = () => {
               {/* Sortable: name, birthday, email */}
               <SortHeader column='name'>{t('name')}</SortHeader>
               <SortHeader column='birthdate'>{t('birthday')}</SortHeader>
-              <SortHeader column='email'>{t('email')}</SortHeader>
-              <th className='text-nowrap'>{t('phone')}</th>
               <Can I='view.extended' this='User'>
+                <SortHeader column='email'>{t('email')}</SortHeader>
+                <th className='text-nowrap'>{t('phone')}</th>
                 <th className='text-nowrap'>{t('address')}</th>
                 <th className='text-nowrap'>{t('studentNo')}</th>
                 <th className='text-nowrap'>{t('auNo')}</th>
@@ -163,6 +163,7 @@ const Users = () => {
                 </td>
                 <td className='align-middle'>{user.birthdate ? format(user.birthdate, 'P', lang) : '-'}</td>
                 {/* Email may only wrap right after the @ (<wbr />), and only when needed */}
+                <Can I='view.extended' this='User'>
                 <td className='align-middle'>
                   {user.email
                     ? (
@@ -176,7 +177,7 @@ const Users = () => {
                 </td>
                 {/* Phone number may wrap, so this column can be narrow */}
                 <td className='align-middle text-break'>{user.phonenumber || '-'}</td>
-                <Can I='view.extended' this='User'>
+                
                   <td className='align-middle text-break'>
                     {user.address || user.city
                       ? `${user.address || ''}, ${user.postalcode || ''} ${user.city || ''}`
