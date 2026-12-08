@@ -1,6 +1,7 @@
 from typing import Annotated, Optional
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pathlib import Path
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlmodel import select
 from sqlalchemy import func
 from pydantic import  ValidationError
@@ -8,10 +9,12 @@ from ..dependencies import Database
 from ..authentication import *
 from ..models.news_item import *
 from ..models.user import *
+from ..file_utils import store_file
 from ..time_utils import now
 from ..permissions import *
 
 router = APIRouter(prefix="/newsitems")
+NEWSITEM_DIR = Path("static/newsitems")
 
 def _newsitems_with_comment_count():
     comment_count = (
@@ -144,15 +147,48 @@ async def delete_newsitem(id: int, database: Database, user_context: Annotated[U
     await database.delete(newsitem)
     await database.commit()
 
-# TODO: Implement
-@router.put("/{id}/photo")
-async def insert_photo(database: Database):
-    pass
+@router.put("/{id}/photo", response_model=NewsItemExtendedResponse)
+async def insert_photo(
+    id: int,
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+    photo: UploadFile = File(...),
+):
+    newsitem = await database.get(NewsItem, id)
+    if not newsitem:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="NewsItem not found")
+    if not user_can(user_context.permissions, EDIT, "NewsItem", newsitem):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
 
-# TODO: Implement
-@router.put("/{id}/photo")
-async def delete_photo(database: Database):
-    pass
+    db_file = await store_file(database, photo, NEWSITEM_DIR)
+    newsitem.photo_file = db_file
+    newsitem.updated_at = now()
+
+    database.add(newsitem)
+    await database.commit()
+    await database.refresh(newsitem)
+    return newsitem
+
+
+@router.delete("/{id}/photo", response_model=NewsItemExtendedResponse)
+async def delete_photo(
+    id: int,
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+):
+    newsitem = await database.get(NewsItem, id)
+    if not newsitem:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="NewsItem not found")
+    if not user_can(user_context.permissions, EDIT, "NewsItem", newsitem):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
+
+    newsitem.photo_file = None
+    newsitem.updated_at = now()
+
+    database.add(newsitem)
+    await database.commit()
+    await database.refresh(newsitem)
+    return newsitem
 
 @router.get("/{id}/comments", response_model=list[NewsCommentResponse])
 async def get(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):

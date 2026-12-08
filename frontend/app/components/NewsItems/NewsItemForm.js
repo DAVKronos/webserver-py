@@ -1,6 +1,7 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
-import { Form, Row, Col } from 'react-bootstrap'
+import { Form, Row, Col, Button, Alert } from 'react-bootstrap'
+import { useTranslation } from 'react-i18next'
 
 const newsItemFields = [{
   name: 'title_nl',
@@ -25,6 +26,8 @@ const newsItemFields = [{
 }]
 
 const NewsItemForm = ({ values, setValue, children, invalidFields = [], currentImage }) => {
+  const { t } = useTranslation('generic')
+
   // One form field, using the definition from newsItemFields
   const field = (name, extraProps = {}) => {
     const definition = newsItemFields.find(f => f.name === name)
@@ -51,7 +54,35 @@ const NewsItemForm = ({ values, setValue, children, invalidFields = [], currentI
       </Row>
 
       {/* Image below the titles */}
-      {field('articlephoto', { preview: currentImage })}
+      {field('articlephoto', {
+        preview: values.removeArticlePhoto ? null : currentImage,
+        setValue: (file) => {
+          setValue('articlephoto', file)
+          setValue('removeArticlePhoto', false)
+        }
+      })}
+      {currentImage && !values.articlephoto && (
+        values.removeArticlePhoto
+          ? (
+            <Alert variant='warning'>
+              {t('imageWillBeRemoved')}
+              {' '}
+              <Button variant='link' className='p-0' onClick={() => setValue('removeArticlePhoto', false)}>
+                {t('restoreImage')}
+              </Button>
+            </Alert>
+            )
+          : (
+            <Button
+              type='button'
+              variant='outline-danger'
+              className='mb-3'
+              onClick={() => setValue('removeArticlePhoto', true)}
+            >
+              {t('removeImage')}
+            </Button>
+            )
+      )}
 
       {/* Content: full width */}
       {field('content_nl')}
