@@ -1,6 +1,6 @@
 from datetime import date as Date
 from pathlib import Path, PurePosixPath
-from typing import Annotated
+from typing import Annotated, Optional
 from fastapi import APIRouter, Depends, File as UploadFileField, Form, HTTPException, UploadFile, status
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
@@ -9,7 +9,7 @@ from ..authentication import get_current_user
 from ..dependencies import Database
 from ..models.documents import Folder, Document, DocumentResponse
 from ..file_utils import store_file
-from ..permissions import CREATE, UserContext, user_can
+from ..permissions import CREATE, EDIT, UserContext, user_can
 from ..time_utils import now
 
 router = APIRouter()
@@ -114,6 +114,42 @@ async def get_document_by_id(id: int, database: Database):
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
 
+    return _document_response(document)
+
+
+@router.put("/documents/{id}", response_model=DocumentResponse)
+async def update_document(
+    id: int,
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+    name: Optional[str] = Form(None, alias="document[name]"),
+    is_public: Optional[bool] = Form(None, alias="document[public]"),
+    folder_id: Optional[int] = Form(None, alias="document[folder_id]"),
+):
+    query = select(Document).where(Document.id == id).options(selectinload(Document.file))
+    result = await database.exec(query)
+    document = result.first()
+
+    if not document:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Document not found")
+    if not document.file:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Document file not found")
+    if not user_can(user_context.permissions, EDIT, "File", document.file):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
+
+    if folder_id is not None:
+        folder = await database.get(Folder, folder_id)
+        if not folder:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Folder not found")
+        document.folder_id = folder_id
+
+    if name is not None:
+        document.name = name
+    if is_public is not None:
+        document.is_public = is_public
+
+    document.updated_at = now()
+    await database.commit()
     return _document_response(document)
 
 
