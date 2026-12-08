@@ -75,7 +75,7 @@ const FieldLabel = ({ modelName, fieldName, required }) => {
   )
 }
 
-const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, invalid, ...props }) => {
+const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, invalid, getOptionLabel, ...props }) => {
   const { isLoading, data = [] } = useQuery(...itemQuery)
 
   const { i18n } = useTranslation()
@@ -83,7 +83,9 @@ const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, inva
   const options = data.map(item => {
     // If name_nl or name_en exist, select the right language string. 
     // Fall back to a standard generic 'name' string if available.
-    const labelText = item[`name_${lang}`] || item.name || item.name_en || 'Unnamed Option'
+    const labelText = getOptionLabel
+      ? getOptionLabel(item, data, lang)
+      : item[`name_${lang}`] || item.name || item.name_en || 'Unnamed Option'
     
     return { 
       label: labelText, 

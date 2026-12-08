@@ -84,6 +84,8 @@ async def get_one(id: int, database: Database, user_context: Annotated[UserConte
         raise HTTPException(status_code=404, detail="User not found")
     if user_can(user_context.permissions, VIEW_EXTENDED, "User", user):
         return UserExtendedResponse.model_validate(user)
+    if user_can(user_context.permissions, EDIT, "User", user):
+        return UserExtendedResponse.model_validate(user)
     if user_can(user_context.permissions, VIEW, "User", user) or _is_discoverable_user(user):
         return UserBasicResponse.model_validate(user)
 
@@ -116,6 +118,12 @@ async def update_user(
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
     user_dict = data.model_dump(exclude_unset=True)
+    restricted_fields = {"joined_in", "user_type_id"}
+    if restricted_fields.intersection(user_dict) and not user_can(
+        user_context.permissions, EDIT_EXTENDED, "User", user
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN)
+
     user.sqlmodel_update(user_dict)
     user.updated_at = now()
 

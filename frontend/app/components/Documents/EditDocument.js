@@ -18,9 +18,9 @@ const EditdocumentWithData = (props) => {
 const Editdocument = ({ document }) => {
   const queryCache = useQueryCache()
   const history = useHistory()
-  const { id, name, folder_id, date } = document
+  const { id, name, folder_id } = document
   const isPublic = document.public
-  const editableFields = { name, folder_id, date, public: isPublic }
+  const editableFields = { name, folder_id, public: isPublic }
   const onSuccess = (saveddocument) => {
     queryCache.setQueryData(['documents', saveddocument.id], saveddocument)
     if (saveddocument.folder_id) {
@@ -38,8 +38,9 @@ const Editdocument = ({ document }) => {
       updateFunction={updateDocument}
       onSuccess={onSuccess}
       FormComponent={documentForm}
+      formProps={{ isEditing: true }}
       pageLayout
-      requiredFields={['name', 'date', 'folder_id']}
+      requiredFields={['name', 'folder_id']}
     />
   )
 }

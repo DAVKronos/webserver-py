@@ -82,8 +82,8 @@ def permission_scopes(user_id: int):
         can([EDIT, DELETE], "Subscription", {"user_id": user_id}),
         can(VIEW, "CommitteeMember"),
         can(VIEW_EXTENDED, "NewsItem"),
-        can(CREATE, VIEW, "NewsComment"),
-        can([EDIT, DELETE], "NewsComment", {"user_id": user_id})
+        can([CREATE, VIEW], "Comment"),
+        can([EDIT, DELETE], "Comment", {"user_id": user_id})
     ]
 
     scopes["contributor"] = \

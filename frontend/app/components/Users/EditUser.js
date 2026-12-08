@@ -20,9 +20,11 @@ const EditUserWithData = (props) => {
 const EditUser = ({ user }) => {
   const queryCache = useQueryCache()
   const history = useHistory()
-  const { id, name } = user
+  const { id } = user
+  const admin = ability.can('edit.extended', subject('User', user))
+  const fields = admin ? adminEditUserFields : limitedEditUserFields
   const editableFields = Object.fromEntries(
-    adminEditUserFields
+    fields
       .filter((fieldObject) => fieldObject.type != 'file')
       .map((fieldObject) => [fieldObject.name, user[fieldObject.name] ?? ''])
   )
@@ -32,9 +34,6 @@ const EditUser = ({ user }) => {
     history.push(`/users/${savedUser.id}`)
   }
 
-  const admin = ability.can('edit.extended', subject('User', user))
-  const fields = admin ? adminEditUserFields: limitedEditUserFields
-  
   return (
     <EditObjectComponent
       id={id}
