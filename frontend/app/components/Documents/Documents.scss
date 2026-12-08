@@ -1,0 +1,99 @@
+// Kronos Storage (DocumentExplorer.js): folder and document cards
+.storage-card {
+  // Folder / document name: normal text colour, green when the card is hovered
+  &__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: $body-color;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover,
+    &:focus {
+      color: $kronos-green;
+      text-decoration: none;
+    }
+  }
+
+  &:hover &__name,
+  &:focus-within &__name {
+    color: $kronos-green;
+  }
+
+  // Document title on one line; when too long it fades out on the right
+  &__name--fade {
+    white-space: nowrap;
+    overflow: hidden;
+    overflow-wrap: normal;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+
+  // Three-dots menu (admins), above the card's stretched link so it can be clicked
+  &__menu {
+    position: relative;
+    z-index: 2;
+    margin-left: 0.25rem;
+    flex-shrink: 0;
+  }
+
+  &__dots {
+    border: 0;
+    background: transparent;
+    color: $gray-600;
+    padding: 0.1rem 0.25rem;
+    line-height: 1;
+    border-radius: 50%;
+
+    &:hover,
+    &:focus {
+      color: $kronos-green;
+    }
+  }
+}
+
+// Square document preview (Bootstrap's embed-responsive-1by1)
+.storage-preview {
+  background-color: $gray-100;
+  border-radius: $border-radius;
+
+  img.embed-responsive-item {
+    object-fit: cover;
+  }
+
+  // Loading: light green glowing block; the preview underneath stays invisible until loaded
+  &__loading {
+    z-index: 1;
+    border-radius: inherit;
+    background-color: rgba($old-green, 0.35);
+    animation: placeholder-glow 2s ease-in-out infinite;
+  }
+
+  &.is-loading img,
+  &.is-loading iframe {
+    opacity: 0;
+  }
+
+  // PDF: the viewer is larger than the square and clipped, so its scrollbar
+  // (right) and toolbar (top, Firefox) fall outside; only the page shows
+  &__pdf {
+    overflow: hidden;
+    border-radius: inherit;
+
+    iframe {
+      position: absolute;
+      top: -32px; // Firefox toolbar height; in Chrome this only trims the page margin
+      left: -2px;
+      width: calc(100% + 24px);
+      height: calc(100% + 80px);
+      border: 0;
+      pointer-events: none; // the card is the link; no scrolling in the preview
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storage-preview__loading {
+    animation: none;
+  }
+}

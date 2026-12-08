@@ -27,4 +27,16 @@ function formatDistanceToNow (date, currentLocale = 'nl', addSuffix = false) {
   return fD(date, { locale: locales[currentLocale], addSuffix })
 }
 
-export { format, formatDistanceToNow, langFromLocale }
+// Date/time for the backend: local time without timezone, e.g. "2026-12-06T09:00:00".
+// The database columns are TIMESTAMP WITHOUT TIME ZONE and the site reads them as Dutch local time.
+// A value with timezone ("...Z", what JSON makes of a Date) makes the server crash
+// (500: can't subtract offset-naive and offset-aware datetimes). Empty -> null.
+const pad = (n) => String(n).padStart(2, '0')
+function toLocalDateTime (value) {
+  if (!value) return null
+  const d = value instanceof Date ? value : new Date(value)
+  if (isNaN(d)) return null
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+export { format, formatDistanceToNow, langFromLocale, toLocalDateTime }

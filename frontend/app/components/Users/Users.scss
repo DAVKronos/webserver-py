@@ -1,0 +1,41 @@
+// Member cards on the members page (Users.js)
+.user-card {
+  overflow: hidden;
+
+  // Green top; the photo sits half over it
+  &__top {
+    height: 80px;
+  }
+
+  &__avatar {
+    width: 110px;
+    height: 110px;
+    margin: -55px auto 0; // half over the green top
+    border-radius: 50%;
+    overflow: hidden; // keeps the zoomed photo inside the circle
+    position: relative;
+    background-color: $white;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+  }
+
+  // Hover / keyboard focus: photo zooms and darkens, like the news cards
+  &:hover,
+  &:focus-within {
+    .user-card__avatar img {
+      transform: scale(1.05);
+      filter: brightness(0.75);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-card__avatar img {
+    transition: none;
+  }
+}

@@ -1,4 +1,18 @@
 {
+  "storage": {
+    "title": "Kronos Opslag",
+    "root": "Opslag",
+    "folders": "Mappen",
+    "documents": "Documenten",
+    "addFolder": "Map toevoegen",
+    "addDocument": "Document toevoegen",
+    "editFolder": "Map bewerken",
+    "removeFolder": "Map verwijderen",
+    "noFolders": "Geen mappen",
+    "noDocuments": "Geen documenten",
+    "untitled": "Naamloos",
+    "actions": "Acties"
+  },
   "admin": {
     "approveNews": "Nieuwsitems goedkeuren",
     "infoPages": "Informatiepagina's",
@@ -18,6 +32,7 @@
     "goBack": "Terug",
     "discard": "Annuleren",
     "requiredField": "Dit veld is verplicht",
+    "openInNewTab": "Openen in nieuw tabblad",
     "markdown": {
       "write": "Schrijven",
       "preview": "Voorbeeld",
@@ -75,6 +90,7 @@
   },
   "homepage": {
     "newsSubtitle": "Het laatste nieuws van D.A.V. Kronos",
+    "strava": "Strava-activiteiten",
     "comments": "Reacties",
     "signUps": "Inschrijvingen",
     "agenda": "Agenda",
@@ -200,6 +216,7 @@
     "filterOptions": "Filteropties:",
     "search": "Zoeken:",
     "searchPlaceholder": "Naam of e-mail",
+    "searchNamePlaceholder": "Zoek op naam",
     "allMembers": "Alle leden",
     "name": "Naam",
     "birthday": "Verjaardag",

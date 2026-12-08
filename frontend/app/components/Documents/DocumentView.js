@@ -1,11 +1,20 @@
 import React from 'react'
-import { useParams } from 'react-router-dom'
-import { useQuery } from 'react-query'
-import { Container, Spinner } from 'react-bootstrap'
-import { getDocumentById } from './queries'
+import { Link, useParams, useHistory } from 'react-router-dom'
+import { useQuery, useQueryCache } from 'react-query'
+import { Spinner, Button, Row, Col } from 'react-bootstrap'
+import { useTranslation } from 'react-i18next'
+import { getDocumentById, removeDocument } from './queries'
+import RemoveButton from '../Generic/RemoveButton'
+import AdminCard from '../Generic/AdminCard'
+import { BsBoxArrowUpRight } from 'react-icons/bs'
+import { ability } from '../../utils/auth-helper'
 
 const DocumentView = () => {
   const { id } = useParams()
+  const { t } = useTranslation('generic')
+  const history = useHistory()
+  const queryCache = useQueryCache()
+  const isAdmin = ability.can('manage', 'all')
 
   const { data, isLoading } = useQuery(
     ['document', id],
@@ -31,17 +40,53 @@ const DocumentView = () => {
 
   const documentTitle = data.name || data.file_name
 
-  return (
-    <Container className="py-3">
-      <h4>{documentTitle}</h4>
+  const folderLink = data.folder_id ? `/folders/${data.folder_id}` : '/folders'
 
-      <iframe
-        src={fileUrl}
-        width="100%"
-        height="800px"
-        title={documentTitle}
-      />
-    </Container>
+  // Remove, then back to the folder the document was in
+  const onRemove = () => {
+    removeDocument(data.id).then(() => {
+      queryCache.invalidateQueries('documents')
+      history.push(folderLink)
+    })
+  }
+
+  return (
+    <Row>
+      {/* Left column: back to the folder */}
+      <Col md={2} className='text-center'>
+        <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={folderLink}>
+          &lt;&lt;&lt; {t('back')}
+        </Button>
+      </Col>
+
+      <Col md={8} className='mb-5'>
+        {/* Title, with "Open in new tab" on the right */}
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3'>
+          <h1 className='m-0 mr-3 text-break'>{documentTitle}</h1>
+          <Button variant='outline-primary' size='sm' className='my-2' href={fileUrl} target='_blank' rel='noopener noreferrer'>
+            <BsBoxArrowUpRight className='mr-2' aria-hidden='true' />{t('openInNewTab')}
+          </Button>
+        </div>
+
+        <iframe
+          src={fileUrl}
+          width='100%'
+          title={documentTitle}
+          className='d-block border-0'
+          style={{ height: '100vh' }} // full screen height: scroll down and the document fills the screen
+        />
+      </Col>
+
+      {/* Settings card on the side (admins): Edit / Remove */}
+      <Col md={2}>
+        {isAdmin && (
+          <AdminCard>
+            <Button size='sm' variant='warning' block as={Link} to={`/documents/${data.id}/edit`}>{t('edit')}</Button>
+            <RemoveButton size='sm' block onRemove={onRemove}>{t('remove')}</RemoveButton>
+          </AdminCard>
+        )}
+      </Col>
+    </Row>
   )
 }
 

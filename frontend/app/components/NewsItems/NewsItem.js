@@ -17,7 +17,7 @@ import {
 import DefaultSpinner from '../Generic/Spinner'
 import { PageSkeleton } from '../Generic/Skeletons'
 import AdminCard from '../Generic/AdminCard'
-import { Can } from '../../utils/auth-helper'
+import { Can, ability } from '../../utils/auth-helper'
 import { useTranslation } from 'react-i18next'
 import { Link, useHistory } from 'react-router-dom'
 import Markdown from '../Generic/Markdown'
@@ -28,6 +28,12 @@ import { getNewsItems } from '../HomePage/queries'
 import { sortNewsItems, newsListLinkFor } from './newsUtils'
 
 /* ---------------- COMMENTS ---------------- */
+// Permission names: the rest of the site uses 'view' / 'delete' (from /auth/permissions),
+// this page used 'read' / 'destroy'. Accept both, so regular members (who don't have
+// 'manage all' like admins) also see the comments.
+const canViewComments = () => ability.can('view', 'Comment') || ability.can('read', 'Comment')
+const canDeleteComment = (comment) =>
+  ability.can('delete', subject('Comment', comment)) || ability.can('destroy', subject('Comment', comment))
 // Chat style: profile photo with name on the left, comment in an Old Green bubble
 // with a small tail towards the photo. Newest first; the form for a new comment on top.
 // Styling: NewsItems/Comments.scss
@@ -133,11 +139,11 @@ const Comment = ({ comment }) => {
         )}
       </div>
       {/* Admins: remove the comment */}
-      <Can I="destroy" this={subject('Comment', comment)}>
+      {canDeleteComment(comment) && (
         <RemoveButton size='sm' className='ml-2 align-self-center' onRemove={onClickRemove}>
           {t('remove')}
         </RemoveButton>
-      </Can>
+      )}
     </div>
   )
 }
@@ -234,9 +240,7 @@ function NewsItem(props) {
             </h6>
             <Markdown>{news}</Markdown>
 
-            <Can I="read" a="Comment">
-              <NewsItemComments newsItemId={item.id} />
-            </Can>
+            {canViewComments() && <NewsItemComments newsItemId={item.id} />}
           </div>
         </Col>
 

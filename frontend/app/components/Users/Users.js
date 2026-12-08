@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Image, Form, Button, Table } from 'react-bootstrap'
+import { Image, Form, Button, Table, Card, Row, Col } from 'react-bootstrap'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { BsPlusLg, BsCaretUpFill, BsCaretDownFill } from 'react-icons/bs'
@@ -8,7 +8,7 @@ import { subject } from '@casl/ability'
 import { getUsers, getUserTypes } from './queries'
 import { format } from '../../utils/date-format'
 import DefaultSpinner from '../Generic/Spinner'
-import { Can } from '../../utils/auth-helper'
+import { Can, ability } from '../../utils/auth-helper'
 import missingAvatar from '../../images/avatar-missing.png'
 
 // Sortable columns: how to read the value to sort on
@@ -17,6 +17,27 @@ const sortValues = {
   birthdate: user => (user.birthdate ? new Date(user.birthdate).getTime() : 0),
   email: user => user.email || ''
 }
+
+// Member card (for members without access to the full table): green top with the photo
+// half over it, name in green, member type and birthday. Hover: photo zooms and darkens,
+// like the news cards. The whole card links to the profile. Styling: Users.scss
+const UserCard = ({ user, typeName, lang }) => (
+  <Card className='user-card h-100' id={`user-${user.id}`}>
+    <div className='user-card__top bg-primary' />
+    <Card.Body className='text-center pt-0'>
+      <div className='user-card__avatar'>
+        <Image src={user.avatar_file?.path || missingAvatar} alt='' roundedCircle />
+      </div>
+      <h5 className='green mt-2 mb-1 text-break'>
+        <Link to={`/users/${user.id}`} className='stretched-link text-reset text-decoration-none'>{user.name}</Link>
+      </h5>
+      {typeName && <p className='mb-1'><em>{typeName}</em></p>}
+      {user.birthdate && (
+        <p className='mb-0'>{format(user.birthdate, 'd MMMM yyyy', lang)}</p>
+      )}
+    </Card.Body>
+  </Card>
+)
 
 const Users = () => {
   const { t, i18n } = useTranslation('userpage')
@@ -37,6 +58,9 @@ const Users = () => {
   const [typeFilter, setTypeFilter] = useState('')
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState({ column: 'name', ascending: true }) // default: name A-Z
+
+  // The table only for those who may see contact details; everyone else gets the cards
+  const showTable = ability.can('view.extended', 'User')
 
   const userTypeName = (userType) => (lang === 'nl' ? (userType.name_nl || userType.name) : (userType.name_en || userType.name))
 
@@ -116,7 +140,7 @@ const Users = () => {
         <Form.Control
           type='search'
           className='w-auto flex-grow-1'
-          placeholder={t('searchPlaceholder')}
+          placeholder={showTable ? t('searchPlaceholder') : t('searchNamePlaceholder')} // members only see names
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
@@ -124,7 +148,26 @@ const Users = () => {
 
       {isLoading && <DefaultSpinner />}
 
-      {!isLoading && (
+      {/* Members without access to contact details: cards, 4 per row */}
+      {!isLoading && !showTable && (
+        shownUsers.length === 0
+          ? <p className='text-muted'>{t('noResults')}</p>
+          : (
+            <Row className='mb-5'>
+              {shownUsers.map(user => {
+                const userType = userTypes.find(type => type.id === user.user_type_id)
+                return (
+                  <Col key={user.id} xs={6} md={4} lg={3} className='mb-4'>
+                    <UserCard user={user} typeName={userType ? userTypeName(userType) : ''} lang={lang} />
+                  </Col>
+                )
+              })}
+            </Row>
+            )
+      )}
+
+      {/* Board / admins (contact details): the table */}
+      {!isLoading && showTable && (
         <Table striped responsive size='sm' className='mb-5'>
           <thead>
             <tr>

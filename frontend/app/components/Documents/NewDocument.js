@@ -33,6 +33,7 @@ const NewDocument = () => {
       initialValues={initialValues}
       requiredFields={['name', 'date', 'public', 'folder_id', 'file']}
       FormComponent={DocumentForm}
+      pageLayout
     />
   )
 }

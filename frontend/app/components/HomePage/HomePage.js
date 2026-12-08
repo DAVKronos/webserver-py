@@ -43,7 +43,7 @@ const HomePage = () => {
           {/* Phones: Agenda title directly above its own cards */}
           <h1 className='d-md-none mt-4'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
           <AgendaItemsSidebar />
-          {/* <StravaSidebar /> */}
+          <StravaSidebar />
           <Can I='view' a='User'>
             <UserBirthdays />
           </Can>

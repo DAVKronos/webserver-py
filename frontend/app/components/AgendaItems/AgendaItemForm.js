@@ -4,6 +4,7 @@ import React, { useContext, useState } from 'react'
 import FormField from '../Generic/FormField'
 import { authContext } from '../../utils/AuthContext'
 import { Form, Row, Col } from 'react-bootstrap'
+import { toLocalDateTime } from '../../utils/date-format'
 
 const agendaItemFields = [{
   name: 'name_nl',
@@ -57,16 +58,7 @@ const agendaItemFields = [{
 
 const toDate = (value) => (value ? new Date(value) : null)
 
-// Date/time for the backend: local time without timezone, "2026-12-06T09:00:00".
-// The database column is TIMESTAMP WITHOUT TIME ZONE and the site reads these values as
-// Dutch local time. A value with timezone ("...Z", what JSON makes of a Date) makes the
-// server crash (500: can't subtract offset-naive and offset-aware datetimes).
-const pad = (n) => String(n).padStart(2, '0')
-const toLocalDateTime = (value) => {
-  const d = toDate(value)
-  if (!d || isNaN(d)) return null
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-}
+// Date/time for the backend: toLocalDateTime (utils/date-format.js), local time without timezone
 
 // Clean the form data before it goes to the backend:
 // - no sign-up: max_subscriptions and subscription_deadline are null

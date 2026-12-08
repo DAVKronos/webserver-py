@@ -33,7 +33,7 @@ const documentFields = [
 ]
 
 // TODO: make required do something (with react-hook-form)
-const documentForm = ({ values, setValue, children }) => {
+const documentForm = ({ values, setValue, children, invalidFields = [] }) => {
   return (
     <Form>
       {documentFields.map(
@@ -49,6 +49,7 @@ const documentForm = ({ values, setValue, children }) => {
               type={type}
               required={required}
               itemQuery={itemQuery}
+              invalid={invalidFields.includes(name)}
             />
           )
         }
