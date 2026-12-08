@@ -58,7 +58,7 @@ const User = (props) => {
           </Row>
 
           {/* Contact & address */}
-          <Can I='view.extended' this='User'>
+          <Can I='view' this={subject('User', user)}>
           <Row>
             <Col md={6}>
               <h3>{t('contact')}</h3>
