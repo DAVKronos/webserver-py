@@ -23,6 +23,20 @@ async def index(database: Database, user_context: Annotated[Optional[UserContext
         return [NewsItemPublicResponse.model_validate(item) for item in newsitems]
     return [NewsItemExtendedResponse.model_validate(item) for item in newsitems]
 
+
+@router.get("/latest")
+async def get_latest_newsitems(database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
+    query = select(NewsItem) \
+        .where(NewsItem.approved == True) \
+        .order_by(NewsItem.created_at.desc()) \
+        .limit(6)
+    newsitems = (await database.exec(query)).all()
+
+    if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
+        return [NewsItemPublicResponse.model_validate(item) for item in newsitems]
+    return [NewsItemExtendedResponse.model_validate(item) for item in newsitems]
+
+
 @router.get("/unapproved")
 async def index_unapproved(database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
     query = select(NewsItem) \
@@ -57,6 +71,10 @@ async def get_newsitem(id: int, database: Database, user_context: Annotated[Opti
     if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
         return NewsItemPublicResponse.model_validate(newsitem)
     return NewsItemExtendedResponse.model_validate(newsitem)
+
+
+
+
 
 
 @router.post("", response_model=NewsItemExtendedResponse)
