@@ -2,6 +2,7 @@ from typing import Annotated, Optional
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlmodel import select
+from sqlalchemy import func
 from pydantic import  ValidationError
 from ..dependencies import Database
 from ..authentication import *
@@ -12,29 +13,65 @@ from ..permissions import *
 
 router = APIRouter(prefix="/newsitems")
 
+def _newsitems_with_comment_count():
+    comment_count = (
+        select(func.count(NewsComment.id))
+        .where(NewsComment.newsitem_id == NewsItem.id)
+        .correlate(NewsItem)
+        .scalar_subquery()
+    )
+    return select(NewsItem, comment_count.label("comment_count"))
+
 @router.get("")
 async def index(database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
-    query = select(NewsItem) \
+    query = _newsitems_with_comment_count() \
         .where(NewsItem.approved == True) \
         .order_by(NewsItem.created_at.desc())
     newsitems = (await database.exec(query)).all()
 
     if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
-        return [NewsItemPublicResponse.model_validate(item) for item in newsitems]
-    return [NewsItemExtendedResponse.model_validate(item) for item in newsitems]
+        return [
+            NewsItemPublicResponse.model_validate(item, update={"comment_count": comment_count})
+            for item, comment_count in newsitems
+        ]
+    return [
+        NewsItemExtendedResponse.model_validate(item, update={"comment_count": comment_count})
+        for item, comment_count in newsitems
+    ]
 
 
 @router.get("/latest")
 async def get_latest_newsitems(database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
-    query = select(NewsItem) \
+    query = _newsitems_with_comment_count() \
         .where(NewsItem.approved == True) \
         .order_by(NewsItem.created_at.desc()) \
         .limit(4)
     newsitems = (await database.exec(query)).all()
 
     if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
-        return [NewsItemPublicResponse.model_validate(item) for item in newsitems]
-    return [NewsItemExtendedResponse.model_validate(item) for item in newsitems]
+        return [
+            NewsItemPublicResponse.model_validate(item, update={"comment_count": comment_count})
+            for item, comment_count in newsitems
+        ]
+    return [
+        NewsItemExtendedResponse.model_validate(item, update={"comment_count": comment_count})
+        for item, comment_count in newsitems
+    ]
+
+@router.get("/{id}")
+async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
+    query = _newsitems_with_comment_count() \
+        .where(NewsItem.id == id)
+
+    result = (await database.exec(query)).first()
+    if result is None:
+        raise HTTPException(status_code=404, detail="NewsItem not found")
+    newsitem, comment_count = result
+
+    if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
+        return NewsItemPublicResponse.model_validate(newsitem, update={"comment_count": comment_count})
+    return NewsItemExtendedResponse.model_validate(newsitem, update={"comment_count": comment_count})
+
 
 
 @router.get("/unapproved")
@@ -59,18 +96,7 @@ async def get_unapproved_newsitem(id: int, database: Database, user_context: Ann
         return NewsItemPublicResponse.model_validate(newsitem)
     return NewsItemExtendedResponse.model_validate(newsitem)
 
-@router.get("/{id}")
-async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
-    query = select(NewsItem) \
-        .where(NewsItem.id == id)
-    
-    newsitem = (await database.exec(query)).first()    
-    if newsitem is None:
-        raise HTTPException(status_code=404, detail="NewsItem not found")
-    
-    if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
-        return NewsItemPublicResponse.model_validate(newsitem)
-    return NewsItemExtendedResponse.model_validate(newsitem)
+
 
 
 
