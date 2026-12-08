@@ -29,7 +29,7 @@ async def get_latest_newsitems(database: Database, user_context: Annotated[Optio
     query = select(NewsItem) \
         .where(NewsItem.approved == True) \
         .order_by(NewsItem.created_at.desc()) \
-        .limit(6)
+        .limit(4)
     newsitems = (await database.exec(query)).all()
 
     if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
