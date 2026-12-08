@@ -80,7 +80,7 @@ const newUserFields = [
   },
   {
     name: 'joined_in',
-    type: 'text',
+    type: 'number',
     required: true,
     adminOnly: false
   },
@@ -101,6 +101,26 @@ const newUserFields = [
 ]
 
 const limitedEditUserFields = [
+  {
+    name: 'name',
+    type: 'text',
+    required: true
+  },
+  {
+    name: 'initials',
+    type: 'text',
+    required: true
+  },
+  {
+    name: 'email',
+    type: 'text',
+    required: true
+  },
+  {
+    name: 'birthdate',
+    type: 'date',
+    required: true
+  },
   {
     name: 'phonenumber',
     type: 'text',
@@ -133,8 +153,14 @@ const limitedEditUserFields = [
     options: ['Male', 'Female', 'Other']
   },
   {
-    name: 'joined_in',
-    type: 'text'
+    name: 'unioncard_number',
+    type: 'text',
+    required: true
+  },
+  {
+    name: 'bank_account_number',
+    type: 'text',
+    required: true
   },
   {
     name: 'avatar',
@@ -168,18 +194,12 @@ const adminEditUserFields = [
     type: 'reference',
     itemQuery: [['user_types'], getUserTypes]
   },
-  ...limitedEditUserFields, // Add normal user fields
-  
   {
-    name: 'unioncard_number',
-    type: 'text',
+    name: 'joined_in',
+    type: 'number',
     required: true
   },
-  {
-    name: 'bank_account_number',
-    type: 'text',
-    required: true
-  },
+  ...limitedEditUserFields
 ]
 
 // TODO: make required do something (with react-hook-form)

@@ -29,6 +29,14 @@ function createUser (data) {
 
 function updateUser (id, data) {
   const { avatar, ...otherFields} = data
+  if (Object.prototype.hasOwnProperty.call(otherFields, 'joined_in')) {
+    if (otherFields.joined_in === '') {
+      otherFields.joined_in = null
+    } else if (typeof otherFields.joined_in === 'string') {
+      const joinedIn = Number(otherFields.joined_in)
+      otherFields.joined_in = Number.isInteger(joinedIn) ? joinedIn : otherFields.joined_in
+    }
+  }
   return restCall(`users/${id}`, {
     method: 'PATCH',
     data: otherFields,

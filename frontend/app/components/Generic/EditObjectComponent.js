@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 
 // pageLayout: admin-header + white content container in the centre column, Cancel/Save at the bottom right.
 // Without it the edit page looks as before (used by all other edit pages).
-const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, ...rest }) => {
+const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState({ ...existingObject })
@@ -105,7 +105,7 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
               <h1>{title}</h1>
             </div>
             <div className='page-content'>
-              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} {...formProps} />
+              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} fields={fields} {...formProps} />
 
               {/* Buttons at the bottom right: done editing -> save, or cancel */}
               <div className='d-flex justify-content-end align-items-center mt-4'>
@@ -133,8 +133,9 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
       <FormComponent
         values={values}
         setValue={setValue}
-        
-        
+        invalidFields={invalidFields}
+        fields={fields}
+        {...formProps}
       >
         <Button onClick={() => update()} disabled={saving}>
           {saving && <DefaultSpinner inline size='sm' />}
