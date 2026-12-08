@@ -93,7 +93,6 @@ const LoggedInMenu = ({ user }) => {
   return (
     <>
       <div className='logged-in-menu'>
-        <Image src={user.avatar_file?.path} roundedCircle />
         <h4>{firstName}</h4>
       </div>
 

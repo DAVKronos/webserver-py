@@ -1,6 +1,6 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
-import { Form } from 'react-bootstrap'
+import { Form, Row, Col } from 'react-bootstrap'
 //import { useForm, Controller } from 'react-hook-form'
 import { getUserTypes } from './queries'
 
@@ -163,6 +163,10 @@ const limitedEditUserFields = [
     required: true
   },
   {
+    name: 'license_number',
+    type: 'text'
+  },
+  {
     name: 'avatar',
     type: 'file'
   }
@@ -202,27 +206,59 @@ const adminEditUserFields = [
   ...limitedEditUserFields
 ]
 
-// TODO: make required do something (with react-hook-form)
-const UserForm = ({ values, setValue, children, fields }) => {
+// Layout (fields the user may not edit are left out; an empty half of a row stays empty):
+// profile image / initials + full name / gender + date of birth / phone + email / IBAN /
+// institution + student number / address / city + postal code / membership type /
+// AU license number / joined in
+const UserForm = ({ values, setValue, children, fields, invalidFields = [], currentAvatar }) => {
+  const has = (name) => fields.some(f => f.name === name)
+
+  const field = (name, extraProps = {}) => {
+    const definition = fields.find(f => f.name === name)
+    if (!definition) return null
+    const { type, required, itemQuery, adminOnly, ...otherProps } = definition
+    return (
+      <FormField
+        {...otherProps}
+        modelName='user'
+        fieldName={name}
+        value={values[name]}
+        setValue={(v) => setValue(name, v)}
+        type={type}
+        required={required}
+        itemQuery={itemQuery}
+        invalid={invalidFields.includes(name)}
+        {...extraProps}
+      />
+    )
+  }
+
+  // Two fields next to each other (stacked on phones)
+  const pair = (left, right) => (has(left) || has(right)) && (
+    <Row>
+      <Col md={6}>{field(left)}</Col>
+      <Col md={6}>{field(right)}</Col>
+    </Row>
+  )
+
   return (
     <Form>
-      {fields.map(
-        ({ name, type, required, itemQuery, ...otherProps }) => {
-          return (
-            <FormField
-              {...otherProps}
-              key={name}
-              modelName='user'
-              fieldName={name}
-              value={values[name]}
-              setValue={(v) => setValue(name, v)}
-              type={type}
-              required={required}
-              itemQuery={itemQuery}
-            />
-          )
-        }
+      {/* Profile image: the photo itself is in the header (top right), so the field is 3/4 wide */}
+      {has('avatar') && (
+        <Row>
+          <Col md={9}>{field('avatar', { preview: currentAvatar, showPreview: false })}</Col>
+        </Row>
       )}
+      {pair('initials', 'name')}
+      {pair('sex', 'birthdate')}
+      {pair('phonenumber', 'email')}
+      {field('bank_account_number')}
+      {pair('institution', 'unioncard_number')}
+      {field('address')}
+      {pair('city', 'postalcode')}
+      {field('user_type_id')}
+      {field('license_number')}
+      {field('joined_in')}
       {children}
     </Form>
   )

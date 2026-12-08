@@ -226,7 +226,8 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, invalid = fa
 
 // File upload. A browser can never pre-fill a file input, so we show the current image
 // (preview prop) and a label saying it is kept, until a new file is chosen.
-const FileControl = ({ value, setValue, invalid, preview, ...props }) => {
+// showPreview={false}: no image above the field (the page shows it elsewhere, e.g. the edit member header)
+const FileControl = ({ value, setValue, invalid, preview, showPreview = true, ...props }) => {
   const { t } = useTranslation('generic')
   const newFile = value instanceof File ? value : null
 
@@ -234,7 +235,7 @@ const FileControl = ({ value, setValue, invalid, preview, ...props }) => {
   const newFileUrl = useMemo(() => (newFile && newFile.type.startsWith('image/') ? URL.createObjectURL(newFile) : null), [newFile])
   useEffect(() => () => newFileUrl && URL.revokeObjectURL(newFileUrl), [newFileUrl])
 
-  const imageUrl = newFileUrl || (!newFile && preview)
+  const imageUrl = showPreview && (newFileUrl || (!newFile && preview))
   let label = t('noFileChosen')
   if (newFile) label = newFile.name
   else if (preview) label = t('currentFileKept')

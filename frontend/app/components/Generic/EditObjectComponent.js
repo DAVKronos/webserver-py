@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 
 // pageLayout: admin-header + white content container in the centre column, Cancel/Save at the bottom right.
 // Without it the edit page looks as before (used by all other edit pages).
-const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, ...rest }) => {
+const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, headerClassName = '', headerExtra, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState({ ...existingObject })
@@ -101,8 +101,10 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
           <Col md={8} className='bg-white px-0'>
             {message && <Alert variant='success' dismissible onClose={() => setMessage('')}>{message}</Alert>}
             {/* Edit pages: calm grey admin header instead of the green kronos-header */}
-            <div className='admin-header'>
+            {/* headerExtra(values): extra content in the header, e.g. the profile photo on the edit member page */}
+            <div className={`admin-header ${headerClassName}`.trim()}>
               <h1>{title}</h1>
+              {headerExtra && headerExtra(values)}
             </div>
             <div className='page-content'>
               <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} fields={fields} {...formProps} />

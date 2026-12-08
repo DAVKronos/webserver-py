@@ -425,12 +425,12 @@
       "ends_at": "Eindigt op"
     },
     "user": {
-      "name": "Naam",
-      "email": "Email",
+      "name": "Volledige naam",
+      "email": "E-mailadres",
       "avatar": "Profielfoto",
       "initials": "Initialen",
       "birthdate": "Geboortedatum",
-      "user_type_id": "Lidtype",
+      "user_type_id": "Lidmaatschapstype",
       "phonenumber": "Telefoonnummer",
       "address": "Adres",
       "postalcode": "Postcode",
@@ -438,9 +438,10 @@
       "study": "Studie",
       "institution": "Instelling",
       "sex": "Geslacht",
-      "unioncard_number": "Unioncard nummer",
-      "bank_account_number": "Bankrekeningnummer",
-      "joined_in": "Lid sinds"
+      "unioncard_number": "Studentnummer",
+      "bank_account_number": "IBAN-nummer",
+      "joined_in": "Lid sinds (jaar)",
+      "license_number": "AU-licentienummer"
     },
     "kronometer": {
       "name": "Naam",

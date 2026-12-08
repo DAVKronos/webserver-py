@@ -426,22 +426,23 @@
       "ends_at": "Ends at"
     },
     "user": {
-      "name": "Name",
-      "avatar": "Avatar",
-      "email": "Email",
+      "name": "Full name",
+      "avatar": "Profile image",
+      "email": "Email address",
       "initials": "Initials",
       "birthdate": "Date of birth",
-      "user_type_id": "Member Type",
-      "phonenumber": "Telephone number",
+      "user_type_id": "Membership type",
+      "phonenumber": "Phone number",
       "address": "Address",
       "postalcode": "Postal code",
       "city": "City",
       "study": "Study",
       "institution": "Institution",
       "sex": "Gender",
-      "unioncard_number": "Unioncard number",
-      "bank_account_number": "Bank-account number",
-      "joined_in": "Joined in"
+      "unioncard_number": "Student number",
+      "bank_account_number": "IBAN number",
+      "joined_in": "Joined in (Year)",
+      "license_number": "AU license number"
     },
     "kronometer": {
       "name": "Name",
