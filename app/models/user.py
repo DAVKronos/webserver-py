@@ -94,6 +94,7 @@ class UserBasicResponse(TimestampModel):
     avatar_file_id: Optional[int] = None
     user_type_id: Optional[int] = None
     user_type: UserTypeResponse
+    avatar_file: Optional["FileResponse"] = None
 
 class UserExtendedResponse(UserBasicResponse):
     email: str
