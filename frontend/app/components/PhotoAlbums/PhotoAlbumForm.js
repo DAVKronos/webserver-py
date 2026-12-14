@@ -1,6 +1,6 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
-import { Form, Row, Col } from 'react-bootstrap'
+import { Form, Row, Col, ProgressBar } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 
 const photoAlbumFields = [{
@@ -30,7 +30,7 @@ const isPhoto = (file) => file.type === 'image/png' || file.type === 'image/jpeg
 // Layout: names NL | EN, date | public, external URL.
 // withPhotos (new album): optional field to choose photos, uploaded right after the album is created.
 // photosSection (edit album): the photo manager (EditPhotos) below the fields.
-const PhotoAlbumForm = ({ values, setValue, children, invalidFields = [], withPhotos = false, photosSection = null }) => {
+const PhotoAlbumForm = ({ values, setValue, children, invalidFields = [], withPhotos = false, photosSection = null, creating = false, createProgress = null }) => {
   const { t } = useTranslation('photoAlbumPage')
 
   const field = (name) => {
@@ -83,9 +83,22 @@ const PhotoAlbumForm = ({ values, setValue, children, invalidFields = [], withPh
             label={photosLabel}
             data-browse={t('generic:browse')}
             onChange={onChoosePhotos}
+            disabled={creating}
           />
           <Form.Text muted>{t('photosHint')}</Form.Text>
           {skipped > 0 && <Form.Text className='text-danger'>{t('onlyPngJpg')}</Form.Text>}
+          {createProgress && (
+            <div className='mt-3'>
+              <div className='small text-muted mb-1'>
+                {t('uploadProgress', { progress: Math.round(createProgress.loaded * 100 / createProgress.total) })}
+              </div>
+              <ProgressBar
+                now={createProgress.loaded * 100 / createProgress.total}
+                label={`${Math.round(createProgress.loaded * 100 / createProgress.total)}%`}
+                aria-label={t('uploadProgress', { progress: Math.round(createProgress.loaded * 100 / createProgress.total) })}
+              />
+            </div>
+          )}
         </Form.Group>
       )}
 

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { subject } from '@casl/ability'
 import { BsChevronLeft, BsChevronRight, BsXLg } from 'react-icons/bs'
 import { PHOTO_STEP } from './PhotoAlbum'
-import { getPhotoAlbum, getPhotos, deletePhoto } from './queries'
+import { getPhotoAlbum, getPhotos, getPhoto, deletePhoto } from './queries'
 import { Can } from '../../utils/auth-helper'
 import DefaultSpinner from '../Generic/Spinner'
 import RemoveButton from '../Generic/RemoveButton'
@@ -23,6 +23,7 @@ function Photo (props) {
 
   const { isLoading: albumLoading, data: photoAlbum } = useQuery(['photoalbums', parseInt(albumId, 10)], getPhotoAlbum)
   const { isLoading: photosLoading, data: photos } = useQuery(['photos', parseInt(albumId, 10)], getPhotos)
+  const { isLoading: photoLoading, data: photo } = useQuery(['photo', parseInt(albumId, 10), photoId], getPhoto)
 
   const photoIndex = photos ? photos.findIndex(item => item.id === photoId) : -1
   const prevPhoto = photoIndex > 0 ? photos[photoIndex - 1] : null
@@ -58,11 +59,10 @@ function Photo (props) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  if (albumLoading || photosLoading) return <DefaultSpinner />
+  if (albumLoading || photosLoading || photoLoading) return <DefaultSpinner />
   if (!photoAlbum || !photos) return null
-  if (photoIndex < 0) return <p className='mt-4 text-muted'>{t('photoNotFound')}</p>
+  if (photoIndex < 0 || !photo) return <p className='mt-4 text-muted'>{t('photoNotFound')}</p>
 
-  const photo = photos[photoIndex]
   const lang = i18n.language
   const albumName = lang.startsWith('nl') ? (photoAlbum.name_nl || photoAlbum.name_en) : (photoAlbum.name_en || photoAlbum.name_nl)
   // Back to the album with this photo loaded (?show=) and scrolled into view (#photo-)

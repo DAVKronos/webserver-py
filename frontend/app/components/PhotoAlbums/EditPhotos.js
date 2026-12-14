@@ -67,10 +67,18 @@ const EditPhotos = ({ photoAlbumId }) => {
           label={files && files.length ? t('photosChosen', { count: files.length }) : t('noPhotosChosen')}
           data-browse={t('generic:browse')}
           onChange={handleFileUpload}
+          disabled={uploading}
         />
       </Form.Group>
       <div className='d-flex align-items-center mb-4'>
-        <ProgressBar className='flex-grow-1 mr-3' now={progress} variant={progress === 100 ? 'success' : undefined} animated={uploading} />
+        <ProgressBar
+          className='flex-grow-1 mr-3'
+          now={progress}
+          label={`${Math.round(progress)}%`}
+          aria-label={t('uploadProgress', { progress: Math.round(progress) })}
+          variant={progress === 100 ? 'success' : undefined}
+          animated={uploading}
+        />
         <Button variant='primary' onClick={onClickUpload} disabled={uploading || !files || files.length === 0}>
           {uploading && <DefaultSpinner inline size='sm' />} {t('upload')}
         </Button>
