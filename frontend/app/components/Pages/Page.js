@@ -11,6 +11,7 @@ import { Can } from '../../utils/auth-helper'
 import { subject } from '@casl/ability'
 import { useTranslation } from 'react-i18next'
 import RemoveButton from '../Generic/RemoveButton'
+import NotFound from '../Generic/NotFound'
 
 const PageComponent = ({ page, isLoading }) => {
   const { t, i18n } = useTranslation('generic')
@@ -22,7 +23,7 @@ const PageComponent = ({ page, isLoading }) => {
   }
 
   if (!page) {
-    return <h1>Page not found</h1>
+    return <NotFound />
   }
 
   const renderMarkdown = (text) => {

@@ -32,6 +32,9 @@
     "goBack": "Terug",
     "discard": "Annuleren",
     "requiredField": "Dit veld is verplicht",
+    "notFoundTitle": "404: Pagina niet gevonden",
+    "notFoundText": "Ben je verdwaald?",
+    "returnHome": "Terug naar home",
     "openInNewTab": "Openen in nieuw tabblad",
     "markdown": {
       "write": "Schrijven",
@@ -191,7 +194,25 @@
   "photoAlbumPage": {
     "header": "Fotoalbums",
     "editPhotos": "Foto's aanpassen",
-    "upload": "Uploaden"
+    "upload": "Uploaden",
+    "openAlbum": "Album openen",
+    "previousAlbum": "Vorig album",
+    "nextAlbum": "Volgend album",
+    "noPhotos": "Nog geen foto's in dit album",
+    "photosOptional": "Foto's (optioneel)",
+    "photosHint": "PNG of JPG. Foto's kun je ook later toevoegen of verwijderen via Bewerken.",
+    "noPhotosChosen": "Geen foto's gekozen",
+    "photosChosen": "{{count}} foto's gekozen",
+    "onlyPngJpg": "Alleen PNG- en JPG-bestanden worden toegevoegd; andere bestanden zijn overgeslagen.",
+    "photosSavedImmediately": "Uploaden en verwijderen van foto's wordt meteen opgeslagen.",
+    "loadMore": "Meer laden",
+    "allAlbums": "Alle fotoalbums",
+    "albumsShown": "{{shown}} van {{total}} fotoalbums",
+    "photosShown": "{{shown}} van {{total}} foto's",
+    "deletePhoto": "Foto verwijderen",
+    "openFullSize": "Foto op volledig formaat openen",
+    "closeFullSize": "Sluiten",
+    "photoNotFound": "Deze foto is niet gevonden."
   },
   "resultPage": {
     "header": "Uitslagen",
@@ -366,7 +387,7 @@
       "title_en": "Titel (Engels)",
       "content_nl": "Nieuws bericht (Nederlands)",
       "content_en": "Nieuws bericht (Engels)",
-      "articlephoto": "Foto"
+      "articlephoto": "Foto (aanbevolen formaat: 1500 × 500 px)"
     },
     "page": {
       "page_title_nl": "Pagina titel (Nederlands)",
@@ -383,7 +404,7 @@
       "name_en":"Naam (Engels)",
       "event_date": "Datum",
       "is_public": "Publiek",
-      "url": "URL",
+      "url": "URL (voor externe fotoalbums)",
       "no_photos": "Geen foto's in dit album"
 
     },

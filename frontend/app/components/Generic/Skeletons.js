@@ -9,8 +9,8 @@ export const NewsCardSkeleton = ({ count = 1 }) => (
   <>
     {[...Array(count)].map((_, i) => (
       <Card key={i} className='mb-5 placeholder-glow' aria-hidden='true'>
-        {/* Image with the same proportions as the real photos */}
-        <span className='placeholder d-block w-100 rounded-0' style={{ aspectRatio: '728 / 252' }} />
+        {/* Image: 3:1, like the real news images (NewsImage.js) */}
+        <span className='placeholder d-block w-100 rounded-0' style={{ aspectRatio: '3 / 1' }} />
 
         {/* Title in the green header (placeholder is white here, because the header text is white) */}
         <Card.Header className='kronos-header'>
@@ -120,7 +120,7 @@ export const PageSkeleton = ({ withImage = false, withMeta = false, paragraphs =
     {/* min-vh-100: at least a full screen high, so the footer stays out of view while loading */}
     <Col md={{ span: 8, offset: 2 }} className='bg-white px-0 placeholder-glow min-vh-100'>
       {withImage && (
-        <span className='placeholder d-block w-100 rounded-0' style={{ aspectRatio: '728 / 252' }} />
+        <span className='placeholder d-block w-100 rounded-0' style={{ aspectRatio: '3 / 1' }} />
       )}
 
       <div className='kronos-header'>
@@ -129,12 +129,19 @@ export const PageSkeleton = ({ withImage = false, withMeta = false, paragraphs =
 
       <div className='page-content'>
         {withMeta && (
-          <p className='text-primary mb-4'>
-            <span className='placeholder w-25' />
-          </p>
+          <>
+            {/* Empty space where the previous / next links come (no placeholder), so the
+                date line below sits exactly where the real one will be */}
+            <div className='mb-3' style={{ height: '1.5rem' }} />
+            {/* Date | author: same element as the real line (h6) */}
+            <h6 className='green'>
+              <span className='placeholder w-25' />
+            </h6>
+          </>
         )}
         {[...Array(paragraphs)].map((_, i) => (
-          <p key={i} className='mb-4'>
+          // Same spacing as real paragraphs (Bootstrap's p margin)
+          <p key={i}>
             <span className='placeholder w-100' />
             <span className='placeholder w-100' />
             <span className='placeholder w-100' />

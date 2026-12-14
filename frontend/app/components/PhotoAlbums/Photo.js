@@ -1,169 +1,167 @@
-import React, { useState, useEffect } from 'react'
-import {
-  Button, ButtonGroup, Col, Form, Image,
-  Row, Badge, InputGroup
-} from 'react-bootstrap'
-import { Link, NavLink } from 'react-router-dom'
-import { useQuery, useMutation } from 'react-query'
-import { getPhotoAlbum, getPhotos, addTagToPhoto } from './queries'
+import React, { useEffect, useState } from 'react'
+import { Button, Row, Col } from 'react-bootstrap'
+import { Link, useHistory } from 'react-router-dom'
+import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
+import { subject } from '@casl/ability'
+import { BsChevronLeft, BsChevronRight, BsXLg } from 'react-icons/bs'
+import { PHOTO_STEP } from './PhotoAlbum'
+import { getPhotoAlbum, getPhotos, deletePhoto } from './queries'
+import { Can } from '../../utils/auth-helper'
 import DefaultSpinner from '../Generic/Spinner'
+import RemoveButton from '../Generic/RemoveButton'
 
-// Load Google Font
-const injectFont = () => {
-  const link = document.createElement('link')
-  link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap'
-  link.rel = 'stylesheet'
-  document.head.appendChild(link)
-}
+// One photo, large. Top: back to the album | "3 / 48" | Delete (admins).
+// Previous / next: round chevron buttons on the sides of the photo, or the arrow keys.
+// Styling: PhotoAlbum.scss (.photo-viewer)
+function Photo (props) {
+  const { album_id: albumId } = props.match.params
+  const photoId = parseInt(props.match.params.photo_id, 10)
+  const { t, i18n } = useTranslation('photoAlbumPage')
+  const history = useHistory()
+  const queryCache = useQueryCache()
 
-function Photo(props) {
-  let { photo_id, album_id } = props.match.params
-  const { t } = useTranslation('generic')
-  const [newTag, setNewTag] = useState('')
-  const [localTags, setLocalTags] = useState([])
+  const { isLoading: albumLoading, data: photoAlbum } = useQuery(['photoalbums', parseInt(albumId, 10)], getPhotoAlbum)
+  const { isLoading: photosLoading, data: photos } = useQuery(['photos', parseInt(albumId, 10)], getPhotos)
 
+  const photoIndex = photos ? photos.findIndex(item => item.id === photoId) : -1
+  const prevPhoto = photoIndex > 0 ? photos[photoIndex - 1] : null
+  const nextPhoto = photos && photoIndex >= 0 && photoIndex < photos.length - 1 ? photos[photoIndex + 1] : null
+  const photoLink = (p) => `/photoalbums/${albumId}/${p.id}`
+
+  // Full-size view (click on the photo): black background, close with the cross or Esc
+  const [fullSize, setFullSize] = useState(false)
+  // Full-size view: a chevron only shows while the mouse is within ~100px of its side of the screen
+  const EDGE_ZONE = 120 // px from the screen edge (chevron at 1rem + its own width, plus room around it)
+  const [nearEdge, setNearEdge] = useState(null) // 'prev' | 'next' | null
+  const onLightboxMouseMove = (e) => {
+    if (e.clientX <= EDGE_ZONE) setNearEdge('prev')
+    else if (e.clientX >= window.innerWidth - EDGE_ZONE) setNearEdge('next')
+    else setNearEdge(null)
+  }
   useEffect(() => {
-    injectFont()
-    document.body.style.fontFamily = "'Inter', sans-serif"
-  }, [])
+    if (!fullSize) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden' // no page scrolling behind the full-size view
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [fullSize])
 
-  // Reset localTags on photo change
+  // Keys: arrows = previous / next photo (also in the full-size view), Esc = close the full-size view
   useEffect(() => {
-    setLocalTags([])
-  }, [photo_id])
-
-  const { isLoading: albumLoading, data: photoAlbum } = useQuery(['photoalbums', album_id], getPhotoAlbum)
-  const { isLoading: photosLoading, data: photos } = useQuery(['photos', album_id], getPhotos)
-
-  const [addTag, { isLoading: isAddingTag }] = useMutation(
-    ({ photoId, albumId, tag }) => addTagToPhoto(albumId, photoId, tag),
-    {
-      onSuccess: (data, variables) => {
-        setLocalTags(prev => [...prev, { name: variables.tag }])
-        setNewTag('')
-      },
-      onError: (err) => {
-        alert(err.message || 'Error adding tag')
-      }
+    const onKey = (e) => {
+      if (e.target.closest && e.target.closest('input, textarea')) return
+      if (e.key === 'Escape' && fullSize) setFullSize(false)
+      if (e.key === 'ArrowLeft' && prevPhoto) history.replace(photoLink(prevPhoto))
+      if (e.key === 'ArrowRight' && nextPhoto) history.replace(photoLink(nextPhoto))
     }
-  )
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
   if (albumLoading || photosLoading) return <DefaultSpinner />
   if (!photoAlbum || !photos) return null
-
-  photo_id = parseInt(photo_id)
-  const photoIndex = photos.findIndex(item => item.id === photo_id)
-  if (photoIndex < 0) return <h3>{t('not_found')}</h3>
+  if (photoIndex < 0) return <p className='mt-4 text-muted'>{t('photoNotFound')}</p>
 
   const photo = photos[photoIndex]
-  const prevPhoto = photoIndex > 0 ? photos[photoIndex - 1] : photo
-  const nextPhoto = photoIndex < photos.length - 1 ? photos[photoIndex + 1] : photo
+  const lang = i18n.language
+  const albumName = lang.startsWith('nl') ? (photoAlbum.name_nl || photoAlbum.name_en) : (photoAlbum.name_en || photoAlbum.name_nl)
+  // Back to the album with this photo loaded (?show=) and scrolled into view (#photo-)
+  const backLink = `/photoalbums/${albumId}?show=${Math.ceil((photoIndex + 1) / PHOTO_STEP) * PHOTO_STEP}#photo-${photo.id}`
 
-  const handleAddTag = () => {
-    const trimmedTag = newTag.trim()
-    if (trimmedTag !== '') {
-      addTag({ photoId: photo.id, albumId: album_id, tag: trimmedTag })
-    }
+  // Delete, then go to the next photo (or the previous one, or back to the album)
+  const onDelete = () => {
+    const goTo = nextPhoto || prevPhoto
+    deletePhoto(albumId, photo.id).then(() => {
+      queryCache.invalidateQueries(['photos', parseInt(albumId, 10)])
+      history.replace(goTo ? photoLink(goTo) : `/photoalbums/${albumId}`)
+    })
   }
 
-  const combinedTags = [...(photo.tags || []), ...localTags]
-
   return (
-    <div className='photo-container' style={{ fontFamily: "'Inter', sans-serif" }}>
-      <Row>
-        <Col>
-          <h1 style={{ fontWeight: '600', fontSize: '2rem' }}>{photoAlbum.name}</h1>
-          <p style={{ color: '#666', marginBottom: '1rem' }}>{photoAlbum.date}</p>
-        </Col>
-      </Row>
-
-      <Row>
-        <Col className='photo'>
-          <Image
-            src={photo.file.path}
-            fluid
-            style={{ borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-          />
-        </Col>
-      </Row>
-
-      {/* <Row className='row-margin mt-4'>
-        <Col>
-          {combinedTags.length > 0 && (
-            <>
-              <div style={{ marginBottom: '10px', fontWeight: '500' }}>{t('Tags')}:</div>
-              <div style={{ marginBottom: '1rem' }}>
-                {combinedTags.map((tag, index) => (
-                  <Badge
-                    key={index}
-                    variant='secondary'
-                    style={{
-                      marginRight: '8px',
-                      padding: '0.5em 0.75em',
-                      borderRadius: '20px',
-                      fontSize: '0.85rem',
-                      backgroundColor: '#f0f0f0',
-                      color: '#333'
-                    }}
-                  >
-                    {tag.name || tag}
-                  </Badge>
-                ))}
-              </div>
-            </>
-          )}
-
-          <InputGroup>
-            <Form.Control
-              type='text'
-              placeholder={t('add_tag')}
-              value={newTag}
-              onChange={(e) => setNewTag(e.target.value)}
-              style={{ borderRadius: '20px 0 0 20px' }}
-            />
-            <InputGroup.Append>
-              <Button
-                onClick={handleAddTag}
-                disabled={isAddingTag}
-                style={{
-                  borderRadius: '0 20px 20px 0',
-                  backgroundColor: '#333',
-                  borderColor: '#333'
-                }}
-              >
-                {t('add')}
-              </Button>
-            </InputGroup.Append>
-          </InputGroup>
-        </Col>
-      </Row> */}
-
-      <Row className='row-margin mt-4'>
-        <Col className='photo-buttons'>
-          <Button as={Link} to={`/photoalbums/${album_id}`} variant='outline-dark'>
-            {t('back')}
+    <div className='mb-5'>
+      {/* Same heading structure as the album page (PhotoAlbum.js), so the back button stays in place:
+          Row 1: back | album name h2 | Delete photo   Row 2: photo number, centred
+          Phones: title full width, Delete photo at the bottom of the page */}
+      <Row className='align-items-center mt-4'>
+        <Col md={3} className='d-none d-md-block'>
+          <Button variant='outline-primary' className='d-none d-md-inline-block' size='sm' as={Link} to={backLink}>
+            &lt;&lt;&lt; {t('generic:back')}
           </Button>
-          <ButtonGroup className='ml-2'>
-            <Button
-              disabled={photoIndex === 0}
-              as={NavLink}
-              to={`/photoalbums/${album_id}/${prevPhoto.id}`}
-              variant='dark'
-            >
-              {t('previous')}
-            </Button>
-            <Button
-              disabled={photoIndex === photos.length - 1}
-              as={NavLink}
-              to={`/photoalbums/${album_id}/${nextPhoto.id}`}
-              variant='dark'
-            >
-              {t('next')}
-            </Button>
-          </ButtonGroup>
+        </Col>
+        <Col xs={12} md={6} className='text-center'>
+          <h2 className='mb-0 text-break'>{albumName}</h2>
+        </Col>
+        <Col md={3} className='d-none d-md-block text-right'>
+          <Can I='edit' this={subject('Photoalbum', photoAlbum)}>
+            <RemoveButton size='sm' className='my-1' onRemove={onDelete}>{t('deletePhoto')}</RemoveButton>
+          </Can>
         </Col>
       </Row>
+      <Row className='mt-2 mb-4'>
+        <Col className='text-center'>{photoIndex + 1} / {photos.length}</Col>
+      </Row>
+
+      {/* The photo, full width, with chevrons on the sides */}
+      <div className='photo-viewer'>
+        <button type='button' className='photo-viewer__open' onClick={() => setFullSize(true)} aria-label={t('openFullSize')}>
+          <img src={photo.file?.path || photo.thumbnail_file?.path} alt='' className='photo-viewer__img' />
+        </button>
+        {prevPhoto && (
+          <Link to={photoLink(prevPhoto)} replace onClick={(e) => e.currentTarget.blur()} className='photo-viewer__nav photo-viewer__nav--prev' aria-label={t('generic:previous')}>
+            <BsChevronLeft aria-hidden='true' />
+          </Link>
+        )}
+        {nextPhoto && (
+          <Link to={photoLink(nextPhoto)} replace onClick={(e) => e.currentTarget.blur()} className='photo-viewer__nav photo-viewer__nav--next' aria-label={t('generic:next')}>
+            <BsChevronRight aria-hidden='true' />
+          </Link>
+        )}
+      </div>
+
+      {/* Full-size view: the photo as large as fits the screen, on black. Click the background,
+          the cross or press Esc to close. */}
+      {fullSize && (
+        <div
+          className='photo-lightbox' role='dialog' aria-modal='true' aria-label={albumName}
+          onClick={() => setFullSize(false)}
+          onMouseMove={onLightboxMouseMove}
+          onMouseLeave={() => setNearEdge(null)}
+        >
+          <img
+            src={photo.file?.path || photo.thumbnail_file?.path} alt='' className='photo-lightbox__img'
+            onClick={(e) => e.stopPropagation()}
+          />
+          {/* Previous / next: white outline chevrons at the screen edges, only shown when the mouse is near that edge */}
+          {prevPhoto && (
+            <Link
+              to={photoLink(prevPhoto)} replace
+              onClick={(e) => { e.stopPropagation(); e.currentTarget.blur() }}
+              className={`photo-lightbox__nav photo-lightbox__nav--prev${nearEdge === 'prev' ? ' is-visible' : ''}`} aria-label={t('generic:previous')}
+            >
+              <BsChevronLeft aria-hidden='true' />
+            </Link>
+          )}
+          {nextPhoto && (
+            <Link
+              to={photoLink(nextPhoto)} replace
+              onClick={(e) => { e.stopPropagation(); e.currentTarget.blur() }}
+              className={`photo-lightbox__nav photo-lightbox__nav--next${nearEdge === 'next' ? ' is-visible' : ''}`} aria-label={t('generic:next')}
+            >
+              <BsChevronRight aria-hidden='true' />
+            </Link>
+          )}
+          <button type='button' className='photo-lightbox__close' onClick={() => setFullSize(false)} aria-label={t('closeFullSize')} autoFocus>
+            <BsXLg aria-hidden='true' />
+          </button>
+        </div>
+      )}
+
+      {/* Phones: Delete photo at the bottom */}
+      <Can I='edit' this={subject('Photoalbum', photoAlbum)}>
+        <div className='d-md-none text-center mt-4'>
+          <RemoveButton size='sm' onRemove={onDelete}>{t('deletePhoto')}</RemoveButton>
+        </div>
+      </Can>
     </div>
   )
 }

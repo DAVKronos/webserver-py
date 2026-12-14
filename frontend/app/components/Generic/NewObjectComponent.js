@@ -83,7 +83,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
         <Row>
           {/* Left column: go back (= cancel) without scrolling down */}
           <Col md={2} className='text-center'>
-            <Button variant='outline-primary' size='sm' className='mt-4 mb-3' onClick={() => cancel()} aria-label={t('goBack')}>
+            <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' onClick={() => cancel()} aria-label={t('goBack')}>
               &lt;&lt;&lt; {t('back')}
             </Button>
           </Col>

@@ -54,7 +54,7 @@ const DocumentView = () => {
     <Row>
       {/* Left column: back to the folder */}
       <Col md={2} className='text-center'>
-        <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={folderLink}>
+        <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' as={Link} to={folderLink}>
           &lt;&lt;&lt; {t('back')}
         </Button>
       </Col>

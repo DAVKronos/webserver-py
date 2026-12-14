@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import ReactMarkdown from 'react-markdown'
 import { BsFillChatTextFill } from 'react-icons/bs'
 import MultiLanguageText from '../Generic/MultiLanguageText'
+import NewsImage from '../NewsItems/NewsImage'
 
 // Plain text for the preview: no tables, images, embeds or HTML; links and headings keep only their text.
 // (Bold and italic stay: the preview is still rendered as markdown.)
@@ -46,7 +47,7 @@ const ShortNewsItem = ({ item }) => {
     <Card className='mb-5'>
       {/* Image + header together form one link to the article */}
       <Link to={`/newsitems/${item.id}`} className='card-link d-block text-decoration-none'>
-        <Card.Img variant="top" src={item.photo_file?.path} alt={item.title_nl} thumbnail/>
+        <NewsImage src={item.photo_file?.path} title={i18n.language.startsWith('nl') ? (item.title_nl || item.title_en) : (item.title_en || item.title_nl)} />
         <Card.Header className='kronos-header'>
           <h1><MultiLanguageText nl={item.title_nl} en={item.title_en} /></h1>
         </Card.Header>

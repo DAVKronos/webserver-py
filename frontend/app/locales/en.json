@@ -32,6 +32,9 @@
     "goBack": "Go back",
     "discard": "Discard",
     "requiredField": "This field is required",
+    "notFoundTitle": "404: Page not found",
+    "notFoundText": "Are you lost?",
+    "returnHome": "Return to home",
     "openInNewTab": "Open in new tab",
     "markdown": {
       "write": "Write",
@@ -194,7 +197,25 @@
   "photoAlbumPage": {
     "header": "Photo albums",
     "editPhotos": "Edit Photos",
-    "upload": "Upload"
+    "upload": "Upload",
+    "openAlbum": "Open album",
+    "previousAlbum": "Previous album",
+    "nextAlbum": "Next album",
+    "noPhotos": "No photos in this album yet",
+    "photosOptional": "Photos (optional)",
+    "photosHint": "PNG or JPG. Photos can also be added or removed later via Edit.",
+    "noPhotosChosen": "No photos chosen",
+    "photosChosen": "{{count}} photos chosen",
+    "onlyPngJpg": "Only PNG and JPG files are added; other files were skipped.",
+    "photosSavedImmediately": "Uploading and removing photos is saved immediately.",
+    "loadMore": "Load more",
+    "allAlbums": "All photo albums",
+    "albumsShown": "Showing {{shown}} of {{total}} photo albums",
+    "photosShown": "{{shown}} of {{total}} photos",
+    "deletePhoto": "Delete photo",
+    "openFullSize": "Open photo full size",
+    "closeFullSize": "Close",
+    "photoNotFound": "This photo could not be found."
   },
   "resultPage": {
     "header": "Results",
@@ -369,7 +390,7 @@
       "title_en": "Title (English)",
       "content_nl": "News message (Dutch)",
       "content_en": "News message (English)",
-      "articlephoto": "Photo"
+      "articlephoto": "Photo (recommended size: 1500 × 500 px)"
     },
     "page": {
       "page_title_nl": "Page title (Dutch)",
@@ -386,7 +407,7 @@
       "name_en": "Name (English)",
       "event_date": "Date",
       "is_public": "Public",
-      "url": "External URL"
+      "url": "URL (for external photo albums)"
     },
     "contact": {
       "name": "Name",

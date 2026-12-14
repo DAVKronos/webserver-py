@@ -1,6 +1,6 @@
 import React from 'react'
 import { useQuery, useQueryCache } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 import PhotoAlbumForm from './PhotoAlbumForm'
@@ -11,7 +11,7 @@ const EditPhotoAlbumWithData = (props) => {
   const id = parseInt(props.match.params.id)
   const { isLoading, isError, data, error } = useQuery(['photoalbums', id], getPhotoAlbum)
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton fields={4} />
   }
   return data && <EditPhotoAlbum photoAlbum={data} />
 }
@@ -19,24 +19,34 @@ const EditPhotoAlbumWithData = (props) => {
 const EditPhotoAlbum = ({ photoAlbum }) => {
   const queryCache = useQueryCache()
   const history = useHistory()
-  const { id, name_nl, name_en, public: public_status, date, url } = photoAlbum
-  const editableFields = { name_nl, name_en, is_public: public_status, date, url }
+  // Same names as the form and the server (is_public, event_date); the old names
+  // (public, date) left the checkbox and date empty when editing
+  const { id, name_nl, name_en, url } = photoAlbum
+  const editableFields = {
+    name_nl,
+    name_en,
+    is_public: Boolean(photoAlbum.is_public ?? photoAlbum.public),
+    event_date: photoAlbum.event_date ?? photoAlbum.date ?? null,
+    url: url || ''
+  }
   const onSuccess = (savedPhotoAlbum) => {
     queryCache.setQueryData(['photoalbums', savedPhotoAlbum.id], savedPhotoAlbum)
     history.push(`/photoalbums/${savedPhotoAlbum.id}`)
   }
 
   return (
-    <div><EditObjectComponent
+    <EditObjectComponent
       id={id}
       existingObject={editableFields}
       objectName='photoAlbum'
       updateFunction={updatePhotoAlbum}
       onSuccess={onSuccess}
       FormComponent={PhotoAlbumForm}
-         />
-      <EditPhotos photoAlbumId={id} />
-    </div>
+      pageLayout
+      requiredFields={['name_nl', 'name_en', 'event_date']}
+      // Photos are managed (uploaded / removed) directly, inside the same page
+      formProps={{ photosSection: <EditPhotos photoAlbumId={id} /> }}
+    />
   )
 }
 

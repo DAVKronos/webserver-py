@@ -76,7 +76,7 @@ async def add_photo(
     if not album:
         raise HTTPException(status_code=404, detail="Photo album not found")
 
-    file = await store_file(database, file, PHOTO_DIR)
+    file = await store_file(database, photo, PHOTO_DIR)
     t = now()
     new_photo = Photo(
             photoalbum_id=album_id,

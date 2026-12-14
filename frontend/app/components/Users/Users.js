@@ -39,6 +39,20 @@ const UserCard = ({ user, typeName, lang }) => (
   </Card>
 )
 
+// true on phones (narrower than Bootstrap's md breakpoint, 768px); follows resizing / rotating
+const PHONE_QUERY = '(max-width: 767.98px)'
+const useIsPhone = () => {
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE_QUERY).matches)
+  useEffect(() => {
+    const media = window.matchMedia(PHONE_QUERY)
+    const onChange = () => setIsPhone(media.matches)
+    // addListener: older Safari versions don't support addEventListener on media queries
+    media.addEventListener ? media.addEventListener('change', onChange) : media.addListener(onChange)
+    return () => (media.removeEventListener ? media.removeEventListener('change', onChange) : media.removeListener(onChange))
+  }, [])
+  return isPhone
+}
+
 const Users = () => {
   const { t, i18n } = useTranslation('userpage')
   const lang = i18n.language?.startsWith('nl') ? 'nl' : 'en'
@@ -59,8 +73,10 @@ const Users = () => {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState({ column: 'name', ascending: true }) // default: name A-Z
 
-  // The table only for those who may see contact details; everyone else gets the cards
-  const showTable = ability.can('view.extended', 'User')
+  // The table only for those who may see contact details, and not on phones (too wide):
+  // everyone else, and admins on a phone, get the cards
+  const isPhone = useIsPhone()
+  const showTable = ability.can('view.extended', 'User') && !isPhone
 
   const userTypeName = (userType) => (lang === 'nl' ? (userType.name_nl || userType.name) : (userType.name_en || userType.name))
 

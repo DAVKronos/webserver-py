@@ -51,33 +51,44 @@ const EditPhotos = ({ photoAlbumId }) => {
     })
   }
 
+  // Inside the edit album page (PhotoAlbumForm's photosSection). Uploads / removals happen
+  // straight away, separate from the album's Save button.
   return (
-    <div>
-      <h2>{t('editPhotos')}</h2>
-      <div>
-        <h3>{t('generic:add')}</h3>
-        <Form.File  onChange={handleFileUpload}  accept=".png,.jpg,.jpeg,image/png,image/jpeg"  multiple/>
-        <ProgressBar style={{ maxWidth: 400 }} now={progress} variant={progress === 100 && 'success'} animated />
-        <Button onClick={onClickUpload}>
+    <section className='mt-4'>
+      <hr className='mb-4' />
+      <h5>{t('editPhotos')}</h5>
+      <p className='small text-muted'>{t('photosSavedImmediately')}</p>
+
+      <Form.Group controlId='add-photos'>
+        <Form.File
+          custom
+          multiple
+          accept='.png,.jpg,.jpeg,image/png,image/jpeg'
+          label={files && files.length ? t('photosChosen', { count: files.length }) : t('noPhotosChosen')}
+          data-browse={t('generic:browse')}
+          onChange={handleFileUpload}
+        />
+      </Form.Group>
+      <div className='d-flex align-items-center mb-4'>
+        <ProgressBar className='flex-grow-1 mr-3' now={progress} variant={progress === 100 ? 'success' : undefined} animated={uploading} />
+        <Button variant='primary' onClick={onClickUpload} disabled={uploading || !files || files.length === 0}>
           {uploading && <DefaultSpinner inline size='sm' />} {t('upload')}
         </Button>
-
       </div>
-      <Row className='row-margin'>
-        {photos && photos.map(photo => {
-          return (
-            <Col key={photo.id} md={2} sm={2} style={{ marginBottom: 5 }}>
-              <Card>
-                <Card.Img src={photo.file.path} />
-                <Card.Body style={{ padding: '0.2rem' }}>
-                  <Button size='sm' variant='danger' onClick={() => onClickRemove(photo.id)}>{t('generic:remove')}</Button>
-                </Card.Body>
-              </Card>
-            </Col>
-          )
-        })}
+
+      <Row>
+        {photos && photos.map(photo => (
+          <Col key={photo.id} xs={6} md={3} className='mb-3'>
+            <Card className='h-100'>
+              <Card.Img src={photo.thumbnail_file?.path || photo.file?.path} alt='' />
+              <Card.Body className='p-1 text-center'>
+                <Button size='sm' variant='danger' onClick={() => onClickRemove(photo.id)}>{t('generic:remove')}</Button>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
       </Row>
-    </div>
+    </section>
   )
 }
 

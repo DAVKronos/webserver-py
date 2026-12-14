@@ -61,21 +61,6 @@ async def get_latest_newsitems(database: Database, user_context: Annotated[Optio
         for item, comment_count in newsitems
     ]
 
-@router.get("/{id}")
-async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
-    query = _newsitems_with_comment_count() \
-        .where(NewsItem.id == id)
-
-    result = (await database.exec(query)).first()
-    if result is None:
-        raise HTTPException(status_code=404, detail="NewsItem not found")
-    newsitem, comment_count = result
-
-    if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
-        return NewsItemPublicResponse.model_validate(newsitem, update={"comment_count": comment_count})
-    return NewsItemExtendedResponse.model_validate(newsitem, update={"comment_count": comment_count})
-
-
 
 @router.get("/unapproved")
 async def index_unapproved(database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
@@ -99,11 +84,19 @@ async def get_unapproved_newsitem(id: int, database: Database, user_context: Ann
         return NewsItemPublicResponse.model_validate(newsitem)
     return NewsItemExtendedResponse.model_validate(newsitem)
 
+@router.get("/{id}")
+async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
+    query = _newsitems_with_comment_count() \
+        .where(NewsItem.id == id)
 
+    result = (await database.exec(query)).first()
+    if result is None:
+        raise HTTPException(status_code=404, detail="NewsItem not found")
+    newsitem, comment_count = result
 
-
-
-
+    if not user_context or not user_can(user_context.permissions, VIEW_EXTENDED, "NewsItem"):
+        return NewsItemPublicResponse.model_validate(newsitem, update={"comment_count": comment_count})
+    return NewsItemExtendedResponse.model_validate(newsitem, update={"comment_count": comment_count})
 
 
 @router.post("", response_model=NewsItemExtendedResponse)

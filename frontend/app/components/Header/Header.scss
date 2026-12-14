@@ -155,6 +155,16 @@
     align-items: stretch;
     margin: 0.5rem 0;
   }
+
+  // Text of the menu items and the items in an opened dropdown start at the same distance
+  // from the left (the highlighted page buttons keep their text centred) (1.5rem = dropdown item margin 0.5rem + padding 1rem).
+  // (On mobile Bootstrap gives .nav-link no side padding, so the text sat against the edge.)
+  // Only inside the opened menu, and not the profile picture or the Login button (they stay on the right)
+  #navbar-kronos .navbar-collapse .navbar-nav .nav-link:not(:has(.navbar-avatar)) {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
 }
 
 // Language toggle + log out button at the bottom of the user dropdown (LoginMenu.js)
@@ -247,5 +257,10 @@
 
   #navbar-kronos .login-menu {
     width: 100%;
+  }
+
+  // Login button keeps its normal button padding (not the 1.5rem of the menu items above)
+  #navbar-kronos .navbar-collapse .user-menu.user-menu--login > .nav-link {
+    padding: $btn-padding-y $btn-padding-x;
   }
 }

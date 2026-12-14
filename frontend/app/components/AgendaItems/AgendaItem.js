@@ -75,7 +75,7 @@ function AgendaItem (props) {
       {/* Left column: back to the calendar, at the month of this activity */}
       <Col md={2} className='text-center'>
         <Button
-          variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link}
+          variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' as={Link}
           to={`/agendaitems?year=${date.getFullYear()}&month=${date.getMonth() + 1}`}
           aria-label={t('backToAgenda')}
         >

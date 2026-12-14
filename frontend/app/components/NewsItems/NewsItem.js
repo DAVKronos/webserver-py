@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react'
 import { Button, Col, Row, Image, Form } from 'react-bootstrap'
 import missingAvatar from '../../images/avatar-missing.png'
+import NewsImage from './NewsImage'
 import { format } from '../../utils/date-format'
 import { useQuery, useQueryCache } from 'react-query'
 
@@ -191,7 +192,8 @@ function NewsItem(props) {
   const index = sortedNews.findIndex(n => n.id === item.id)
   const previousItem = index > 0 ? sortedNews[index - 1] : null
   const nextItem = index >= 0 && index < sortedNews.length - 1 ? sortedNews[index + 1] : null
-  const backToListLink = newsListLinkFor(sortedNews, item)
+  // Unapproved article (opened from Admin > Approve news items): back to that list
+  const backToListLink = isUnapproved ? '/admin/approve-news' : newsListLinkFor(sortedNews, item)
 
   const onClickRemove = () => {
     removeNewsItem(id).then(() => {
@@ -211,13 +213,13 @@ function NewsItem(props) {
       <Row>
         {/* Left column: back to the overview, at the position of this article */}
         <Col md={2} className='text-center'>
-          <Button variant='outline-primary' size='sm' className='mt-4 mb-3' as={Link} to={backToListLink} aria-label={t('newsItemPage:backToNews')}>
+          <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' as={Link} to={backToListLink} aria-label={t('newsItemPage:backToNews')}>
             &lt;&lt;&lt; {t('generic:back')}
           </Button>
         </Col>
 
         <Col md={8} className='bg-white px-0'>
-          <img src={item.photo_file?.path} alt={title} className='d-block' style={{ maxWidth: '100%' }} />
+          <NewsImage src={item.photo_file?.path} title={title} />
           <div className='kronos-header'>
             <h1>{title}</h1>
           </div>

@@ -1,6 +1,6 @@
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import { Nav, Navbar, NavDropdown, Container, Button } from 'react-bootstrap'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import UserMenu from './LoginMenu'
 import { useQuery } from 'react-query'
 import { getPages } from './queries'
@@ -38,13 +38,19 @@ function getHighlightPages (pages) {
 }
 
 const NavBar = () => {
+  // Mobile menu open/closed. It closes when you go to another page (also via dropdown items,
+  // the user menu or the logo), and when you pick an item that opens elsewhere (external links).
+  const [expanded, setExpanded] = useState(false)
+  const location = useLocation()
+  useEffect(() => { setExpanded(false) }, [location.pathname, location.search])
+
   const { isLoading, isError, data } = useQuery('pages', getPages)
   const { t } = useTranslation('navigation')
   const pages = data || []
   const { user } = useContext(authContext)
   const memberPages = getPageLinksForMenu(pages, 'Leden')
   return (
-    <Navbar id='navbar-kronos' expand='lg' variant='dark' collapseOnSelect>
+    <Navbar id='navbar-kronos' expand='lg' variant='dark' expanded={expanded} onToggle={setExpanded} onSelect={() => setExpanded(false)}>
       {/* When brand + menu don't fit on one line, the menu wraps to a second line by itself
           (flexbox wrap). justify-content-center then centres the brand alone on the first line.
           On one line nothing changes: the menu grows to fill the space, so the brand stays on the left.

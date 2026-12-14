@@ -143,6 +143,12 @@ const AgendaItems = () => {
         </Can>
       </div>
 
+      {/* Phones: Schedule first (above the calendar). On larger screens it's in the right column. */}
+      <div className='d-md-none mb-4'>
+        <h3 className='dark-green mb-2'>{t('agendaItemPage:schedule')}</h3>
+        <AgendaItemsSidebar />
+      </div>
+
       <Row className='mb-5'>
         <Col md={8}>
           <AgendaCalendar
@@ -157,12 +163,16 @@ const AgendaItems = () => {
           />
         </Col>
         <Col md={4}>
-          {/* Same height as the "Calendar" heading row, so both cards start at the same height */}
-          <div className='d-flex align-items-center mb-2' style={{ minHeight: '31px' }}>
-            <h3 className='dark-green mb-0'>{t('agendaItemPage:schedule')}</h3>
+          {/* Schedule here only from md up (phones: above the calendar).
+              Same height as the "Calendar" heading row, so both cards start at the same height */}
+          <div className='d-none d-md-block'>
+            <div className='d-flex align-items-center mb-2' style={{ minHeight: '31px' }}>
+              <h3 className='dark-green mb-0'>{t('agendaItemPage:schedule')}</h3>
+            </div>
+            <AgendaItemsSidebar />
           </div>
-          <AgendaItemsSidebar />
-          <h3 className='dark-green mb-2'>{t('agendaItemPage:selectedDay')}</h3>
+          {/* Phones: Selected day directly below the calendar */}
+          <h3 className='dark-green mb-2 mt-4 mt-md-0'>{t('agendaItemPage:selectedDay')}</h3>
           <SelectedDayCard date={selectedDate} agendaItems={agendaItems} birthdays={birthdays} onChangeDay={changeDay} />
         </Col>
       </Row>
