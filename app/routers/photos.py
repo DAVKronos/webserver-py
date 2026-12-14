@@ -26,8 +26,7 @@ async def get_all(database: Database):
     for album in photoalbums:
         if album.is_public is None:
             album.is_public = True
-
-    print(f"📂 Retrieved {len(photoalbums)} photo albums")
+            
     return photoalbums
 
 
