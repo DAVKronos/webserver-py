@@ -195,6 +195,7 @@
     "header": "Fotoalbums",
     "editPhotos": "Foto's aanpassen",
     "upload": "Uploaden",
+    "uploadProgress": "Foto's uploaden: {{progress}}%",
     "openAlbum": "Album openen",
     "previousAlbum": "Vorig album",
     "nextAlbum": "Volgend album",

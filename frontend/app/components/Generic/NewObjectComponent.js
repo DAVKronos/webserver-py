@@ -21,6 +21,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
     setInvalidFields(previous => previous.filter(name => name !== fieldName))
   }
   const [creating, setCreating] = useState(false)
+  const [createProgress, setCreateProgress] = useState(null)
   const [error, setError] = useState(null)
   const { t } = useTranslation('generic')
 
@@ -55,11 +56,13 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
     setInvalidFields([])
 
     setCreating(true)
-    createFunction({ ...values }).then(result => {
+    setCreateProgress(null)
+    createFunction({ ...values }, setCreateProgress).then(result => {
       setCreating(false)
       onSuccess(result)
     }).catch((error) => {
       setCreating(false)
+      setCreateProgress(null)
       setError(getApiErrorMessage(error))
     })
   }
@@ -94,7 +97,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
               <h1>{title}</h1>
             </div>
             <div className='page-content'>
-              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} {...rest} />
+              <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} creating={creating} createProgress={createProgress} {...rest} />
 
               {/* Buttons at the bottom right: done editing -> create, or discard */}
               <div className='d-flex justify-content-end align-items-center mt-4'>
@@ -121,6 +124,8 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
       <FormComponent 
       values={values} 
       setValue={setValue}
+      creating={creating}
+      createProgress={createProgress}
       {...rest}
       />
       <Button onClick={() => create()} disabled={creating}>

@@ -43,6 +43,10 @@ function getPhotos (queryKey, photoAlbumId) {
     .then(res => [...(res.data || [])].sort((a, b) => a.id - b.id))
 }
 
+function getPhoto (queryKey, photoAlbumId, photoId) {
+  return restCall(`photoalbums/${photoAlbumId}/${photoId}`).then(res => res.data)
+}
+
 // Upload order = order in the album. The file picker doesn't hand files over in a fixed order
 // (on Windows often the reverse of how they're listed), so sort them by file name first,
 // with numbers compared as numbers: IMG_2 before IMG_10.
@@ -52,6 +56,7 @@ async function addPhotosToAlbums(photoAlbumId, photos, progressCallBack) {
   if (!photos) return
   const sorted = Array.from(photos).sort(byFileName)
   const total = sorted.length
+  progressCallBack({ loaded: 0, total })
 
   for (let idx = 0; idx < total; idx++) {
     const photo = sorted[idx]
@@ -95,4 +100,4 @@ export function getPhotosByTagSearch (tag) {
   return restCall('photoalbums/photos/search', { params: { tag } }).then(res => res.data)
 }
 
-export { getPhotoAlbums, getPhotoAlbum, createPhotoAlbum, updatePhotoAlbum, removePhotoAlbum, getPhotos, addPhotosToAlbums, deletePhoto }
+export { getPhotoAlbums, getPhotoAlbum, createPhotoAlbum, updatePhotoAlbum, removePhotoAlbum, getPhotos, getPhoto, addPhotosToAlbums, deletePhoto }

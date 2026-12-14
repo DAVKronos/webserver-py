@@ -10,11 +10,11 @@ import PhotoAlbumForm from './PhotoAlbumForm'
 const NewPhotoAlbumForm = (props) => <PhotoAlbumForm {...props} withPhotos />
 
 // Create the album, then upload the chosen photos (optional) one by one
-const createWithPhotos = (data) => {
+const createWithPhotos = (data, onUploadProgress) => {
   const { photos, photosChosen, ...albumFields } = data
   return createPhotoAlbum(albumFields).then(album => {
     if (photos && photos.length > 0) {
-      return addPhotosToAlbums(album.id, photos, () => {}).then(() => album)
+      return addPhotosToAlbums(album.id, photos, onUploadProgress).then(() => album)
     }
     return album
   })
