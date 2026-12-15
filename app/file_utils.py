@@ -37,3 +37,11 @@ async def store_file(
     await database.commit()
     await database.refresh(db_file)
     return db_file
+
+
+def delete_file_from_disk(db_file: File) -> None:
+    relative_path = db_file.path.replace("\\", "/").lstrip("/")
+    file_path = Path(relative_path)
+
+    if file_path.exists():
+        file_path.unlink()
