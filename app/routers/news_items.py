@@ -5,6 +5,7 @@ from io import BytesIO
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlmodel import select
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 from pydantic import  ValidationError
 from ..dependencies import Database
 from ..authentication import *
@@ -90,6 +91,7 @@ async def get_unapproved_newsitem(id: int, database: Database, user_context: Ann
 @router.get("/{id}")
 async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
     query = _newsitems_with_comment_count() \
+        .options(selectinload(NewsItem.creator)) \
         .where(NewsItem.id == id)
 
     result = (await database.exec(query)).first()
@@ -108,11 +110,12 @@ async def create_newsitem(data: NewsItemCreate, database: Database, user_context
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
     
     t = now()
-    newsitem = NewsItem.model_validate(data, update={'created_at': t, 'updated_at': t, 'user_id': user_context.user.id })
+    newsitem = NewsItem.model_validate(data, update={'created_at': t, 'updated_at': t, 'creator_id': user_context.user.id })
     
     database.add(newsitem)
     await database.commit()
     await database.refresh(newsitem)
+    newsitem.creator = user_context.user
      
     return newsitem
 
