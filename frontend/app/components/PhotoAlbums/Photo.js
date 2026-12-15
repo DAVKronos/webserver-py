@@ -8,12 +8,33 @@ import { BsChevronLeft, BsChevronRight, BsXLg } from 'react-icons/bs'
 import { PHOTO_STEP } from './PhotoAlbum'
 import { getPhotoAlbum, getPhotos, getPhoto, deletePhoto } from './queries'
 import { Can } from '../../utils/auth-helper'
-import DefaultSpinner from '../Generic/Spinner'
 import RemoveButton from '../Generic/RemoveButton'
 
 // One photo, large. Top: back to the album | "3 / 48" | Delete (admins).
 // Previous / next: round chevron buttons on the sides of the photo, or the arrow keys.
 // Styling: PhotoAlbum.scss (.photo-viewer)
+// While the album and its photo list load (e.g. after a refresh): the same layout as the page,
+// with placeholder bars for the back button, album name and number, and a glowing photo area
+const PhotoPageSkeleton = () => (
+  <div className='mb-5 placeholder-glow min-vh-100' aria-hidden='true'>
+    <Row className='align-items-center mt-4'>
+      <Col md={3} className='d-none d-md-block'>
+        <span className='placeholder' style={{ width: '5.5rem', height: '31px', borderRadius: '50rem' }} />
+      </Col>
+      <Col xs={12} md={6} className='text-center'>
+        <span className='placeholder w-50' style={{ height: '2.2rem' }} />
+      </Col>
+      <Col md={3} className='d-none d-md-block' />
+    </Row>
+    <Row className='mt-2 mb-4'>
+      <Col className='text-center'>
+        <span className='placeholder' style={{ width: '3.5rem' }} />
+      </Col>
+    </Row>
+    <div className='photo-viewer is-loading' />
+  </div>
+)
+
 function Photo (props) {
   const { album_id: albumId } = props.match.params
   const photoId = parseInt(props.match.params.photo_id, 10)
@@ -23,12 +44,43 @@ function Photo (props) {
 
   const { isLoading: albumLoading, data: photoAlbum } = useQuery(['photoalbums', parseInt(albumId, 10)], getPhotoAlbum)
   const { isLoading: photosLoading, data: photos } = useQuery(['photos', parseInt(albumId, 10)], getPhotos)
-  const { isLoading: photoLoading, data: photo } = useQuery(['photo', parseInt(albumId, 10), photoId], getPhoto)
+  // The full-size photo comes from its own request; while it loads, the page already shows the
+  // photo's thumbnail from the album list. Kept for 5 minutes, so going back and forth is instant.
+  const PHOTO_STALE_TIME = 5 * 60 * 1000
+  const albumIdNumber = parseInt(albumId, 10)
+  const { data: fetchedPhoto } = useQuery(['photo', albumIdNumber, photoId], getPhoto, { staleTime: PHOTO_STALE_TIME })
 
   const photoIndex = photos ? photos.findIndex(item => item.id === photoId) : -1
   const prevPhoto = photoIndex > 0 ? photos[photoIndex - 1] : null
   const nextPhoto = photos && photoIndex >= 0 && photoIndex < photos.length - 1 ? photos[photoIndex + 1] : null
   const photoLink = (p) => `/photoalbums/${albumId}/${p.id}`
+
+  // Image sources: thumbnail (small, from the list, usually already cached) and the full-size file
+  const listPhoto = photoIndex >= 0 ? photos[photoIndex] : null
+  const thumbSrc = listPhoto?.thumbnail_file?.path || fetchedPhoto?.thumbnail_file?.path || null
+  const fullSrc = fetchedPhoto?.file?.path || listPhoto?.file?.path || null
+
+  // Full-size photo loaded? Until then: the thumbnail as preview, with a light green glow
+  const [loadedSrc, setLoadedSrc] = useState(null)
+  const isLoaded = Boolean(fullSrc) && loadedSrc === fullSrc
+
+  // Like the agenda: load the previous and next photo in the background (data + image file),
+  // so browsing through the album is instant
+  const prevId = prevPhoto?.id
+  const nextId = nextPhoto?.id
+  useEffect(() => {
+    [prevId, nextId].filter(Boolean).forEach(id => {
+      queryCache.prefetchQuery(['photo', albumIdNumber, id], getPhoto, { staleTime: PHOTO_STALE_TIME })
+        .then(() => {
+          const data = queryCache.getQueryData(['photo', albumIdNumber, id])
+          if (data?.file?.path) {
+            const image = new window.Image()
+            image.src = data.file.path // the browser keeps it in its cache
+          }
+        })
+        .catch(() => {})
+    })
+  }, [prevId, nextId, albumIdNumber])
 
   // Full-size view (click on the photo): black background, close with the cross or Esc
   const [fullSize, setFullSize] = useState(false)
@@ -59,9 +111,11 @@ function Photo (props) {
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  if (albumLoading || photosLoading || photoLoading) return <DefaultSpinner />
+  if (albumLoading || photosLoading) return <PhotoPageSkeleton />
   if (!photoAlbum || !photos) return null
-  if (photoIndex < 0 || !photo) return <p className='mt-4 text-muted'>{t('photoNotFound')}</p>
+  if (photoIndex < 0) return <p className='mt-4 text-muted'>{t('photoNotFound')}</p>
+
+  const photo = fetchedPhoto || listPhoto
 
   const lang = i18n.language
   const albumName = lang.startsWith('nl') ? (photoAlbum.name_nl || photoAlbum.name_en) : (photoAlbum.name_en || photoAlbum.name_nl)
@@ -77,8 +131,10 @@ function Photo (props) {
     })
   }
 
+  // min-vh-100: the page is always at least one screen high, so the footer never flashes into view
+  // while the next photo loads
   return (
-    <div className='mb-5'>
+    <div className='mb-5 min-vh-100'>
       {/* Same heading structure as the album page (PhotoAlbum.js), so the back button stays in place:
           Row 1: back | album name h2 | Delete photo   Row 2: photo number, centred
           Phones: title full width, Delete photo at the bottom of the page */}
@@ -102,9 +158,21 @@ function Photo (props) {
       </Row>
 
       {/* The photo, full width, with chevrons on the sides */}
-      <div className='photo-viewer'>
+      {/* Loading: the thumbnail (soft) as preview, or a light green glowing block when there is none */}
+      <div className={`photo-viewer${!isLoaded && !thumbSrc ? ' is-loading' : ''}`}>
         <button type='button' className='photo-viewer__open' onClick={() => setFullSize(true)} aria-label={t('openFullSize')}>
-          <img src={photo.file?.path || photo.thumbnail_file?.path} alt='' className='photo-viewer__img' />
+          {/* Thumbnail as preview until the full-size photo has loaded (same shape, so nothing jumps) */}
+          {!isLoaded && thumbSrc && <img src={thumbSrc} alt='' className='photo-viewer__img photo-viewer__img--preview' />}
+          {fullSrc && (
+            <img
+              key={fullSrc}
+              src={fullSrc}
+              alt=''
+              className={`photo-viewer__img${isLoaded ? '' : ' d-none'}`}
+              onLoad={() => setLoadedSrc(fullSrc)}
+              onError={() => setLoadedSrc(fullSrc)}
+            />
+          )}
         </button>
         {prevPhoto && (
           <Link to={photoLink(prevPhoto)} replace onClick={(e) => e.currentTarget.blur()} className='photo-viewer__nav photo-viewer__nav--prev' aria-label={t('generic:previous')}>
@@ -128,7 +196,7 @@ function Photo (props) {
           onMouseLeave={() => setNearEdge(null)}
         >
           <img
-            src={photo.file?.path || photo.thumbnail_file?.path} alt='' className='photo-lightbox__img'
+            src={fullSrc || thumbSrc} alt='' className='photo-lightbox__img'
             onClick={(e) => e.stopPropagation()}
           />
           {/* Previous / next: white outline chevrons at the screen edges, only shown when the mouse is near that edge */}

@@ -10,7 +10,6 @@ import { subject } from '@casl/ability'
 import { Can } from '../../utils/auth-helper'
 import RemoveButton from '../Generic/RemoveButton'
 import { useTranslation } from 'react-i18next'
-import DefaultSpinner from '../Generic/Spinner'
 
 // Photos shown at first, and added per "Load more" click. Also used by Photo.js (back link).
 export const PHOTO_STEP = 24
@@ -39,6 +38,34 @@ const JustifiedPhoto = ({ photo, albumId }) => {
     </Link>
   )
 }
+
+// While loading: the page's heading (back | name | buttons, then the date) as placeholder bars,
+// and glowing blocks in the shape of the photo rows. At least one screen high (no footer flash).
+const PhotoAlbumSkeleton = () => (
+  <div className='placeholder-glow min-vh-100' aria-hidden='true'>
+    <Row className='align-items-center mt-4'>
+      <Col md={3} className='d-none d-md-block'>
+        <span className='placeholder' style={{ width: '5.5rem', height: '31px', borderRadius: '50rem' }} />
+      </Col>
+      <Col xs={12} md={6} className='text-center'>
+        <span className='placeholder w-50' style={{ height: '2.2rem' }} />
+      </Col>
+      <Col md={3} className='d-none d-md-block' />
+    </Row>
+    <Row className='mt-2 mb-4'>
+      <Col className='text-center'>
+        <span className='placeholder' style={{ width: '8rem' }} />
+      </Col>
+    </Row>
+    <div className='justified-photos'>
+      {[1.5, 1.33, 0.75, 1.5, 1.5, 0.75, 1.33, 1.5, 1.33].map((ratio, i) => (
+        <span key={i} className='justified-photos__item' style={{ '--ratio': ratio }}>
+          <span className='justified-photos__frame placeholder d-block' style={{ paddingBottom: `${100 / ratio}%` }} />
+        </span>
+      ))}
+    </div>
+  </div>
+)
 
 const PhotoAlbum = (props) => {
   const id = parseInt(props.match.params.id)
@@ -71,7 +98,7 @@ const PhotoAlbum = (props) => {
   }, [photosLoading, location.hash])
 
   if (albumLoading || photosLoading) {
-    return <DefaultSpinner />
+    return <PhotoAlbumSkeleton />
   }
 
   if (!photoAlbum) {

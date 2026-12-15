@@ -52,13 +52,17 @@ function getPhoto (queryKey, photoAlbumId, photoId) {
 // with numbers compared as numbers: IMG_2 before IMG_10.
 const byFileName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
 
-async function addPhotosToAlbums(photoAlbumId, photos, progressCallBack) {
-  if (!photos) return
+// options.signal (AbortController): stops after / during the current photo (used by "discard" on
+// the add album page). Resolves with the ids of the photos that were uploaded.
+async function addPhotosToAlbums(photoAlbumId, photos, progressCallBack, { signal } = {}) {
+  const uploadedIds = []
+  if (!photos) return uploadedIds
   const sorted = Array.from(photos).sort(byFileName)
   const total = sorted.length
   progressCallBack({ loaded: 0, total })
 
   for (let idx = 0; idx < total; idx++) {
+    if (signal && signal.aborted) break
     const photo = sorted[idx]
     const formData = new FormData()
     formData.append('photo', photo)
@@ -70,18 +74,21 @@ async function addPhotosToAlbums(photoAlbumId, photos, progressCallBack) {
     }
 
     try {
-      await restCall(`photoalbums/${photoAlbumId}/photos`, {
+      const res = await restCall(`photoalbums/${photoAlbumId}/photos`, {
         method: 'POST',
         data: formData,
-        onUploadProgress
+        onUploadProgress,
+        signal
       })
+      if (res.data && res.data.id) uploadedIds.push(res.data.id)
       progressCallBack({ loaded: idx + 1, total })
     } catch (e) {
+      if (signal && signal.aborted) break // stopped on purpose
       console.error(`❌ Upload failed for photo ${idx + 1}`, e)
     }
   }
 
-  return Promise.resolve()
+  return uploadedIds
 }
 
 function deletePhoto (photoAlbumId, photoId) {

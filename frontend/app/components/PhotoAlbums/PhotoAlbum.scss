@@ -111,7 +111,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 300px;
+  // Always 80% of the screen high (= the photo's maximum height): the frame keeps the same size for
+  // every photo and while loading, so nothing jumps when browsing. Smaller photos sit centred in it.
+  min-height: 80vh;
   background-color: #f1f3f2;
   border-radius: 15px;
   overflow: hidden;
@@ -121,6 +123,17 @@
     width: 100%;
     max-height: 80vh;
     object-fit: contain; // whole photo visible, also portrait photos
+  }
+
+  // Still loading the full-size photo and no thumbnail to show: light green glowing block
+  &.is-loading {
+    background-color: rgba(109, 214, 158, 0.35); // Old Green, light
+    animation: placeholder-glow 2s ease-in-out infinite;
+  }
+
+  // Thumbnail shown as preview: slightly soft, it's a small image stretched to full width
+  &__img--preview {
+    filter: blur(2px);
   }
 
   // The photo is a button: click opens the full-size view

@@ -14,6 +14,13 @@ const HomePage = () => {
   const { t } = useTranslation('homepage')
   return (
     <>
+      {/* Phones: Agenda title + upcoming activities first, above the news.
+          (From md they're in the right column; Strava and birthdays stay at the bottom on phones.) */}
+      <div className='d-md-none'>
+        <h1 className='mt-4 mb-2'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
+        <AgendaItemsSidebar />
+      </div>
+
       {/* Heading in its own row, so the news cards and the agenda cards below start at the same height */}
       <Row>
         <Col md={8}>
@@ -40,9 +47,10 @@ const HomePage = () => {
           <NewsItems />
         </Col>
         <Col md={4}>
-          {/* Phones: Agenda title directly above its own cards */}
-          <h1 className='d-md-none mt-4'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
-          <AgendaItemsSidebar />
+          {/* Upcoming activities here only from md (phones: above the news) */}
+          <div className='d-none d-md-block'>
+            <AgendaItemsSidebar />
+          </div>
           <StravaSidebar />
           <Can I='view' a='User'>
             <UserBirthdays />

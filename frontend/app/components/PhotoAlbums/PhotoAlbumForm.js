@@ -1,7 +1,8 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
-import { Form, Row, Col, ProgressBar } from 'react-bootstrap'
+import { Form, Row, Col, ProgressBar, Alert } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
+import UploadGuard from './UploadGuard'
 
 const photoAlbumFields = [{
   name: 'name_nl',
@@ -23,6 +24,10 @@ const photoAlbumFields = [{
   name: 'url',
   type: 'text'
 }]
+
+// Upload progress { loaded, total } (loaded counts photos, with a fraction for the one being sent):
+// the number of the photo being uploaded now, 1 ... total
+export const currentPhoto = (progress) => Math.min(Math.floor(progress.loaded) + 1, progress.total)
 
 // Only PNG / JPG photos
 const isPhoto = (file) => file.type === 'image/png' || file.type === 'image/jpeg'
@@ -89,16 +94,18 @@ const PhotoAlbumForm = ({ values, setValue, children, invalidFields = [], withPh
           {skipped > 0 && <Form.Text className='text-danger'>{t('onlyPngJpg')}</Form.Text>}
           {createProgress && (
             <div className='mt-3'>
-              <div className='small text-muted mb-1'>
-                {t('uploadProgress', { progress: Math.round(createProgress.loaded * 100 / createProgress.total) })}
-              </div>
+              {/* "Photo 3 of 12" above the bar: the photo being uploaded now; the bar fills per photo */}
+              <div className='small mb-1'>{t('photoProgress', { current: currentPhoto(createProgress), total: createProgress.total })}</div>
               <ProgressBar
                 now={createProgress.loaded * 100 / createProgress.total}
-                label={`${Math.round(createProgress.loaded * 100 / createProgress.total)}%`}
-                aria-label={t('uploadProgress', { progress: Math.round(createProgress.loaded * 100 / createProgress.total) })}
+                aria-label={t('photoProgress', { current: currentPhoto(createProgress), total: createProgress.total })}
               />
             </div>
           )}
+          {/* Creating with photos: warning (and a confirmation when leaving). When done, the page
+              goes to the new album (NewPhotoAlbum's onSuccess). */}
+          <UploadGuard active={creating && photos.length > 0} />
+          {creating && photos.length > 0 && <Alert variant='danger' className='mt-3 mb-0'>{t('doNotLeave')}</Alert>}
         </Form.Group>
       )}
 

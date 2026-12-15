@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 
 // pageLayout: admin-header + white content container in the centre column, Cancel/Save at the bottom right.
 // Without it the edit page looks as before (used by all other edit pages).
-const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, headerClassName = '', headerExtra, ...rest }) => {
+const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, headerClassName = '', headerExtra, afterActions = null, actionsDisabled = false, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState({ ...existingObject })
@@ -93,7 +93,7 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
         <Row>
           {/* Left column: go back (= cancel) without scrolling down */}
           <Col md={2} className='text-center'>
-            <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' onClick={() => cancel()} aria-label={t('goBack')}>
+            <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' onClick={() => cancel()} aria-label={t('goBack')} disabled={actionsDisabled}>
               &lt;&lt;&lt; {t('back')}
             </Button>
           </Col>
@@ -114,12 +114,16 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
                 {invalidFields.length > 0 && (
                   <span className='text-danger small mr-auto'>{t('fillInHighlighted')}</span>
                 )}
-                <Button variant='danger' className='mr-2' onClick={() => cancel()}>{t('discard')}</Button>
-                <Button onClick={() => update()} disabled={saving}>
+                {/* actionsDisabled: e.g. while photos are uploading on the edit album page */}
+                <Button variant='danger' className='mr-2' onClick={() => cancel()} disabled={actionsDisabled}>{t('discard')}</Button>
+                <Button onClick={() => update()} disabled={saving || actionsDisabled}>
                   {saving && <DefaultSpinner inline size='sm' />}
                   {!saving && t('save')}
                 </Button>
               </div>
+
+              {/* Extra content below the buttons (edit album page: the photos section) */}
+              {afterActions}
             </div>
           </Col>
         </Row>

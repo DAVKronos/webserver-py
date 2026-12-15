@@ -214,6 +214,13 @@
     "albumsShown": "Showing {{shown}} of {{total}} photo albums",
     "photosShown": "{{shown}} of {{total}} photos",
     "deletePhoto": "Delete photo",
+    "photoProgress": "Photo {{current}} of {{total}}",
+    "discardUploadConfirm": "Are you sure you want to discard the uploaded images?",
+    "discardUploadedPhotos": "Discard uploaded photos",
+    "doNotLeave": "Do not leave or close this page while uploading images",
+    "uploadDone": "Uploading done!",
+    "viewAlbum": "View album",
+    "uploadLeaveConfirm": "Images are still uploading. If you leave this page now, not all images will be uploaded. Leave anyway?",
     "openFullSize": "Open photo full size",
     "closeFullSize": "Close",
     "photoNotFound": "This photo could not be found."

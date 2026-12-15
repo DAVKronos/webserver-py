@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react'
-import { Button, Row, Col, Form } from 'react-bootstrap'
+import { Button, Row, Col, Form, Card } from 'react-bootstrap'
 import { BsPlusLg } from 'react-icons/bs'
 import PhotoAlbumCover from './PhotoAlbumCover'
-import DefaultSpinner from '../Generic/Spinner'
 import { useQuery } from 'react-query'
 import { getPhotoAlbums, albumYear } from './queries'
 import { Link, useHistory, useLocation } from 'react-router-dom'
@@ -16,6 +15,19 @@ export const ALBUM_LIST_KEY = 'photoAlbumsListSearch'
 
 // Photo albums overview: newest first, filter per year, "Load more".
 // Year and number shown live in the web address (?year=2025&show=24), like the news page.
+// While loading: cards in the shape of the album cards (square cover, name, date)
+const AlbumCardSkeleton = () => (
+  <Card className='album-card h-100 placeholder-glow' aria-hidden='true'>
+    <div className='embed-responsive embed-responsive-1by1'>
+      <span className='embed-responsive-item placeholder rounded-0' />
+    </div>
+    <Card.Body>
+      <span className='placeholder d-block w-75 mb-2' style={{ height: '1.1rem' }} />
+      <span className='placeholder d-block w-50' />
+    </Card.Body>
+  </Card>
+)
+
 function PhotoAlbums () {
   const { isLoading, data } = useQuery('photoalbums', getPhotoAlbums)
   const { t } = useTranslation('photoAlbumPage')
@@ -89,7 +101,16 @@ function PhotoAlbums () {
         </Form.Control>
       </Form.Group>
 
-      {isLoading && <DefaultSpinner />}
+      {/* Loading: 8 placeholder cards (two rows on desktop) */}
+      {isLoading && (
+        <Row>
+          {[...Array(8)].map((_, i) => (
+            <Col key={i} sm={6} md={3} className='mb-4'>
+              <AlbumCardSkeleton />
+            </Col>
+          ))}
+        </Row>
+      )}
 
       {/* Album cards, 4 per row (2 on tablets, 1 on phones). The id is used to scroll back to an album. */}
       <Row>

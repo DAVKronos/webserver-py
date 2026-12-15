@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useQuery, useQueryCache } from 'react-query'
 import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
@@ -19,6 +19,7 @@ const EditPhotoAlbumWithData = (props) => {
 const EditPhotoAlbum = ({ photoAlbum }) => {
   const queryCache = useQueryCache()
   const history = useHistory()
+  const [uploading, setUploading] = useState(false)
   // Same names as the form and the server (is_public, event_date); the old names
   // (public, date) left the checkbox and date empty when editing
   const { id, name_nl, name_en, url } = photoAlbum
@@ -44,8 +45,10 @@ const EditPhotoAlbum = ({ photoAlbum }) => {
       FormComponent={PhotoAlbumForm}
       pageLayout
       requiredFields={['name_nl', 'name_en', 'event_date']}
-      // Photos are managed (uploaded / removed) directly, inside the same page
-      formProps={{ photosSection: <EditPhotos photoAlbumId={id} /> }}
+      // Photos are managed (uploaded / removed) directly, below Save / Discard.
+      // While uploading, Save / Discard (and back) are disabled.
+      afterActions={<EditPhotos photoAlbumId={id} onUploadingChange={setUploading} />}
+      actionsDisabled={uploading}
     />
   )
 }

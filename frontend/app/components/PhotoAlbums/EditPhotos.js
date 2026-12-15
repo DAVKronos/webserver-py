@@ -1,20 +1,25 @@
 import React, { useState } from 'react'
 import { useQuery, useQueryCache } from 'react-query'
 import { addPhotosToAlbums, deletePhoto, getPhotos } from './queries'
-import { Button, Card, Col, Form, ProgressBar, Row } from 'react-bootstrap'
+import { Alert, Button, Card, Col, Form, ProgressBar, Row } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
+import UploadGuard from './UploadGuard'
+import { currentPhoto } from './PhotoAlbumForm'
 import DefaultSpinner from '../Generic/Spinner'
 import { useTranslation } from 'react-i18next'
 
-const EditPhotos = ({ photoAlbumId }) => {
+const EditPhotos = ({ photoAlbumId, onUploadingChange = () => {} }) => {
   const { t } = useTranslation('photoAlbumPage')
   const queryCache = useQueryCache()
   const { isLoading, isError, data: photos, error } = useQuery(['photos', photoAlbumId], getPhotos)
   const [files, setFiles] = useState(null)
-  const [progress, setProgress] = useState(0)
+  const [progress, setProgress] = useState(null) // { loaded, total } in photos
   const [uploading, setUploading] = useState(false)
+  const [done, setDone] = useState(false) // "Uploading done!" after an upload
 
   const handleFileUpload = (e) => {
-    setProgress(0)
+    setProgress(null)
+    setDone(false)
 
     const selectedFiles = Array.from(e.target.files)
 
@@ -35,14 +40,19 @@ const EditPhotos = ({ photoAlbumId }) => {
 
   const onClickUpload = () => {
     setUploading(true)
+    setDone(false)
+    onUploadingChange(true)
     addPhotosToAlbums(photoAlbumId, files, onUploadProgress).then(() => {
       setUploading(false)
+      setDone(true)
+      setFiles(null)
+      onUploadingChange(false)
       return queryCache.invalidateQueries(['photos', photoAlbumId])
     })
   }
 
   const onUploadProgress = (e) => {
-    setProgress(e.loaded * 100 / e.total)
+    setProgress(e)
   }
 
   const onClickRemove = (id) => {
@@ -70,19 +80,31 @@ const EditPhotos = ({ photoAlbumId }) => {
           disabled={uploading}
         />
       </Form.Group>
+      {/* "Photo 3 of 12" above the bar (only while / after uploading) */}
+      {progress && (
+        <div className='small mb-1'>{t('photoProgress', { current: currentPhoto(progress), total: progress.total })}</div>
+      )}
       <div className='d-flex align-items-center mb-4'>
         <ProgressBar
           className='flex-grow-1 mr-3'
-          now={progress}
-          label={`${Math.round(progress)}%`}
-          aria-label={t('uploadProgress', { progress: Math.round(progress) })}
-          variant={progress === 100 ? 'success' : undefined}
+          now={progress ? progress.loaded * 100 / progress.total : 0}
+          aria-label={progress ? t('photoProgress', { current: currentPhoto(progress), total: progress.total }) : t('upload')}
+          variant={progress && progress.loaded >= progress.total ? 'success' : undefined}
           animated={uploading}
         />
-        <Button variant='primary' onClick={onClickUpload} disabled={uploading || !files || files.length === 0}>
-          {uploading && <DefaultSpinner inline size='sm' />} {t('upload')}
+        <Button variant='primary' onClick={onClickUpload} disabled={uploading || !files || files.length === 0} aria-label={t('upload')}>
+          {uploading ? <DefaultSpinner inline size='sm' /> : t('upload')}
         </Button>
       </div>
+
+      {/* While uploading: warning (and a confirmation when leaving); afterwards: done + link to the album */}
+      <UploadGuard active={uploading} />
+      {uploading && <Alert variant='danger'>{t('doNotLeave')}</Alert>}
+      {done && !uploading && (
+        <Alert variant='success'>
+          {t('uploadDone')} <Alert.Link as={Link} to={`/photoalbums/${photoAlbumId}`}>{t('viewAlbum')}</Alert.Link>
+        </Alert>
+      )}
 
       <Row>
         {photos && photos.map(photo => (

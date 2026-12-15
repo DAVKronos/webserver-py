@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 // Without it the page looks as before (used by all other "new" pages).
 // title: optional own page title (default: "New <model>")
 // requiredFields: empty required fields are highlighted in the form (forms pass `invalidFields` on to FormField)
-const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], title: customTitle, ...rest }) => {
+const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], title: customTitle, onDiscard, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState(initialValues)
@@ -25,7 +25,10 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
   const [error, setError] = useState(null)
   const { t } = useTranslation('generic')
 
+  // onDiscard (optional): the page can take over Discard (e.g. ask to stop an upload).
+  // Return true when handled, then we don't leave the page.
   const cancel = () => {
+    if (onDiscard && onDiscard()) return
     history.goBack()
   }
 
@@ -63,6 +66,7 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
     }).catch((error) => {
       setCreating(false)
       setCreateProgress(null)
+      if (error && error.cancelled) return // stopped on purpose (e.g. discarded upload): no error pop-up
       setError(getApiErrorMessage(error))
     })
   }
