@@ -17,6 +17,8 @@ class AnnouncementBase(TimestampModel):
     photo_file_id: Optional[int] = Field(default=None, foreign_key="files.id")
 
     def is_active_during(self, moment: datetime):
+        if self.starts_at is None or self.ends_at is None:
+            return False
         return self.starts_at <= moment and self.ends_at >= moment
 
 class Announcement(AnnouncementBase, table=True):
@@ -29,10 +31,16 @@ class AnnouncementResponse(AnnouncementBase):
     id: int
     photo_file: Optional["FileResponse"] = None
 
+class AnnouncementCreate(BaseModel):
+    title: str
+    content: str
+    starts_at: Optional[datetime] = None
+    ends_at: Optional[datetime] = None
+    url: Optional[str] = None
+
 class AnnouncementUpdate(BaseModel):
     title: Optional[str] = None
     content: Optional[str] = None
     starts_at: Optional[datetime] = None
     ends_at: Optional[datetime] = None
     url: Optional[str] = None
-    photo_file_id: Optional[int] = None

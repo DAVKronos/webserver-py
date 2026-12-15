@@ -1,4 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, status, Form, UploadFile, File
+from io import BytesIO
+from pathlib import Path
 from sqlalchemy.sql import extract
 from sqlmodel import select, or_
 from ..dependencies import Database
@@ -10,7 +12,8 @@ from ..models.committees import *
 from ..authentication import get_current_user, hash_password
 from ..time_utils import now
 from ..permissions import *
-from ..file_utils import store_file
+from ..file_utils import delete_file_from_disk, store_file
+from ..image_utils import compress_image
 import json
 
 # All user endpoints need authentication
@@ -147,14 +150,28 @@ async def upload_user_avatar(
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
     try:
-        db_file = await store_file(database, avatar, AVATAR_DIR)
+        compressed, extension, content_type = compress_image(await avatar.read())
+        filename = Path(avatar.filename or "avatar").stem
+        avatar.filename = f"{filename}.{extension}"
+        avatar.file = BytesIO(compressed)
+
+        old_file = user.avatar_file
+        db_file = await store_file(database, avatar, AVATAR_DIR, content_type=content_type)
         user.avatar_file_id = db_file.id
         user.updated_at = now()
 
         database.add(user)
         await database.commit()
+
+        if old_file is not None and old_file.id != db_file.id:
+            await database.delete(old_file)
+            await database.commit()
+            delete_file_from_disk(old_file)
+
         await database.refresh(user)
         return user
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as e:
         print(f"Avatar upload failed: {e}")
         raise HTTPException(status_code=500, detail="Failed to upload avatar")

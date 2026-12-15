@@ -1,20 +1,24 @@
 from typing import Annotated, Optional
 from datetime import datetime
 from pathlib import Path
+from io import BytesIO
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 from sqlmodel import select
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 from pydantic import  ValidationError
 from ..dependencies import Database
 from ..authentication import *
 from ..models.news_item import *
 from ..models.user import *
-from ..file_utils import store_file
+from ..file_utils import delete_file_from_disk, store_file
+from ..image_utils import compress_image
 from ..time_utils import now
 from ..permissions import *
 
 router = APIRouter(prefix="/newsitems")
 NEWSITEM_DIR = Path("static/newsitems")
+NEWSITEM_DIR.mkdir(parents=True, exist_ok=True)
 
 def _newsitems_with_comment_count():
     comment_count = (
@@ -87,6 +91,7 @@ async def get_unapproved_newsitem(id: int, database: Database, user_context: Ann
 @router.get("/{id}")
 async def get_newsitem(id: int, database: Database, user_context: Annotated[Optional[UserContext], Depends(get_optional_user)]):
     query = _newsitems_with_comment_count() \
+        .options(selectinload(NewsItem.creator)) \
         .where(NewsItem.id == id)
 
     result = (await database.exec(query)).first()
@@ -105,11 +110,12 @@ async def create_newsitem(data: NewsItemCreate, database: Database, user_context
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
     
     t = now()
-    newsitem = NewsItem.model_validate(data, update={'created_at': t, 'updated_at': t, 'user_id': user_context.user.id })
+    newsitem = NewsItem.model_validate(data, update={'created_at': t, 'updated_at': t, 'creator_id': user_context.user.id })
     
     database.add(newsitem)
     await database.commit()
     await database.refresh(newsitem)
+    newsitem.creator = user_context.user
      
     return newsitem
 
@@ -153,14 +159,29 @@ async def insert_photo(
     if not user_can(user_context.permissions, EDIT, "NewsItem", newsitem):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
 
-    db_file = await store_file(database, photo, NEWSITEM_DIR)
-    newsitem.photo_file = db_file
-    newsitem.updated_at = now()
+    try:
+        compressed, extension, content_type = compress_image(await photo.read())
+        filename = Path(photo.filename or "photo").stem
+        photo.filename = f"{filename}.{extension}"
+        photo.file = BytesIO(compressed)
 
-    database.add(newsitem)
-    await database.commit()
-    await database.refresh(newsitem)
-    return newsitem
+        old_file = newsitem.photo_file
+        db_file = await store_file(database, photo, NEWSITEM_DIR, content_type=content_type)
+        newsitem.photo_file = db_file
+        newsitem.updated_at = now()
+
+        database.add(newsitem)
+        await database.commit()
+
+        if old_file is not None and old_file.id != db_file.id:
+            await database.delete(old_file)
+            await database.commit()
+            delete_file_from_disk(old_file)
+
+        await database.refresh(newsitem)
+        return newsitem
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.delete("/{id}/photo", response_model=NewsItemExtendedResponse)
@@ -175,11 +196,18 @@ async def delete_photo(
     if not user_can(user_context.permissions, EDIT, "NewsItem", newsitem):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
 
+    old_file = newsitem.photo_file
     newsitem.photo_file = None
     newsitem.updated_at = now()
 
     database.add(newsitem)
     await database.commit()
+
+    if old_file is not None:
+        await database.delete(old_file)
+        await database.commit()
+        delete_file_from_disk(old_file)
+
     await database.refresh(newsitem)
     return newsitem
 

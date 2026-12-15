@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 from sqlmodel import select
-from sqlalchemy import func
+from sqlalchemy import func, delete
 from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone
 from ..time_utils import now
 from pathlib import Path
 from io import BytesIO
-from ..file_utils import store_file
+from ..file_utils import delete_file_from_disk, store_file
 from ..image_utils import compress_image, create_thumbnail
 
 from ..dependencies import Database
@@ -17,6 +17,25 @@ router = APIRouter(prefix="/photoalbums")
 
 PHOTO_DIR = Path("static/photos")
 PHOTO_DIR.mkdir(parents=True, exist_ok=True)
+
+
+async def _delete_photo(database: Database, photo: Photo) -> list[FileModel]:
+    await database.exec(delete(HasTag).where(HasTag.photo_id == photo.id))
+
+    files = []
+    if photo.file is not None and not any(item.id == photo.file.id for item in files):
+        files.append(photo.file)
+    if (
+        photo.thumbnail_file is not None
+        and not any(item.id == photo.thumbnail_file.id for item in files)
+    ):
+        files.append(photo.thumbnail_file)
+
+    await database.delete(photo)
+    for db_file in files:
+        await database.delete(db_file)
+
+    return files
 
 
 def _photo_response(photo: Photo, *, full_resolution: bool = False) -> PhotoResponse:
@@ -201,8 +220,28 @@ async def delete_photoalbum(
     if not album:
         raise HTTPException(status_code=404, detail="Photo album not found")
 
+    result = await database.exec(
+        select(Photo)
+        .where(Photo.photoalbum_id == album_id)
+        .options(
+            selectinload(Photo.file),
+            selectinload(Photo.thumbnail_file),
+        )
+    )
+    photos = result.all()
+    files = []
+
+    for photo in photos:
+        deleted_files = await _delete_photo(database, photo)
+        for db_file in deleted_files:
+            if not any(item.id == db_file.id for item in files):
+                files.append(db_file)
+
     await database.delete(album)
     await database.commit()
+
+    for db_file in files:
+        delete_file_from_disk(db_file)
 
     print("✅ Album deleted")
     return {"status": "success", "message": "Album deleted"}
@@ -215,7 +254,14 @@ async def delete_photo(
     database: Database,
 ):
     try:
-        result = await database.exec(select(Photo).where(Photo.id == photo_id))
+        result = await database.exec(
+            select(Photo)
+            .where(Photo.id == photo_id)
+            .options(
+                selectinload(Photo.file),
+                selectinload(Photo.thumbnail_file),
+            )
+        )
         photo = result.one_or_none()
 
         if not photo:
@@ -224,8 +270,11 @@ async def delete_photo(
         if photo.photoalbum_id != album_id:
             raise HTTPException(status_code=400, detail="Photo does not belong to this album")
 
-        await database.delete(photo)
+        files = await _delete_photo(database, photo)
         await database.commit()
+
+        for db_file in files:
+            delete_file_from_disk(db_file)
 
         return {"status": "success", "message": "Photo deleted"}
 
