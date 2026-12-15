@@ -7,7 +7,7 @@ import { useQuery } from 'react-query'
 import { getPage, getPageByPageTag, removePage } from './queries'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 import { Link, useHistory } from 'react-router-dom'
-import { Can } from '../../utils/auth-helper'
+import { Can, ability } from '../../utils/auth-helper'
 import { subject } from '@casl/ability'
 import { useTranslation } from 'react-i18next'
 import RemoveButton from '../Generic/RemoveButton'
@@ -38,7 +38,15 @@ const PageComponent = ({ page, isLoading }) => {
 
   return (
     <Row>
-      <Col md={{ span: 8, offset: 2 }} className='bg-white px-0'>
+      {/* Admins: back to the list of info pages (Admin > Pages). Others: no back button. */}
+      <Col md={2} className='text-center'>
+        {ability.can('manage', 'all') && (
+          <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' as={Link} to='/admin/pages'>
+            &lt;&lt;&lt; {t('admin:allPages')}
+          </Button>
+        )}
+      </Col>
+      <Col md={8} className='bg-white px-0'>
       <div className='kronos-header'>
       <h1><MultiLanguageText nl={page.page_title_nl} en={page.page_title_en} /></h1></div>
       

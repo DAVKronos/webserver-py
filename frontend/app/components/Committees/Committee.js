@@ -1,115 +1,80 @@
 import React, { useState } from 'react'
-import { Table, Button, Row, Col } from 'react-bootstrap'
+import { Button, Row, Col, Image } from 'react-bootstrap'
 import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  createCommitteeMembership,
   getCommittee,
   getCommitteeMemberships,
-  removeCommitteeMembership,
   removeCommittee
 } from './queries'
-import DefaultSpinner from '../Generic/Spinner'
 import MultiLanguageText from '../Generic/MultiLanguageText'
-import { FieldControl } from '../Generic/FormField'
 import { Can } from '../../utils/auth-helper'
 import { Link, useHistory } from 'react-router-dom'
 import AdminCard from '../Generic/AdminCard'
-
-import { getUsers } from '../Users/queries'
 import RemoveButton from '../Generic/RemoveButton'
+import missingAvatar from '../../images/avatar-missing.png'
 
 
-const NewCommitteeMember = ({ CommitteeId }) => {
-  const [userId, setUserId] = useState(null)
-  const [CommitteeFunction, setCommitteeFunction] = useState(null)
-  const [creating, setCreating] = useState(false)
-  const { t } = useTranslation('generic')
-  const queryCache = useQueryCache()
+// Members, one below the other: large round profile photo, name and function next to it.
+// Each member links to their profile (name turns green on hover: .link-subtle in App.scss).
+const MemberGrid = ({ memberships }) => (
+  <div>
+    {memberships.map(membership => {
+      const user = membership.user || {}
+      return (
+        <Link key={membership.id} to={`/users/${user.id}`} className='link-subtle d-flex align-items-center mb-3 text-decoration-none'>
+          <Image
+            src={user.avatar_file?.path || missingAvatar}
+            alt=''
+            roundedCircle
+            className='flex-shrink-0 mr-3'
+            style={{ width: 100, height: 100, objectFit: 'cover' }}
+          />
+          <div className='min-w-0'>
+            <h6 className='mb-0 text-break'>{user.name}</h6>
+            <div className='text-muted'>{membership.function}</div>
+          </div>
+        </Link>
+      )
+    })}
+  </div>
+)
 
-  const onClickCreate = () => {
-    if (userId && CommitteeFunction) {
-      setCreating(true)
+// Placeholder member rows: round photo with two bars next to it (same shape as MemberGrid)
+const MemberRowsSkeleton = ({ count = 4 }) => (
+  <div className='placeholder-glow' aria-hidden='true'>
+    {[...Array(count)].map((_, i) => (
+      <div key={i} className='d-flex align-items-center mb-3'>
+        <span className='placeholder rounded-circle flex-shrink-0 mr-3' style={{ width: 100, height: 100 }} />
+        <div className='flex-grow-1'>
+          <span className={`placeholder d-block mb-2 ${i % 2 ? 'w-25' : 'w-50'}`} style={{ height: '1.1rem' }} />
+          <span className='placeholder d-block w-25' />
+        </div>
+      </div>
+    ))}
+  </div>
+)
 
-      const data = {
-        user_id: userId,
-        function: CommitteeFunction,
-        committee_id: CommitteeId
-      }
-
-      createCommitteeMembership(CommitteeId, data).then(() => {
-        setCreating(false)
-        queryCache.invalidateQueries(
-          ['committees', CommitteeId, 'committee_memberships'],
-          { exact: true }
-        )
-        setUserId(null)
-        setCommitteeFunction(null)
-      })
-    }
-  }
-
-  return (
-    <tr>
-      <td>
-        <FieldControl
-          value={userId}
-          setValue={(v) => setUserId(v)}
-          type='reference'
-          required
-          size='sm'
-          itemQuery={[['users'], getUsers]}
-        />
-      </td>
-      <td>
-        <FieldControl
-          value={CommitteeFunction}
-          setValue={(v) => setCommitteeFunction(v)}
-          type='text'
-          required
-        />
-      </td>
-      <td>
-        <Button onClick={onClickCreate} size='sm' variant='success'>
-          {creating ? <DefaultSpinner inline size='sm' /> : t('add')}
-        </Button>
-      </td>
-    </tr>
-  )
-}
-
-
-const CommitteeMembershipRow = ({ membership, removeFunction }) => {
-  const name = membership.user && membership.user.name
-  const [removing, setRemoving] = useState(false)
-
-  const onClickRemove = () => {
-    setRemoving(true)
-    removeFunction(membership.id).then(() => {
-      setRemoving(false)
-    })
-  }
-
-  return (
-    <tr key={membership.id}>
-      <td>{name}</td>
-      <td>{membership.function}</td>
-      <td>
-        <Can I='delete' a='CommitteeMembership'>
-          <RemoveButton
-            variant='danger'
-            disabled={removing}
-            size='sm'
-            onRemove={onClickRemove}
-          >
-            {removing ? <DefaultSpinner inline size='sm' /> : 'Verwijder'}
-          </RemoveButton>
-        </Can>
-      </td>
-    </tr>
-  )
-}
-
+// While the committee loads: the page layout with placeholders (back button, green header,
+// description lines, divider and member rows). At least one screen high (no footer flash).
+const CommitteePageSkeleton = () => (
+  <Row aria-hidden='true'>
+    <Col md={2} className='text-center placeholder-glow'>
+      <span className='placeholder mt-4 mb-3 d-none d-md-inline-block' style={{ width: '5.5rem', height: '31px', borderRadius: '50rem' }} />
+    </Col>
+    <Col md={8} className='bg-white px-0 min-vh-100'>
+      <div className='kronos-header' />
+      <div className='page-content'>
+        <p className='placeholder-glow'>
+          <span className='placeholder w-100' />
+          <span className='placeholder w-75' />
+        </p>
+        <hr className='my-4' />
+        <MemberRowsSkeleton />
+      </div>
+    </Col>
+  </Row>
+)
 
 function Committee (props) {
   const id = parseInt(props.match.params.id)
@@ -128,7 +93,7 @@ function Committee (props) {
   )
 
   if (isLoading) {
-    return <DefaultSpinner />
+    return <CommitteePageSkeleton />
   }
 
   const Committee = data
@@ -142,15 +107,6 @@ function Committee (props) {
     return removeCommittee(Committee.id).then(() => {
       queryCache.invalidateQueries(['committees'], { exact: true })
       history.push('/committees')
-    })
-  }
-
-  const removeFunction = (membershipId) => {
-    return removeCommitteeMembership(Committee.id, membershipId).then(() => {
-      queryCache.invalidateQueries(
-        ['committees', Committee.id, 'committee_memberships'],
-        { exact: true }
-      )
     })
   }
 
@@ -178,36 +134,12 @@ function Committee (props) {
             />
           </p>
 
-          <Table striped>
-            <thead>
-              <tr>
-                <th>Naam</th>
-                <th>Functie</th>
-                <Can I='delete' a='CommitteeMembership'>
-                  <th>Action</th>
-                </Can>
-              </tr>
-            </thead>
+          <hr className='my-4' />
+          {/* Members (adding / removing: on the edit page) */}
+          {isMembershipsLoading && <MemberRowsSkeleton />}
+          {memberships && memberships.length > 0 && <MemberGrid memberships={memberships} />}
+          {memberships && memberships.length === 0 && <p className='text-muted'>{t('committeePage:noMembers')}</p>}
 
-            <tbody>
-              {memberships &&
-                memberships.map((membership) => {
-                  return (
-                    <CommitteeMembershipRow
-                      key={membership.id}
-                      removeFunction={removeFunction}
-                      membership={membership}
-                    />
-                  )
-                })}
-
-              <Can I='create' a='CommitteeMembership'>
-                <NewCommitteeMember CommitteeId={Committee.id} />
-              </Can>
-            </tbody>
-          </Table>
-
-          {isMembershipsLoading && <DefaultSpinner />}
         </div>
       </Col>
 

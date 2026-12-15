@@ -72,15 +72,12 @@ const CommitteeCard = ({ committee }) => {
             )
           : !isLoading && <p className='text-muted'>{t('noMembers')}</p>}
 
-        {/* Edit (admins only), bottom right: goes to the committee page to manage members,
-            and change name/description via its Settings card */}
-        <Can I='update' a='Committee'>
-          <div className='text-right'>
-            <Button size='sm' variant='warning' as={Link} to={`/committees/${committee.id}`}>
-              {t('generic:edit')}
-            </Button>
-          </div>
-        </Can>
+        {/* "More": the committee page. stretched-link makes the whole card clickable. */}
+        <div className='text-right'>
+          <Button variant='primary' className='stretched-link' as={Link} to={`/committees/${committee.id}`}>
+            {t('more')}
+          </Button>
+        </div>
       </Card.Body>
     </Card>
   )

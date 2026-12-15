@@ -17,7 +17,14 @@ const HomePage = () => {
       {/* Phones: Agenda title + upcoming activities first, above the news.
           (From md they're in the right column; Strava and birthdays stay at the bottom on phones.) */}
       <div className='d-md-none'>
-        <h1 className='mt-4 mb-2'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
+        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
+          <Can I='create' a='AgendaItem'>
+            <Button size='sm' variant='warning' as={Link} to='/agendaitems/new'>
+              <BsPlusLg />{' '}{t('addNew')}
+            </Button>
+          </Can>
+        </div>
         <AgendaItemsSidebar />
       </div>
 
@@ -30,15 +37,21 @@ const HomePage = () => {
             <Can I='create' a='Newsitem'>
               <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
                 <BsPlusLg />{' '}
-                {t('addNewsItem')}
+                {t('addNew')}
               </Button>
             </Can>
           </div>
         </Col>
         {/* Agenda title, clickable like the news title (from md; on phones it sits above the agenda cards, see below) */}
         <Col md={4} className='d-none d-md-block'>
-          <div className='d-flex align-items-center mt-4 mb-2'>
+          {/* Agenda title with a short "add new" button for a new activity */}
+          <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
             <h1 className='m-0'><Link to='/agendaitems'>{t('agenda')}</Link></h1>
+            <Can I='create' a='AgendaItem'>
+              <Button size='sm' variant='warning' as={Link} to='/agendaitems/new'>
+                <BsPlusLg />{' '}{t('addNew')}
+              </Button>
+            </Can>
           </div>
         </Col>
       </Row>

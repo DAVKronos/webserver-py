@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 
 // pageLayout: admin-header + white content container in the centre column, Cancel/Save at the bottom right.
 // Without it the edit page looks as before (used by all other edit pages).
-const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, headerClassName = '', headerExtra, afterActions = null, actionsDisabled = false, ...rest }) => {
+const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, FormComponent, onSuccess, pageLayout = false, requiredFields = [], formProps = {}, fields, headerClassName = '', headerExtra, afterActions = null, actionsDisabled = false, title: customTitle, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState({ ...existingObject })
@@ -74,7 +74,7 @@ const EditObjectComponent = ({ objectName, id, existingObject, updateFunction, F
     })
   }
 
-  const title = t('editModel', { model: t(`models:modelNames.${objectName}`, { count: 1 }) })
+  const title = customTitle || t('editModel', { model: t(`models:modelNames.${objectName}`, { count: 1 }) })
   const errorModal = (
     <Modal show={Boolean(error)} onHide={() => setError('')}>
       <Modal.Header closeButton>

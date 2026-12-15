@@ -3,10 +3,21 @@ import { useQuery, useQueryCache } from 'react-query'
 import { Table, Button } from 'react-bootstrap'
 import { getPages, removePage } from '../Pages/queries'
 import { Link } from 'react-router-dom'
-import { BsFillXCircleFill, BsFillCheckCircleFill, BsPlusLg } from 'react-icons/bs'
+import { BsCheckLg, BsXLg, BsPlusLg } from 'react-icons/bs'
 import { Can } from '../../utils/auth-helper'
 import { useTranslation } from 'react-i18next'
 import RemoveButton from '../Generic/RemoveButton'
+
+// Yes / no as a green check or a red cross
+const YesNo = ({ value, t }) => (value
+  ? <BsCheckLg className='green' size='1.2em' aria-label={t('admin:yes')} />
+  : <BsXLg className='red' size='1.1em' aria-label={t('admin:no')} />)
+
+// Navbar location: the server stores the Dutch menu name; shown in the current language
+const MENU_LABELS = { Vereniging: 'association', Trainingen: 'trainings', Wedstrijden: 'matches', Leden: 'members' }
+
+// Both titles in one cell: "NL / EN" (only one when they're the same or one is empty)
+export const bothTitles = (nl, en) => (nl && en && nl !== en ? `${nl} / ${en}` : (nl || en || '-'))
 
 const Pages = () => {
   const { isLoading, isError, data: pages, error } = useQuery('pages', getPages)
@@ -27,12 +38,10 @@ const Pages = () => {
       <Table striped className='mb-5'>
         <thead>
           <tr>
-            <th>{t('admin:pageTitleNl')}</th>
-            <th>{t('admin:pageTitleEn')}</th>
+            <th>{t('admin:pageTitle')}</th>
             <th>{t('admin:menu')}</th>
-            <th>{t('admin:public')}</th>
-            <th>{t('admin:highlight')}</th>
-            <th>{t('admin:actions')}</th>
+            <th className='text-center'>{t('admin:public')}</th>
+            <th className='text-right'>{t('admin:actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -45,14 +54,16 @@ const Pages = () => {
 
             return (
               <tr key={page.id}>
-                <td>{page.page_title_nl}</td>
-                <td>{page.page_title_en}</td>
-                <td>{page.menu_item}</td>
-                <td>{page.is_public ? <BsFillCheckCircleFill /> : <BsFillXCircleFill />}</td>
-                <td>{page.is_highlight ? <BsFillCheckCircleFill /> : <BsFillXCircleFill />}</td>
-                {/* View (secondary), Edit (warning), Remove (danger) as small buttons */}
-                <td className='text-nowrap'>
-                  <Button size='sm' variant='secondary' as={Link} to={`/pages/${page.id}`} className='mr-1'>{t('admin:view')}</Button>
+                {/* Title (NL / EN) links to the page */}
+                <td className='align-middle'>
+                  <Link to={`/pages/${page.id}`}>{bothTitles(page.page_title_nl, page.page_title_en)}</Link>
+                </td>
+                <td className='align-middle'>
+                  {page.menu_item ? (MENU_LABELS[page.menu_item] ? t(`navigation:${MENU_LABELS[page.menu_item]}`) : page.menu_item) : '-'}
+                </td>
+                <td className='align-middle text-center'><YesNo value={page.is_public} t={t} /></td>
+                {/* Edit (warning), Remove (danger) as small buttons */}
+                <td className='align-middle text-right text-nowrap'>
                   <Button size='sm' variant='warning' as={Link} to={`/pages/${page.id}/edit`} className='mr-1'>{t('edit')}</Button>
                   <RemoveButton size='sm' onRemove={onClickRemove}>{t('remove')}</RemoveButton>
                 </td>

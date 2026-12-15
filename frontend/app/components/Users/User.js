@@ -1,5 +1,5 @@
 import React from 'react'
-import { Col, Row, Image, Button } from 'react-bootstrap'
+import { Col, Row, Image, Button, ListGroup } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { UserTypeName } from './UserType'
 import { useQuery } from 'react-query'
@@ -113,13 +113,24 @@ const User = (props) => {
 
           {/* Committees */}
           <h3>{t('Committees')}</h3>
+          {/* List with dividers (like the upcoming activities): each committee links to its page,
+              with the member's function on the right when the server sends it */}
           {committees && committees.length > 0
             ? (
-              <ul>
-                {committees.map((c) => (
-                  <li key={c.id}>{lang === 'nl' ? c.name_nl : c.name_en}</li>
+              <ListGroup>
+                {committees.map((committee) => (
+                  <ListGroup.Item
+                    key={committee.id}
+                    action
+                    as={Link}
+                    to={`/committees/${committee.id}`}
+                    className='d-flex justify-content-between align-items-center'
+                  >
+                    <span>{lang === 'nl' ? (committee.name_nl || committee.name_en) : (committee.name_en || committee.name_nl)}</span>
+                    {committee.function && <small className='text-muted ml-3'>{committee.function}</small>}
+                  </ListGroup.Item>
                 ))}
-              </ul>
+              </ListGroup>
               )
             : <p>-</p>}
 

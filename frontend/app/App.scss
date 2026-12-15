@@ -245,6 +245,11 @@ textarea.form-control.form-field-textarea {
   &.form-field-textarea--small {
     height: 200px;
   }
+
+  // Even shorter, e.g. committee descriptions
+  &.form-field-textarea--xs {
+    height: 150px;
+  }
 }
 
 // Tables (all Bootstrap .table): rounded with a light border like the cards, green header.

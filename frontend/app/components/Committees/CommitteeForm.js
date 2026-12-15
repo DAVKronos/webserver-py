@@ -1,7 +1,6 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
-import { Form } from 'react-bootstrap'
-import { getUsers } from '../Users/queries'
+import { Form, Row, Col } from 'react-bootstrap'
 
 
 const committeeFields = [
@@ -28,27 +27,33 @@ const committeeFields = [
 ]
 
 
-// TODO: make required do something (with react-hook-form)
-const CommitteeForm = ({ values, setValue, children }) => { 
+// Layout: name NL | EN, then the descriptions full width (150px high, resizable)
+const CommitteeForm = ({ values, setValue, children, invalidFields = [] }) => {
+  const field = (name, extraProps = {}) => {
+    const definition = committeeFields.find(f => f.name === name)
+    return (
+      <FormField
+        modelName='Committee'
+        fieldName={name}
+        value={values[name]}
+        setValue={(v) => setValue(name, v)}
+        type={definition.type}
+        required={definition.required}
+        invalid={invalidFields.includes(name)}
+        {...extraProps}
+      />
+    )
+  }
+  const shortTextarea = { className: 'form-field-textarea form-field-textarea--xs' }
+
   return (
     <Form>
-      {committeeFields.map(
-        ({ name, type, required, itemQuery, ...otherProps }) => {
-          return (
-            <FormField
-              {...otherProps}
-              key={name}
-              modelName='Committee'
-              fieldName={name}
-              value={values[name]}
-              setValue={(v) => setValue(name, v)}
-              type={type}
-              required={required}
-              itemQuery={itemQuery}
-            />
-          )
-        }
-      )}
+      <Row>
+        <Col md={6}>{field('name_nl')}</Col>
+        <Col md={6}>{field('name_en')}</Col>
+      </Row>
+      {field('description_nl', shortTextarea)}
+      {field('description_en', shortTextarea)}
       {children}
     </Form>
   )
