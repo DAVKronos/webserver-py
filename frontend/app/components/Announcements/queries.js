@@ -17,17 +17,39 @@ function getAnnouncements (queryKey) {
 }
 
 function createAnnouncement(data) {
+  const { photo_file_id, ...announcementData } = data
   return restCall('announcements/', {
     method: 'POST',
-    data: prepareDates(data)
-  }).then(res => res.data)
+    data: prepareDates(announcementData)
+  }).then(res => {
+    if (photo_file_id instanceof File) {
+      const formData = new FormData()
+      formData.append('photo', photo_file_id)
+      return restCall(`announcements/${res.data.id}/photo`, {
+        method: 'PUT',
+        data: formData
+      }).then(photoRes => photoRes.data)
+    }
+    return res.data
+  })
 }
 
 function updateAnnouncement(id, data) {
+  const { photo_file_id, ...announcementData } = data
   return restCall(`announcements/${id}`, {
     method: 'PATCH',
-    data: prepareDates(data)
-  }).then(res => res.data)
+    data: prepareDates(announcementData)
+  }).then(res => {
+    if (photo_file_id instanceof File) {
+      const formData = new FormData()
+      formData.append('photo', photo_file_id)
+      return restCall(`announcements/${id}/photo`, {
+        method: 'PUT',
+        data: formData
+      }).then(photoRes => photoRes.data)
+    }
+    return res.data
+  })
 }
 
 function removeAnnouncement (id) {

@@ -1,11 +1,18 @@
 from datetime import date, datetime
-from fastapi import APIRouter
+from io import BytesIO
+from pathlib import Path
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlmodel import select
 from ..dependencies import Database
 from ..models.announcement import *
 from ..time_utils import now
+from ..file_utils import delete_file_from_disk, store_file
+from ..image_utils import compress_image
+from ..dependencies import Database
 
 router = APIRouter(prefix="/announcements")
+ANNOUNCEMENT_DIR = Path("static/announcements")
+ANNOUNCEMENT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ----------------------------
@@ -101,7 +108,7 @@ async def update_announcement(
 
 @router.post("", response_model=AnnouncementResponse)
 async def create_announcement(
-    announcement_create: AnnouncementBase,
+    announcement_create: AnnouncementCreate,
     database: Database
 ):
     t = now()
@@ -140,5 +147,75 @@ async def delete_announcement(id: int, database: Database):
     if announcement is None:
         return None
 
+    old_file = announcement.photo_file
     await database.delete(announcement)
     await database.commit()
+
+    if old_file is not None:
+        await database.delete(old_file)
+        await database.commit()
+        delete_file_from_disk(old_file)
+
+    return {"status": "success", "message": "Announcement deleted"}
+
+
+@router.put("/{id}/photo", response_model=AnnouncementResponse)
+async def upload_announcement_photo(
+    id: int,
+    database: Database,
+    photo: UploadFile = File(...),
+):
+    announcement = await database.get(Announcement, id)
+    if announcement is None:
+        raise HTTPException(status_code=404, detail="Announcement not found")
+
+    try:
+        compressed, extension, content_type = compress_image(await photo.read())
+        filename = Path(photo.filename or "announcement").stem
+        photo.filename = f"{filename}.{extension}"
+        photo.file = BytesIO(compressed)
+
+        old_file = announcement.photo_file
+        db_file = await store_file(
+            database,
+            photo,
+            ANNOUNCEMENT_DIR,
+            content_type=content_type,
+        )
+        announcement.photo_file = db_file
+        announcement.updated_at = now()
+
+        database.add(announcement)
+        await database.commit()
+
+        if old_file is not None and old_file.id != db_file.id:
+            await database.delete(old_file)
+            await database.commit()
+            delete_file_from_disk(old_file)
+
+        await database.refresh(announcement)
+        return normalize_announcement(announcement)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.delete("/{id}/photo", response_model=AnnouncementResponse)
+async def delete_announcement_photo(id: int, database: Database):
+    announcement = await database.get(Announcement, id)
+    if announcement is None:
+        raise HTTPException(status_code=404, detail="Announcement not found")
+
+    old_file = announcement.photo_file
+    announcement.photo_file = None
+    announcement.updated_at = now()
+
+    database.add(announcement)
+    await database.commit()
+
+    if old_file is not None:
+        await database.delete(old_file)
+        await database.commit()
+        delete_file_from_disk(old_file)
+
+    await database.refresh(announcement)
+    return normalize_announcement(announcement)
