@@ -227,7 +227,8 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, invalid = fa
 // File upload. A browser can never pre-fill a file input, so we show the current image
 // (preview prop) and a label saying it is kept, until a new file is chosen.
 // showPreview={false}: no image above the field (the page shows it elsewhere, e.g. the edit member header)
-const FileControl = ({ value, setValue, invalid, preview, showPreview = true, ...props }) => {
+// renderPreview(url): own preview instead of the plain image, e.g. in the shape the image gets on the site
+const FileControl = ({ value, setValue, invalid, preview, showPreview = true, renderPreview, ...props }) => {
   const { t } = useTranslation('generic')
   const newFile = value instanceof File ? value : null
 
@@ -242,7 +243,9 @@ const FileControl = ({ value, setValue, invalid, preview, showPreview = true, ..
 
   return (
     <>
-      {imageUrl && <img src={imageUrl} alt='' className='img-thumbnail d-block w-100 mb-2' />}
+      {imageUrl && (renderPreview
+        ? renderPreview(imageUrl)
+        : <img src={imageUrl} alt='' className='img-thumbnail d-block w-100 mb-2' />)}
       <Form.File
         custom
         label={label}

@@ -5,6 +5,7 @@ import { getCurrentAnnouncement } from './queries'
 import { Button, Carousel, Container } from 'react-bootstrap'
 import { BsChevronLeft, BsChevronRight } from 'react-icons/bs'
 import { Link } from 'react-router-dom'
+import { ability } from '../../utils/auth-helper'
 import { useTranslation } from 'react-i18next'
 
 const Announcement = ({ announcement }) => {
@@ -25,7 +26,14 @@ const Announcement = ({ announcement }) => {
       {/* display-title = Bebas Neue (styles/_typography.scss) */}
       <h1 className='display-title text-white'>{announcement.title}</h1>
       <h6 className='mb-4'>{announcement.content}</h6>
-      <Button variant='primary' to={announcement.url} as={Link}>{t('readMore')}</Button>
+      <Button variant='primary' to={announcement.url} as={Link}>{t('more')}</Button>
+
+      {/* Admins: to the banners overview, bottom right of the banner */}
+      {ability.can('manage', 'all') && (
+        <Button variant='outline-warning' size='sm' className='home-banner__admin' as={Link} to='/admin/announcements'>
+          {t('editBanners')}
+        </Button>
+      )}
     </div>
   )
 }
@@ -50,7 +58,7 @@ const AnnouncementSlide = ({ announcement }) => {
       <div className='announcement-slide__content'>
         <h1 className='text-white mb-2'>{announcement.title}</h1>
         {announcement.content && <p className='text-white mb-3'>{announcement.content}</p>}
-        <CtaButton url={announcement.url} variant='light'>{t('readMore')}</CtaButton>
+        <CtaButton url={announcement.url} variant='light'>{t('more')}</CtaButton>
       </div>
     </div>
   )

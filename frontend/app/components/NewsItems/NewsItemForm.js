@@ -1,6 +1,7 @@
 import React from 'react'
 import FormField from '../Generic/FormField'
 import { Form, Row, Col, Button, Alert } from 'react-bootstrap'
+import NewsImage from './NewsImage'
 import { useTranslation } from 'react-i18next'
 
 const newsItemFields = [{
@@ -56,6 +57,8 @@ const NewsItemForm = ({ values, setValue, children, invalidFields = [], currentI
       {/* Image below the titles */}
       {field('articlephoto', {
         preview: values.removeArticlePhoto ? null : currentImage,
+        // Same 3:1 crop as on the news cards and the article page
+        renderPreview: (url) => <div className='mb-2'><NewsImage src={url} title='' /></div>,
         setValue: (file) => {
           setValue('articlephoto', file)
           setValue('removeArticlePhoto', false)

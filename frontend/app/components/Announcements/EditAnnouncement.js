@@ -5,6 +5,7 @@
   import EditObjectComponent from '../Generic/EditObjectComponent'
   import { getAnnouncement, updateAnnouncement } from './queries'
   import AnnouncementForm from './AnnouncementForm'
+  import { useTranslation } from 'react-i18next'
 
   const EditAnnouncementWithData = (props) => {
     const id = parseInt(props.match.params.id)
@@ -18,6 +19,7 @@
   const EditAnnouncement = ({ announcement }) => {
     const queryCache = useQueryCache()
     const history = useHistory()
+    const { t } = useTranslation('admin')
     const { id, title, content, url, photo_file_id, starts_at, ends_at } = announcement
 
     const editableFields = { title, content, url, photo_file_id, starts_at, ends_at }
@@ -33,6 +35,7 @@
         id={id}
         existingObject={editableFields}
         objectName='announcement'
+        title={t('editHomepageBanner')}
         updateFunction={updateAnnouncement}
         onSuccess={onSuccess}
         pageLayout
