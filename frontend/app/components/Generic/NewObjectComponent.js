@@ -9,7 +9,8 @@ import { getApiErrorMessage } from '../../utils/rest-helper'
 // Without it the page looks as before (used by all other "new" pages).
 // title: optional own page title (default: "New <model>")
 // requiredFields: empty required fields are highlighted in the form (forms pass `invalidFields` on to FormField)
-const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], title: customTitle, onDiscard, ...rest }) => {
+// headerClassName / headerExtra(values): like EditObjectComponent (e.g. the profile photo on the new member page)
+const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectName, initialValues = {}, pageLayout = false, requiredFields = [], title: customTitle, onDiscard, headerClassName = '', headerExtra, ...rest }) => {
   const history = useHistory()
 
   const [values, setValues] = useState(initialValues)
@@ -97,8 +98,9 @@ const NewObjectComponent = ({ FormComponent, createFunction, onSuccess, objectNa
 
           <Col md={8} className='bg-white px-0'>
             {/* New-item pages: calm grey admin header instead of the green kronos-header */}
-            <div className='admin-header'>
+            <div className={`admin-header ${headerClassName}`.trim()}>
               <h1>{title}</h1>
+              {headerExtra && headerExtra(values)}
             </div>
             <div className='page-content'>
               <FormComponent values={values} setValue={setValue} invalidFields={invalidFields} creating={creating} createProgress={createProgress} {...rest} />

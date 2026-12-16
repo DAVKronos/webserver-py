@@ -63,3 +63,4 @@ const EditUser = ({ user }) => {
 }
 
 export default EditUserWithData
+export { HeaderAvatar }
