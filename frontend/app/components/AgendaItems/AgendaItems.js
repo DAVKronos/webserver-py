@@ -133,10 +133,10 @@ const AgendaItems = () => {
   return (
     <>
       {/* Title with the "new agenda item" button on the right */}
-      <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
-        <h1 className='m-0'>{t('agendaItemPage:header')}</h1>
+      <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3'>
+        <h1 className='m-0 mr-3'>{t('agendaItemPage:header')}</h1>
         <Can I='create' a='AgendaItem'>
-          <Button size='sm' variant='warning' as={Link} to='/agendaitems/new'>
+          <Button size='sm' variant='warning' className='my-2' as={Link} to='/agendaitems/new'>
             <BsPlusLg />{' '}
             {t('addModel', { model: t('models:modelNames.agendaItem', { count: 1 }) })}
           </Button>

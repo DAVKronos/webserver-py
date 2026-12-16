@@ -4,7 +4,6 @@ import { Link, useHistory } from 'react-router-dom'
 import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import { BsFolderFill, BsFileEarmarkText, BsPlusLg, BsThreeDotsVertical } from 'react-icons/bs'
-import DefaultSpinner from '../Generic/Spinner'
 import RemoveButton from '../Generic/RemoveButton'
 import { ability } from '../../utils/auth-helper'
 import { getFolders, getDocuments, removeFolder, removeDocument } from './queries'
@@ -154,12 +153,47 @@ const DocumentCard = ({ doc, isAdmin, onRemove, t }) => {
   )
 }
 
+// Placeholders while loading: folder cards (icon + name bar) and document cards (header + square)
+const FolderCardsSkeleton = ({ count = 4 }) => (
+  <Row aria-hidden='true'>
+    {[...Array(count)].map((_, i) => (
+      <Col key={i} xs={6} md={4} lg={3} className='mb-4'>
+        <Card className='storage-card h-100 bg-light placeholder-glow'>
+          <Card.Body className='d-flex align-items-start'>
+            <span className='placeholder mr-2 flex-shrink-0' style={{ width: '1.5em', height: '1.25em' }} />
+            <span className={`placeholder ${i % 2 ? 'w-50' : 'w-75'}`} />
+          </Card.Body>
+        </Card>
+      </Col>
+    ))}
+  </Row>
+)
+
+const DocumentCardsSkeleton = ({ count = 4 }) => (
+  <Row aria-hidden='true'>
+    {[...Array(count)].map((_, i) => (
+      <Col key={i} xs={6} md={4} lg={3} className='mb-4'>
+        <Card className='storage-card h-100 placeholder-glow'>
+          <Card.Header className='d-flex align-items-center'>
+            <span className={`placeholder ${i % 2 ? 'w-50' : 'w-75'}`} />
+          </Card.Header>
+          <Card.Body className='p-2'>
+            <div className='embed-responsive embed-responsive-1by1 storage-preview'>
+              <div className='embed-responsive-item storage-preview__loading' />
+            </div>
+          </Card.Body>
+        </Card>
+      </Col>
+    ))}
+  </Row>
+)
+
 // h4 with the add button on the same line
 const SectionHeader = ({ title, addTo, addLabel, isAdmin }) => (
-  <div className='d-flex justify-content-between align-items-center mb-3'>
-    <h4 className='mb-0'>{title}</h4>
+  <div className='d-flex flex-wrap justify-content-between align-items-center mb-3'>
+    <h4 className='mb-0 mr-3'>{title}</h4>
     {isAdmin && (
-      <Button size='sm' variant='warning' as={Link} to={addTo}>
+      <Button size='sm' variant='warning' className='my-2' as={Link} to={addTo}>
         <BsPlusLg /> {addLabel}
       </Button>
     )}
@@ -238,7 +272,7 @@ const DocumentExplorer = ({ folderId = null }) => {
         title={t('folders')} isAdmin={isAdmin} addLabel={t('addFolder')}
         addTo={folderId ? `/folders/new?parent=${folderId}` : '/folders/new'}
       />
-      {foldersLoading && <DefaultSpinner />}
+      {foldersLoading && <FolderCardsSkeleton />}
       {!foldersLoading && subfolders.length === 0 && <p className='text-muted'>{t('noFolders')}</p>}
       <Row>
         {subfolders.map(folder => (
@@ -253,7 +287,7 @@ const DocumentExplorer = ({ folderId = null }) => {
             title={t('documents')} isAdmin={isAdmin} addLabel={t('addDocument')}
             addTo={`/documents/new?folder=${folderId}`}
           />
-          {docsLoading && <DefaultSpinner />}
+          {docsLoading && <DocumentCardsSkeleton />}
           {!docsLoading && documents.length === 0 && <p className='text-muted'>{t('noDocuments')}</p>}
           <Row>
             {documents.map(doc => (

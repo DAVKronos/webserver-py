@@ -122,6 +122,8 @@
     "cookiesMessage": "Wij maken gebruik van cookies voor onze service. Bezoek je onze website dan ga je akkoord met de cookies."
   },
   "navigation": {
+    "menu": "Menu",
+    "closeMenu": "Menu sluiten",
     "news": "Nieuws",
     "members": "Leden",
     "association" : "Vereniging",

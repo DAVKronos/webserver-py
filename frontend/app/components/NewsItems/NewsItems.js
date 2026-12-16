@@ -92,10 +92,10 @@ const NewsItems = () => {
       <Col md={2} />
       <Col md={8}>
         {/* Title with the "add new article" button on the right */}
-        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
-          <h1 className='m-0'>{t('news')}</h1>
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0 mr-3'>{t('news')}</h1>
           <Can I='create' a='Newsitem'>
-            <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
+            <Button size='sm' variant='warning' className='my-2' as={Link} to='/newsitems/new'>
               <BsPlusLg />{' '}{t('homepage:addNewsItem')}
             </Button>
           </Can>

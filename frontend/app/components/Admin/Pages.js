@@ -26,16 +26,16 @@ const Pages = () => {
   return (
     <>
       {/* Title with the "new page" button on the right, like the other overview pages */}
-      <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
-        <h1 className='m-0'>{t('admin:infoPages')}</h1>
+      <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3'>
+        <h1 className='m-0 mr-3'>{t('admin:infoPages')}</h1>
         <Can I='create' a='Page'>
-          <Button size='sm' variant='warning' as={Link} to='/pages/new'>
+          <Button size='sm' variant='warning' className='my-2' as={Link} to='/pages/new'>
             <BsPlusLg />{' '}
             {t('addModel', { model: t('models:modelNames.page', { count: 1 }) })}
           </Button>
         </Can>
       </div>
-      <Table striped className='mb-5'>
+      <Table striped responsive className='mb-5'>
         <thead>
           <tr>
             <th>{t('admin:pageTitle')}</th>

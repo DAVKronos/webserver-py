@@ -102,18 +102,21 @@ const NewComment = ({ newsItemId }) => {
   return (
     <div className='comment d-flex align-items-start'>
       <CommentAuthor user={user} />
-      <Form.Control
-        as='textarea'
-        rows={2}
-        className='comment-input'
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder={t('comment')}
-        aria-label={t('comment')}
-      />
-      <Button variant='primary' className='ml-2' onClick={createComment} disabled={loading || !text.trim()}>
-        {loading ? <DefaultSpinner inline size='sm' /> : t('send')}
-      </Button>
+      {/* Text field with the send button underneath, right aligned */}
+      <div className='comment-body d-flex flex-column'>
+        <Form.Control
+          as='textarea'
+          rows={2}
+          className='comment-input'
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={t('comment')}
+          aria-label={t('comment')}
+        />
+        <Button variant='primary' className='align-self-end mt-2' onClick={createComment} disabled={loading || !text.trim()}>
+          {loading ? <DefaultSpinner inline size='sm' /> : t('send')}
+        </Button>
+      </div>
     </div>
   )
 }
@@ -133,18 +136,21 @@ const Comment = ({ comment }) => {
   return (
     <div className='comment d-flex align-items-start'>
       <CommentAuthor user={comment.user} />
-      <div className='comment-bubble'>
-        <div className='comment-text'>{comment.content}</div>
-        {comment.created_at && (
-          <div className='comment-time'>{format(comment.created_at, 'PPP p', i18n.language)}</div>
+      {/* Bubble with the remove button underneath, right aligned */}
+      <div className='comment-body d-flex flex-column align-items-start'>
+        <div className='comment-bubble'>
+          <div className='comment-text'>{comment.content}</div>
+          {comment.created_at && (
+            <div className='comment-time'>{format(comment.created_at, 'PPP p', i18n.language)}</div>
+          )}
+        </div>
+        {/* Admins: remove the comment */}
+        {canDeleteComment(comment) && (
+          <RemoveButton size='sm' className='align-self-end mt-2' onRemove={onClickRemove}>
+            {t('remove')}
+          </RemoveButton>
         )}
       </div>
-      {/* Admins: remove the comment */}
-      {canDeleteComment(comment) && (
-        <RemoveButton size='sm' className='ml-2 align-self-center' onRemove={onClickRemove}>
-          {t('remove')}
-        </RemoveButton>
-      )}
     </div>
   )
 }
@@ -220,7 +226,7 @@ function NewsItem(props) {
 
         <Col md={8} className='bg-white px-0'>
           <NewsImage src={item.photo_file?.path} title={title} />
-          <div className='kronos-header'>
+          <div className='kronos-header news-item-header'>
             <h1>{title}</h1>
           </div>
           <div className='page-content'>

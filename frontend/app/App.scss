@@ -367,3 +367,10 @@ textarea.form-control.form-field-textarea {
   transform: scale(1.05);
   filter: brightness(0.9);
 }
+
+// News item page: smaller title on phones (32px)
+.news-item-header h1 {
+  @include media-breakpoint-down(sm) {
+    font-size: 2rem;
+  }
+}

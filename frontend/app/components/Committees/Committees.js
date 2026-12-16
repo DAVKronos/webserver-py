@@ -100,10 +100,10 @@ function Committees () {
     <Row>
       <Col md={{ span: 8, offset: 2 }}>
         {/* Title with the "new committee" button on the right, like news and members */}
-        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
-          <h1 className='m-0'>{t('headerText')}</h1>
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0 mr-3'>{t('headerText')}</h1>
           <Can I='create' a='Committee'>
-            <Button size='sm' variant='warning' as={Link} to='/committees/new'>
+            <Button size='sm' variant='warning' className='my-2' as={Link} to='/committees/new'>
               <BsPlusLg />{' '}
               {t('generic:addModel', {
                 model: t('models:modelNames.Committee', { count: 1 })

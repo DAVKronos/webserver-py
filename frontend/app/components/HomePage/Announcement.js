@@ -2,7 +2,8 @@ import React from 'react'
 import { BannerSkeleton } from '../Generic/Skeletons'
 import { useQuery } from 'react-query'
 import { getCurrentAnnouncement } from './queries'
-import { Button } from 'react-bootstrap'
+import { Button, Carousel, Container } from 'react-bootstrap'
+import { BsChevronLeft, BsChevronRight } from 'react-icons/bs'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -29,6 +30,59 @@ const Announcement = ({ announcement }) => {
   )
 }
 
+// Call-to-action link: internal links via the router, external ones (http...) in a new tab
+const CtaButton = ({ url, children, ...props }) => {
+  if (!url) return null
+  if (/^https?:\/\//.test(url)) {
+    return <Button href={url} target='_blank' rel='noopener noreferrer' {...props}>{children}</Button>
+  }
+  return <Button as={Link} to={url} {...props}>{children}</Button>
+}
+
+// One announcement: 4:1 block with the photo as full cover background, a dark green gradient
+// from the left (readable text), and title (h1), subtitle and a white button, left aligned.
+// Styling: HomePage.scss (.announcement-slide)
+const AnnouncementSlide = ({ announcement }) => {
+  const { t } = useTranslation('homepage')
+  const photo = announcement.photo_file?.path
+  return (
+    <div className='announcement-slide' style={photo ? { backgroundImage: `url('${photo}')` } : {}}>
+      <div className='announcement-slide__content'>
+        <h1 className='text-white mb-2'>{announcement.title}</h1>
+        {announcement.content && <p className='text-white mb-3'>{announcement.content}</p>}
+        <CtaButton url={announcement.url} variant='light'>{t('readMore')}</CtaButton>
+      </div>
+    </div>
+  )
+}
+
+// The other active banners (announcements), below the big banner, in the page width
+// (same as news + agenda). Several: carousel with subtle chevrons and dots, every 10 seconds.
+const AnnouncementStrip = ({ announcements }) => (
+  <Container fluid='lg' className='mb-2'>
+    {announcements.length === 1
+      ? <div className='announcement-carousel'><AnnouncementSlide announcement={announcements[0]} /></div>
+      : (
+        <Carousel
+          className='announcement-carousel'
+          interval={10000}
+          pause='hover'
+          prevIcon={<BsChevronLeft aria-hidden='true' />}
+          nextIcon={<BsChevronRight aria-hidden='true' />}
+        >
+          {announcements.map(announcement => (
+            <Carousel.Item key={announcement.id}>
+              <AnnouncementSlide announcement={announcement} />
+            </Carousel.Item>
+          ))}
+        </Carousel>
+        )}
+  </Container>
+)
+
+// Oldest start date first: that one is the big banner (e.g. "D.A.V. Kronos" with a group photo)
+const byStartDate = (a, b) => new Date(a.starts_at || 0) - new Date(b.starts_at || 0)
+
 const AnnouncementWithData = () => {
   const { isLoading, data } = useQuery(['announcements', 'current'], getCurrentAnnouncement)
 
@@ -42,7 +96,14 @@ const AnnouncementWithData = () => {
     return null
   }
 
-  return <Announcement announcement={announcements[0]} />
+  // Big banner = the banner that started first; the others are announcements below it
+  const [main, ...others] = [...announcements].sort(byStartDate)
+  return (
+    <>
+      <Announcement announcement={main} />
+      {others.length > 0 && <AnnouncementStrip announcements={others} />}
+    </>
+  )
 }
 
 export default AnnouncementWithData

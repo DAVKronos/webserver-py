@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react'
-import { Alert, Button, Form, NavDropdown, Image, Col } from 'react-bootstrap'
+import { Alert, Button, Form, NavDropdown, Nav, Image, Col, Card } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { login as loginRequest, logout as logoutRequest, Can } from '../../utils/auth-helper'
 import { authContext } from '../../utils/AuthContext'
@@ -8,7 +8,7 @@ import DefaultSpinner from '../Generic/Spinner'
 import { NavLink, Link, useHistory } from 'react-router-dom'
 import missingAvatar from '../../images/avatar-missing.png'
 
-const LoginMenu = () => {
+const LoginMenu = ({ mobile = false }) => {
   const { t } = useTranslation('loginMenu')
   const [email, setEmail] = useState()
   const [password, setPassword] = useState()
@@ -36,7 +36,8 @@ const LoginMenu = () => {
   }
 
   return (
-    <Form className='form-padding login-menu' onSubmit={onFormSubmit}>
+    // mobile: inside the white card of the mobile menu (MobileUserMenu)
+    <Form className={mobile ? '' : 'form-padding login-menu'} onSubmit={onFormSubmit}>
       {incorrectCredentials &&
         <Alert variant='danger'>{t('incorrectCredentials')}</Alert>}
       <Form.Group controlId='formBasicEmail'>
@@ -111,6 +112,60 @@ const LoggedInMenu = ({ user }) => {
         <Button variant='danger' onClick={onClickLogout}>{t('logout')}</Button>
       </div>
     </>
+  )
+}
+
+// Mobile side menu (NavBar.js): the user part as normal menu items, no dropdown.
+// Logged in: first name (h2, white), the items with white icons, Log out at the very bottom below a divider.
+// Logged out: the login form in a white card, always visible.
+export const MobileUserMenu = () => {
+  const { user, logout } = useContext(authContext)
+  const history = useHistory()
+  const { t } = useTranslation('loginMenu')
+
+  if (!user) {
+    return (
+      <div className='mobile-user-menu'>
+        <hr className='mobile-menu-divider' />
+        {/* White card with the "Log in" heading and the form */}
+        <Card className='mx-4 mb-2 text-body'>
+          <Card.Body>
+            <h2 className='green'>{t('login')}</h2>
+            <LoginMenu mobile />
+          </Card.Body>
+        </Card>
+      </div>
+    )
+  }
+
+  const firstName = user.name.split(' ')[0]
+  const onClickLogout = () => {
+    logoutRequest().finally(() => {
+      logout()
+      history.push('/')
+    })
+  }
+  return (
+    <div className='mobile-user-menu'>
+      <hr className='mobile-menu-divider' />
+      <h2 className='text-white'>{firstName}</h2>
+      <Nav className='flex-column'>
+        <Nav.Link as={NavLink} to={`/users/${user.id}`}><BsPersonFill /> {t('myProfile')}</Nav.Link>
+        <Can I='view' a='User'>
+          <Nav.Link as={NavLink} to='/users' exact><BsPeopleFill /> {t('navigation:users')}</Nav.Link>
+        </Can>
+        <Nav.Link target='_blank' href='https://cloud.kronos.nl'><BsFillCloudFill /> {t('kronosCloud')}</Nav.Link>
+        <Nav.Link as={NavLink} to='/documents'><BsFolderFill /> {t('navigation:documents')}</Nav.Link>
+        <Can I='manage' this='all'>
+          <Nav.Link as={NavLink} to='/admin'><BsFillGearFill /> {t('admin')}</Nav.Link>
+        </Can>
+      </Nav>
+      {/* Log out: at the very bottom of the menu */}
+      <div className='mobile-logout'>
+        <hr className='mobile-menu-divider' />
+        <Button variant='danger' block onClick={onClickLogout}>{t('logout')}</Button>
+      </div>
+    </div>
   )
 }
 

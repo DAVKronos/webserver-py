@@ -54,3 +54,86 @@
 .min-w-0 {
   min-width: 0;
 }
+
+// Announcements below the big banner (Announcement.js): 4:1 blocks with rounded corners,
+// photo as cover background, dark green gradient from the left, text left aligned.
+.announcement-carousel {
+  border-radius: $card-border-radius;
+  overflow: hidden;
+
+  // Subtle chevrons: narrow, half transparent, clearer on hover
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 3rem;
+    opacity: 0.8;
+    color: $white;
+    font-size: 1.75rem;
+    transition: opacity 0.2s ease;
+
+    // Thicker chevron: the icon's own shape plus an outline in the same colour
+    svg {
+      stroke: currentColor;
+      stroke-width: 1.5px;
+    }
+
+    &:hover,
+    &:focus {
+      opacity: 0.9;
+      color: $white;
+    }
+  }
+
+  // Small round white dots underneath
+  .carousel-indicators {
+    margin-bottom: 0.75rem;
+
+    li {
+      width: 8px;
+      height: 8px;
+      margin: 0 5px;
+      border: 0;
+      border-radius: 50%;
+      background-color: $white;
+      opacity: 0.5;
+
+      &.active {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.announcement-slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  aspect-ratio: 4 / 1;
+  min-height: 260px; // phones (and narrow screens): room for title, text and button
+  // No photo: Kronos green to Forest green (the photo replaces this via an inline style)
+  background-color: $forest-green;
+  background-image: linear-gradient(to right, $kronos-green, $forest-green);
+  background-size: cover;
+  background-position: center;
+
+  // Dark green gradient from the left, on top of the photo, so the white text stays readable
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(to right, rgba($forest-green, 0.92) 0%, rgba($forest-green, 0.7) 40%, rgba($forest-green, 0) 75%);
+  }
+
+  &__content {
+    position: relative; // above the gradient
+    max-width: 60%;
+    padding: 2rem 4rem; // room for the chevrons on the left
+
+    @include media-breakpoint-down(sm) {
+      max-width: 100%;
+      padding: 1.5rem 3rem;
+    }
+  }
+}

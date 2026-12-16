@@ -15,7 +15,7 @@ const ListObjectsComponent = ({
   const [removing, setRemoving] = useState(null)
   const { t } = useTranslation('generic')
   return (
-    <Table striped>
+    <Table striped responsive>
       <thead>
         <tr>
           {columns.map((column) => {

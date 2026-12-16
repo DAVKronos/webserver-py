@@ -264,3 +264,95 @@
     padding: $btn-padding-y $btn-padding-x;
   }
 }
+
+// Mobile (below lg): menu button with the profile photo when logged in (no white circle)
+@include media-breakpoint-down(md) {
+  #navbar-kronos .navbar-toggler.navbar-toggler--avatar {
+    width: auto;
+    height: auto;
+    background-color: transparent;
+    border-radius: 50%;
+    padding: 0;
+  }
+}
+
+// User part of the opened mobile menu (LoginMenu.js, MobileUserMenu): name, items and
+// Log out as normal menu items (no dropdown)
+.mobile-user-menu {
+  color: $white;
+  padding-bottom: 0.5rem;
+
+  // Name: same left edge as the menu items (they have 1.5rem padding)
+  > h2 {
+    padding: 0 1.5rem;
+  }
+
+  .nav-link svg {
+    color: $white;
+    margin-right: 0.4rem;
+  }
+
+  .mobile-logout {
+    padding: 0 1.5rem;
+  }
+}
+
+.mobile-menu-divider {
+  border-top-color: rgba($white, 0.4);
+  width: 100%;
+}
+
+
+// Mobile (below lg), opened menu:
+// - fills the rest of the screen below the bar and scrolls by itself (--menu-top: set in NavBar.js)
+// - dropdowns (Association, Trainings, ...) open on top of the items below, instead of pushing them down
+@include media-breakpoint-down(md) {
+  // Height of the visible screen below the bar (--menu-height, set in NavBar.js); fallback:
+  // the dynamic viewport height (dvh, excludes the browser bars) or 100vh for old browsers.
+  #navbar-kronos .navbar-collapse.show {
+    height: calc(100vh - 4rem);
+    height: calc(100dvh - 4rem);
+    height: var(--menu-height, calc(100dvh - 4rem));
+    overflow-y: auto;
+    overscroll-behavior: contain; // scrolling the menu doesn't scroll the page behind it
+    -webkit-overflow-scrolling: touch;
+    // Room below the last item, also above the iPhone home bar
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  // No slide-down animation: the menu opens and closes at once, already at full height.
+  // (Bootstrap's collapse reads this transition; without it, it finishes immediately.)
+  #navbar-kronos .navbar-collapse.collapsing {
+    transition: none;
+  }
+
+  #navbar-kronos .navbar-collapse .navbar-nav .dropdown {
+    position: relative;
+  }
+
+  #navbar-kronos .navbar-collapse .navbar-nav .dropdown-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.2);
+  }
+}
+
+// Very narrow phones: keep logo, language switch and menu button on one line.
+// Around 370px the bar would wrap, so first the logo goes, then "D.A.V." (only "Kronos" stays).
+@media (max-width: 380px) {
+  #navbar-kronos .navbar-brand {
+    margin-right: 0.75rem;
+  }
+
+  #navbar-kronos .navbar-brand-logo {
+    display: none;
+  }
+}
+
+@media (max-width: 330px) {
+  #navbar-kronos .navbar-brand-prefix {
+    display: none;
+  }
+}

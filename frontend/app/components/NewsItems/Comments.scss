@@ -18,10 +18,14 @@
     object-fit: cover;
   }
 
-  // Text field for a new comment: fills the row
-  .comment-input {
+  // Everything right of the photo: bubble or text field, with its button underneath
+  .comment-body {
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  // Text field for a new comment: full width of the column
+  .comment-input {
     border-radius: $card-border-radius;
   }
 

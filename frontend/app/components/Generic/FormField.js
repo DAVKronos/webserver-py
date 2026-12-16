@@ -203,7 +203,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, invalid = fa
     }
 
     return (
-      <DatePicker selected={date} locale={lang} dateFormat='dd-MM-yyyy' className='form-control form-control-sm' onChange={(date) => setValue(date)} />
+      <DatePicker selected={date} locale={lang} dateFormat='dd-MM-yyyy' className='form-control' onChange={(date) => setValue(date)} />
     )
   } else if (type === 'boolean') {
     return <Form.Check type='checkbox' checked={value} onChange={() => setValue(!value)} {...props} />

@@ -1,13 +1,30 @@
 import React from 'react'
 import { Link, useParams, useHistory } from 'react-router-dom'
 import { useQuery, useQueryCache } from 'react-query'
-import { Spinner, Button, Row, Col } from 'react-bootstrap'
+import { Button, Row, Col } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { getDocumentById, removeDocument } from './queries'
 import RemoveButton from '../Generic/RemoveButton'
 import AdminCard from '../Generic/AdminCard'
 import { BsBoxArrowUpRight } from 'react-icons/bs'
 import { ability } from '../../utils/auth-helper'
+
+// While loading: back button, title and "open in new tab" as bars, and a glowing block where
+// the document comes (full screen height, like the viewer)
+const DocumentPageSkeleton = () => (
+  <Row aria-hidden='true' className='placeholder-glow'>
+    <Col md={2} className='text-center'>
+      <span className='placeholder mt-4 mb-3 d-none d-md-inline-block' style={{ width: '5.5rem', height: '31px', borderRadius: '50rem' }} />
+    </Col>
+    <Col md={8} className='mb-5'>
+      <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
+        <span className='placeholder w-50' style={{ height: '2.5rem' }} />
+        <span className='placeholder' style={{ width: '9rem', height: '31px', borderRadius: '50rem' }} />
+      </div>
+      <span className='placeholder d-block w-100 rounded-0' style={{ height: '100vh' }} />
+    </Col>
+  </Row>
+)
 
 const DocumentView = () => {
   const { id } = useParams()
@@ -21,7 +38,7 @@ const DocumentView = () => {
     () => getDocumentById(null, id)
   )
 
-  if (isLoading) return <Spinner animation="border" />
+  if (isLoading) return <DocumentPageSkeleton />
 
   if (!data) return <div>Document not found</div>
 

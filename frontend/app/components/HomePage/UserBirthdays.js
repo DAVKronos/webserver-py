@@ -3,7 +3,7 @@ import { Card, ListGroup } from 'react-bootstrap'
 import { BsGiftFill } from 'react-icons/bs'
 import { DateCircle } from './AgendaItem'
 import { useQuery } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { AgendaListSkeleton } from '../Generic/Skeletons'
 import { getUserBirthdays } from './queries'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +13,8 @@ const UserBirthdays = () => {
   const { isLoading, data } = useQuery('user_birthdays', getUserBirthdays)
   let content
   if (isLoading) {
-    content = <DefaultSpinner />
+    // Same shape as the rows: date circle + bars
+    content = <AgendaListSkeleton count={3} />
   } else if (data) {
     content = data.map((user) => {
       return (

@@ -7,7 +7,6 @@ import { BsPlusLg, BsCaretUpFill, BsCaretDownFill } from 'react-icons/bs'
 import { subject } from '@casl/ability'
 import { getUsers, getUserTypes } from './queries'
 import { format } from '../../utils/date-format'
-import DefaultSpinner from '../Generic/Spinner'
 import { Can, ability } from '../../utils/auth-helper'
 import missingAvatar from '../../images/avatar-missing.png'
 
@@ -52,6 +51,45 @@ const useIsPhone = () => {
   }, [])
   return isPhone
 }
+
+// Placeholders while the members load: cards (green top, round photo, name / type / birthday bars)
+// or, for the table, rows with a small photo circle and bars
+const UserCardsSkeleton = ({ count = 8 }) => (
+  <Row className='mb-5' aria-hidden='true'>
+    {[...Array(count)].map((_, i) => (
+      <Col key={i} xs={6} md={4} lg={3} className='mb-4'>
+        <Card className='user-card h-100 placeholder-glow'>
+          <div className='user-card__top bg-primary' />
+          <Card.Body className='text-center pt-0'>
+            <div className='user-card__avatar'>
+              <span className='placeholder d-block w-100 h-100' />
+            </div>
+            <span className={`placeholder d-block mx-auto mt-2 mb-2 ${i % 2 ? 'w-50' : 'w-75'}`} style={{ height: '1.1rem' }} />
+            <span className='placeholder d-block mx-auto w-50 mb-1' />
+            <span className='placeholder d-block mx-auto w-50' />
+          </Card.Body>
+        </Card>
+      </Col>
+    ))}
+  </Row>
+)
+
+const UserTableSkeleton = ({ count = 8 }) => (
+  <Table striped responsive size='sm' className='mb-5 placeholder-glow' aria-hidden='true'>
+    <tbody>
+      {[...Array(count)].map((_, i) => (
+        <tr key={i}>
+          <td className='align-middle text-center' style={{ width: 60 }}>
+            <span className='placeholder rounded-circle' style={{ width: 36, height: 36 }} />
+          </td>
+          <td className='align-middle'><span className={`placeholder ${i % 2 ? 'w-50' : 'w-75'}`} /></td>
+          <td className='align-middle'><span className='placeholder w-75' /></td>
+          <td className='align-middle'><span className='placeholder w-100' /></td>
+        </tr>
+      ))}
+    </tbody>
+  </Table>
+)
 
 const Users = () => {
   const { t, i18n } = useTranslation('userpage')
@@ -125,10 +163,10 @@ const Users = () => {
   return (
     <>
       {/* Title with the "new member" button on the right */}
-      <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
-        <h1 className='m-0'>{t('kronauts')}</h1>
+      <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3'>
+        <h1 className='m-0 mr-3'>{t('kronauts')}</h1>
         <Can I='create' a='User'>
-          <Button size='sm' variant='warning' as={Link} to='/users/new'>
+          <Button size='sm' variant='warning' className='my-2' as={Link} to='/users/new'>
             <BsPlusLg />{' '}
             {t('generic:addModel', { model: t('models:modelNames.user', { count: 1 }) })}
           </Button>
@@ -162,7 +200,7 @@ const Users = () => {
         />
       </div>
 
-      {isLoading && <DefaultSpinner />}
+      {isLoading && (showTable ? <UserTableSkeleton /> : <UserCardsSkeleton />)}
 
       {/* Members without access to contact details: cards, 4 per row */}
       {!isLoading && !showTable && (
