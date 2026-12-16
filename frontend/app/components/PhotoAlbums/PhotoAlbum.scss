@@ -1,3 +1,17 @@
+// Album page while the album is being removed: buttons and links greyed out and not clickable
+// (the remove button keeps its spinner visible)
+.album-deleting {
+  a,
+  .btn {
+    pointer-events: none;
+  }
+
+  .btn:not(.btn-danger),
+  .justified-photos {
+    opacity: 0.65;
+  }
+}
+
 .photo {
   display: flex;
   justify-content: center;
@@ -30,6 +44,18 @@
       img {
         opacity: 0;
       }
+    }
+  }
+
+  // Being removed: whole card greyed out and not clickable; the Remove button keeps its spinner visible
+  &--deleting {
+    pointer-events: none;
+
+    .album-card__cover,
+    h6,
+    p,
+    .btn:not(.btn-danger) {
+      opacity: 0.5;
     }
   }
 

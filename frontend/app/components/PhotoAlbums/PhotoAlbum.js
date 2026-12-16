@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation, useHistory } from 'react-router-dom'
-import { Button, Row, Col } from 'react-bootstrap'
+import { Alert, Button, Row, Col } from 'react-bootstrap'
 import { BsBoxArrowUpRight } from 'react-icons/bs'
 import { format } from '../../utils/date-format'
 import { useQuery, useQueryCache } from 'react-query'
@@ -9,6 +9,7 @@ import { ALBUM_LIST_KEY } from './PhotoAlbums'
 import { subject } from '@casl/ability'
 import { Can } from '../../utils/auth-helper'
 import RemoveButton from '../Generic/RemoveButton'
+import DefaultSpinner from '../Generic/Spinner'
 import { useTranslation } from 'react-i18next'
 
 // Photos shown at first, and added per "Load more" click. Also used by Photo.js (back link).
@@ -82,6 +83,11 @@ const PhotoAlbum = (props) => {
   const location = useLocation()
   const history = useHistory()
   const queryCache = useQueryCache()
+
+  // Removing the album: spinner in the Remove button, other buttons disabled, error if it fails
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+
   const params = new URLSearchParams(location.search)
   const show = Math.max(PHOTO_STEP, parseInt(params.get('show'), 10) || PHOTO_STEP)
   const onLoadMore = () => {
@@ -118,24 +124,33 @@ const PhotoAlbum = (props) => {
   try { listSearch = window.sessionStorage.getItem(ALBUM_LIST_KEY) || '' } catch (e) {}
   const backLink = `/photoalbums${listSearch}#album-${id}`
 
+  // One request: the server removes the photos, their files and the album.
+  // When done: back to the album overview (with the same filter as before).
   const onRemoveAlbum = () => {
-    removePhotoAlbum(id).then(() => {
-      queryCache.invalidateQueries('photoalbums')
-      history.push('/photoalbums')
-    })
+    setDeleting(true)
+    setDeleteError(false)
+    removePhotoAlbum(id)
+      .then(() => {
+        queryCache.invalidateQueries('photoalbums')
+        history.push(`/photoalbums${listSearch}`)
+      })
+      .catch(() => {
+        setDeleting(false)
+        setDeleteError(true)
+      })
   }
 
+  // Remove button text, or a spinner while removing
+  const removeLabel = deleting ? <DefaultSpinner inline size='sm' /> : t('generic:remove')
+
   return (
-    <>
-      {/* Same heading structure as the photo page (Photo.js), so the back button stays in place:
-          Row 1: back | title h2 | Edit / Remove   Row 2: <<< previous album | date | next album >>>
-          Equal side columns (3 | 6 | 3) keep the middle exactly centred.
-          Phones: Edit / Remove in their own row on top, title and date full width, no previous / next. */}
+    <div className={deleting ? 'album-deleting' : undefined}>
+      {deleteError && <Alert variant='danger' className='mt-3'>{t('deleteFailed')}</Alert>}
       <Can I='edit' this={subject('Photoalbum', photoAlbum)}>
         <div className='d-md-none text-right mt-3'>
           <Button size='sm' variant='warning' className='ml-2' as={Link} to={`/photoalbums/${id}/edit`}>{t('generic:edit')}</Button>
           <Can I='delete' this={subject('Photoalbum', photoAlbum)}>
-            <RemoveButton size='sm' className='ml-2' onRemove={onRemoveAlbum}>{t('generic:remove')}</RemoveButton>
+            <RemoveButton size='sm' className='ml-2' onRemove={onRemoveAlbum} disabled={deleting}>{removeLabel}</RemoveButton>
           </Can>
         </div>
       </Can>
@@ -153,7 +168,7 @@ const PhotoAlbum = (props) => {
             <Button size='sm' variant='warning' className='ml-2 my-1' as={Link} to={`/photoalbums/${id}/edit`}>{t('generic:edit')}</Button>
           </Can>
           <Can I='delete' this={subject('Photoalbum', photoAlbum)}>
-            <RemoveButton size='sm' className='ml-2 my-1' onRemove={onRemoveAlbum}>{t('generic:remove')}</RemoveButton>
+            <RemoveButton size='sm' className='ml-2 my-1' onRemove={onRemoveAlbum} disabled={deleting}>{removeLabel}</RemoveButton>
           </Can>
         </Col>
       </Row>
@@ -199,7 +214,7 @@ const PhotoAlbum = (props) => {
           )}
         </div>
       )}
-    </>
+    </div>
   )
 }
 

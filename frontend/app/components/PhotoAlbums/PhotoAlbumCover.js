@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { BsBoxArrowUpRight } from 'react-icons/bs'
 import placeholder from '../../images/image-thumb-placeholder.png'
 import RemoveButton from '../Generic/RemoveButton'
+import DefaultSpinner from '../Generic/Spinner'
 
 // Album card: square cover photo (1:1, zooms and darkens on hover like the news cards),
 // name in dark green (h6), date, and Edit / Remove for admins. The whole card links to the album.
@@ -25,12 +26,22 @@ const PhotoAlbumCover = ({ photoAlbum }) => {
   const name = lang.startsWith('nl') ? (photoAlbum.name_nl || photoAlbum.name_en) : (photoAlbum.name_en || photoAlbum.name_nl)
   const albumDate = photoAlbum.event_date || photoAlbum.created_at
 
+  // Removing: spinner in the Remove button and the card greyed out until the list reloads
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
   const onClickRemove = () => {
-    removePhotoAlbum(id).then(() => queryCache.invalidateQueries('photoalbums'))
+    setDeleting(true)
+    setDeleteError(false)
+    removePhotoAlbum(id)
+      .then(() => queryCache.invalidateQueries('photoalbums')) // the card disappears
+      .catch(() => {
+        setDeleting(false)
+        setDeleteError(true)
+      })
   }
 
   return (
-    <Card className='album-card h-100'>
+    <Card className={`album-card h-100${deleting ? ' album-card--deleting' : ''}`} aria-busy={deleting}>
       {/* Square cover; light green glow until the photo has loaded */}
       <Link to={`/photoalbums/${id}`} className='card-link' tabIndex={-1} aria-hidden='true'>
         <div className={`embed-responsive embed-responsive-1by1 album-card__cover${cover && !isImageLoaded ? ' is-loading' : ''}`}>
@@ -59,9 +70,12 @@ const PhotoAlbumCover = ({ photoAlbum }) => {
             </Button>
           </Can>
           <Can I='delete' this={subject('Photoalbum', photoAlbum)}>
-            <RemoveButton size='sm' onRemove={onClickRemove}>{t('remove')}</RemoveButton>
+            <RemoveButton size='sm' onRemove={onClickRemove} disabled={deleting}>
+              {deleting ? <DefaultSpinner inline size='sm' /> : t('remove')}
+            </RemoveButton>
           </Can>
         </div>
+        {deleteError && <p className='text-danger small mb-0 mt-2'>{t('photoAlbumPage:deleteFailed')}</p>}
       </Card.Body>
     </Card>
   )

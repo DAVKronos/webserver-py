@@ -97,6 +97,7 @@ function deletePhoto (photoAlbumId, photoId) {
 
 
 
+
 // The backend's PhotoTag model calls the field `name`.
 export function addTagToPhoto (photoAlbumId, photoId, tag) {
   return restCall(`photoalbums/${photoAlbumId}/${photoId}/tags`, { method: 'POST', data: { name: tag } })

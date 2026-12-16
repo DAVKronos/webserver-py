@@ -226,10 +226,11 @@
     "photoProgress": "Foto {{current}} van {{total}}",
     "discardUploadConfirm": "Weet je zeker dat je de geüploade afbeeldingen wilt verwijderen?",
     "discardUploadedPhotos": "Geüploade foto's verwijderen",
-    "doNotLeave": "Verlaat of sluit deze pagina niet tijdens het uploaden van afbeeldingen",
+    "doNotLeave": "Sluit of herlaad deze pagina niet tijdens het uploaden van afbeeldingen",
     "uploadDone": "Uploaden klaar!",
     "viewAlbum": "Album bekijken",
     "uploadLeaveConfirm": "Er worden nog afbeeldingen geüpload. Als je deze pagina nu verlaat, worden niet alle afbeeldingen geüpload. Toch verlaten?",
+    "deleteFailed": "Er ging iets mis bij het verwijderen van het album. Probeer het opnieuw.",
     "openFullSize": "Foto op volledig formaat openen",
     "closeFullSize": "Sluiten",
     "photoNotFound": "Deze foto is niet gevonden."
