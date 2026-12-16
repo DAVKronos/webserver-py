@@ -1,0 +1,142 @@
+// react-datepicker (date/time fields in forms) in the site style.
+// The library's own CSS is loaded later (from FormField.js), so every rule starts with `body`
+// to be a bit more specific and win, regardless of load order.
+
+body {
+  // The popup
+  .react-datepicker {
+    font-family: $font-family-sans-serif;
+    font-size: 0.9rem;
+    border: 1px solid $table-border-color;
+    border-radius: $card-border-radius;
+    box-shadow: 0 0.5rem 1.5rem rgba($black, 0.12);
+    overflow: hidden;
+  }
+
+  // Green header with month name and weekday names
+  .react-datepicker__header {
+    background-color: $kronos-green;
+    border-bottom: none;
+    border-radius: 0;
+    padding-top: 0.75rem;
+  }
+
+  .react-datepicker__current-month,
+  .react-datepicker-time__header,
+  .react-datepicker-year-header {
+    color: $white;
+    font-family: $headings-font-family;
+    font-weight: 400;
+    font-size: 1rem;
+    text-transform: capitalize;
+  }
+
+  .react-datepicker__day-name {
+    color: rgba($white, 0.85);
+    text-transform: capitalize;
+  }
+
+  // Previous / next month arrows: white
+  .react-datepicker__navigation-icon::before {
+    border-color: $white;
+  }
+
+  .react-datepicker__navigation:hover .react-datepicker__navigation-icon::before {
+    border-color: $old-green;
+  }
+
+  // The little arrow pointing at the field: green like the header
+  .react-datepicker-popper .react-datepicker__triangle {
+    fill: $kronos-green;
+    color: $kronos-green;
+    stroke: $kronos-green;
+  }
+
+  // Days: round, light green on hover
+  .react-datepicker__day,
+  .react-datepicker__day-name {
+    width: 2rem;
+    line-height: 2rem;
+    margin: 0.15rem;
+  }
+
+  .react-datepicker__day {
+    border-radius: 50%;
+    color: $body-color;
+  }
+
+  // The library's hover rules use `:not([aria-disabled=true])`, which makes them stronger;
+  // using the same selector here (plus `body`) makes ours win.
+  .react-datepicker__day:not([aria-disabled=true]):hover {
+    border-radius: 50%;
+    background-color: rgba($kronos-green, 0.12);
+  }
+
+  // Today: green and bold (like the agenda calendar)
+  .react-datepicker__day--today {
+    color: $kronos-green;
+    font-weight: 700;
+  }
+
+  // Selected day: filled Kronos green circle
+  .react-datepicker__day--selected,
+  .react-datepicker__day--keyboard-selected,
+  .react-datepicker__day--in-range,
+  .react-datepicker__day--in-selecting-range {
+    border-radius: 50%;
+    background-color: $kronos-green;
+    color: $white;
+  }
+
+  // Hover on the selected day: dark green (instead of the library's dark blue)
+  .react-datepicker__day--selected:not([aria-disabled=true]):hover,
+  .react-datepicker__day--keyboard-selected:not([aria-disabled=true]):hover,
+  .react-datepicker__day--in-range:not([aria-disabled=true]):hover,
+  .react-datepicker__day--in-selecting-range:not([aria-disabled=true]):hover {
+    background-color: $forest-green;
+    color: $white;
+  }
+
+  // Days of the previous/next month: faded
+  .react-datepicker__day--outside-month {
+    color: $text-muted;
+  }
+
+  .react-datepicker__day--disabled {
+    color: $gray-400;
+
+    &:hover {
+      background-color: transparent;
+    }
+  }
+
+  // Time list (date + time fields)
+  .react-datepicker__time-container {
+    border-left: 1px solid $table-border-color;
+  }
+
+  .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box ul.react-datepicker__time-list li.react-datepicker__time-list-item {
+    &:hover {
+      background-color: rgba($kronos-green, 0.12);
+    }
+
+    &--selected,
+    &--selected:hover {
+      background-color: $kronos-green;
+      color: $white;
+      font-weight: 700;
+    }
+  }
+
+  // Make sure the popup appears above the sticky nav bar and cards
+  // max-content: the calendar + time list always fit side by side, also in a narrow column
+  .react-datepicker-popper {
+    z-index: 1030;
+    width: max-content;
+  }
+}
+
+// Date fields as wide as the other fields (the wrapper is inline-block by default)
+.react-datepicker-wrapper {
+  width: 100%;
+}

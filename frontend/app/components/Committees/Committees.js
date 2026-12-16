@@ -7,7 +7,7 @@ import { BsPlusLg } from 'react-icons/bs'
 import { getCommittees, getCommitteeMemberships } from './queries'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 import { Can } from '../../utils/auth-helper'
-import DefaultSpinner from '../Generic/Spinner'
+import { CommitteeCardSkeleton, CommitteeMembersSkeleton } from '../Generic/Skeletons'
 import missingAvatar from '../../images/avatar-missing.png'
 
 // Max. number of words of the description shown in a card
@@ -49,7 +49,7 @@ const CommitteeCard = ({ committee }) => {
         <hr />
 
         {/* Members: profile picture with full name and function below, wrapping onto new lines */}
-        {isLoading && <DefaultSpinner inline size='sm' />}
+        {isLoading && <CommitteeMembersSkeleton count={4} />}
         {memberships && memberships.length > 0
           ? (
             <div className='d-flex flex-wrap'>
@@ -72,15 +72,12 @@ const CommitteeCard = ({ committee }) => {
             )
           : !isLoading && <p className='text-muted'>{t('noMembers')}</p>}
 
-        {/* Edit (admins only), bottom right: goes to the committee page to manage members,
-            and change name/description via its Settings card */}
-        <Can I='update' a='Committee'>
-          <div className='text-right'>
-            <Button size='sm' variant='warning' as={Link} to={`/committees/${committee.id}`}>
-              {t('generic:edit')}
-            </Button>
-          </div>
-        </Can>
+        {/* "More": the committee page. stretched-link makes the whole card clickable. */}
+        <div className='text-right'>
+          <Button variant='primary' className='stretched-link' as={Link} to={`/committees/${committee.id}`}>
+            {t('more')}
+          </Button>
+        </div>
       </Card.Body>
     </Card>
   )
@@ -103,10 +100,10 @@ function Committees () {
     <Row>
       <Col md={{ span: 8, offset: 2 }}>
         {/* Title with the "new committee" button on the right, like news and members */}
-        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
-          <h1 className='m-0'>{t('headerText')}</h1>
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0 mr-3'>{t('headerText')}</h1>
           <Can I='create' a='Committee'>
-            <Button size='sm' variant='warning' as={Link} to='/committees/new'>
+            <Button size='sm' variant='warning' className='my-2' as={Link} to='/committees/new'>
               <BsPlusLg />{' '}
               {t('generic:addModel', {
                 model: t('models:modelNames.Committee', { count: 1 })
@@ -116,7 +113,8 @@ function Committees () {
         </div>
         <p className='lead'>{t('pageDescription')}</p>
 
-        {isLoading && <DefaultSpinner />}
+        {/* While loading: placeholder cards in the shape of the real committee cards */}
+        {isLoading && <CommitteeCardSkeleton count={3} />}
 
         {committees && committees.map(committee => (
           <div key={committee.id} id={`committee-${committee.id}`}>

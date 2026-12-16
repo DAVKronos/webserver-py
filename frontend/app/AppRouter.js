@@ -22,10 +22,13 @@ import { Container } from 'react-bootstrap'
 import PrivateRoute from './components/Generic/PrivateRoute'
 import Footer from './components/Footer/Footer'
 import Announcement from './components/HomePage/Announcement'
+import ScrollToTop from './components/Generic/ScrollToTop'
 
 const AppRouter = () => {
   return (
     <Router>
+      {/* New page: start at the top (except "back" links with a #hash and the browser's back button) */}
+      <ScrollToTop />
       <div className='app-layout'>
         <Header/>
         <div className='main'>

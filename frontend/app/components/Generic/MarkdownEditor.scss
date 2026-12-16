@@ -1,0 +1,60 @@
+// Markdown editor (MarkdownEditor.js): green toolbar on top of the textarea / preview.
+.markdown-editor {
+  border-radius: $input-border-radius;
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem 0.5rem;
+    border-top-left-radius: $input-border-radius;
+    border-top-right-radius: $input-border-radius;
+  }
+
+  // Square-ish tool buttons in groups (overrides the pill buttons)
+  &__button.btn {
+    min-width: 2.1rem;
+    border-radius: 0.4rem;
+    padding: 0.25rem 0.45rem;
+    font-family: $headings-font-family;
+    line-height: 1.2;
+
+    &:hover,
+    &:focus {
+      background-color: $kronos-green-highlight;
+      border-color: $kronos-green-highlight;
+      box-shadow: none;
+    }
+
+    svg {
+      font-size: 1.1rem;
+      vertical-align: -0.15em;
+    }
+  }
+
+  .btn-group > &__button.btn {
+    border-radius: 0.4rem;
+    margin-right: 1px;
+  }
+
+  &__textarea.form-control,
+  &__preview {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  &__preview {
+    min-height: 400px;
+    padding: $input-padding-y $input-padding-x;
+    border: $input-border-width solid $input-border-color;
+    border-top: 0;
+    border-bottom-left-radius: $input-border-radius;
+    border-bottom-right-radius: $input-border-radius;
+    background-color: $input-bg;
+  }
+
+  &.is-invalid &__toolbar {
+    background-color: $danger !important;
+  }
+}

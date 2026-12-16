@@ -25,10 +25,10 @@ const Announcements = () => {
     <Row>
       <Col md={{ span: 8, offset: 2 }}>
         {/* Title with the "new banner" button on the right, like the other overview pages */}
-        <div className='d-flex justify-content-between align-items-center mt-4 mb-3'>
-          <h1 className='m-0'>{t('admin:banners')}</h1>
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-3'>
+          <h1 className='m-0 mr-3'>{t('admin:homepageBanners')}</h1>
           <Can I='create' a='Mailinglist'>
-            <Button size='sm' variant='warning' as={Link} to='/admin/announcements/new'>
+            <Button size='sm' variant='warning' className='my-2' as={Link} to='/admin/announcements/new'>
               <BsPlusLg />{' '}
               {t('addModel', { model: t('models:modelNames.announcement', { count: 1 }) })}
             </Button>

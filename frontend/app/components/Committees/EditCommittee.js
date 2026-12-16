@@ -1,10 +1,12 @@
 import React from 'react'
 import { useQuery, useQueryCache } from 'react-query'
-import DefaultSpinner from '../Generic/Spinner'
+import { FormPageSkeleton } from '../Generic/Skeletons'
 import { useHistory } from 'react-router-dom'
 import EditObjectComponent from '../Generic/EditObjectComponent'
 import { getCommittee, updateCommittee } from './queries'
 import CommitteeForm from './CommitteeForm'
+import CommitteeMembersEditor from './CommitteeMembersEditor'
+import { useTranslation } from 'react-i18next'
 
 
 const EditCommitteeWithData = (props) => {
@@ -16,7 +18,7 @@ const EditCommitteeWithData = (props) => {
   )
 
   if (isLoading) {
-    return <DefaultSpinner />
+    return <FormPageSkeleton />
   }
 
   return data && <EditCommittee committee={data} />
@@ -26,6 +28,7 @@ const EditCommitteeWithData = (props) => {
 const EditCommittee = ({ committee }) => {
   const queryCache = useQueryCache()
   const history = useHistory()
+  const { t } = useTranslation('committeePage')
 
   const {
     id,
@@ -60,6 +63,10 @@ const EditCommittee = ({ committee }) => {
       onSuccess={onSuccess}
       pageLayout
       FormComponent={CommitteeForm}
+      title={t('editCommittee')}
+      requiredFields={['name_nl', 'name_en']}
+      // Below Save / Discard: divider + the members table (saved immediately)
+      afterActions={<CommitteeMembersEditor committeeId={id} />}
     />
   )
 }

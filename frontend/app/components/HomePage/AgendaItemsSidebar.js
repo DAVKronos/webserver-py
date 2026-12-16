@@ -3,21 +3,23 @@ import AgendaItem from './AgendaItem'
 import { Card, ListGroup } from 'react-bootstrap'
 import { useQuery } from 'react-query'
 import { getAgendaitems } from '../AgendaItems/queries'
-import DefaultSpinner from '../Generic/Spinner'
+import { AgendaListSkeleton } from '../Generic/Skeletons'
+import { useTranslation } from 'react-i18next'
 
 function AgendaItemsSideBar () {
   const { isLoading, isError, data, error } = useQuery('agendaitems', agendaItems)
+  const { t } = useTranslation('homepage')
   const agendaitems = data && data.filter(agendaitem => !agendaitem.agendaitem_type.name_nl.match('Training'))
   let content
   if (isLoading) {
-    content = <DefaultSpinner />
+    content = <AgendaListSkeleton count={4} />
   } else {
     content = agendaitems.map(item => (<ListGroup.Item key={item.id}><AgendaItem item={item} /></ListGroup.Item>))
   }
 
   return (
     <Card className='side-panel'>
-      <Card.Header><h6 className='mb-0'>Agenda</h6></Card.Header>
+      <Card.Header className='bg-primary text-white'><h6 className='mb-0'>{t('upcomingActivities')}</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

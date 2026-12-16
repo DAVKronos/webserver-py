@@ -1,5 +1,5 @@
 import React from 'react'
-import { Col, Row, Image, Button } from 'react-bootstrap'
+import { Col, Row, Image, Button, ListGroup } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { UserTypeName } from './UserType'
 import { useQuery } from 'react-query'
@@ -34,10 +34,10 @@ const User = (props) => {
   return (
     <Row>
       {/* Left column: back to the members overview, scrolled to this member */}
-      <Col md={2}>
+      <Col md={2} className='text-center'>
         <Can I='view' a='User'>
-          <Button variant='link' className='px-0' as={Link} to={`/users#user-${user.id}`}>
-            &lt;&lt;&lt; {t('backToMembers')}
+          <Button variant='outline-primary' size='sm' className='mt-4 mb-3 d-none d-md-inline-block' as={Link} to={`/users#user-${user.id}`} aria-label={t('backToMembers')}>
+            &lt;&lt;&lt; {t('generic:back')}
           </Button>
         </Can>
       </Col>
@@ -58,6 +58,7 @@ const User = (props) => {
           </Row>
 
           {/* Contact & address */}
+          <Can I='view' this={subject('User', user)}>
           <Row>
             <Col md={6}>
               <h3>{t('contact')}</h3>
@@ -66,7 +67,6 @@ const User = (props) => {
                 {t('phone')}: <b>{show(user.phonenumber)}</b>
               </p>
             </Col>
-            <Can I='view.extended' this='User'>
               <Col md={6}>
                 <h3>{t('address')}</h3>
                 <p>
@@ -74,9 +74,8 @@ const User = (props) => {
                   {user.postalcode}, {user.city}
                 </p>
               </Col>
-            </Can>
           </Row>
-
+          </Can>
           <hr />
 
           {/* Membership & study */}
@@ -114,13 +113,24 @@ const User = (props) => {
 
           {/* Committees */}
           <h3>{t('Committees')}</h3>
+          {/* List with dividers (like the upcoming activities): each committee links to its page,
+              with the member's function on the right when the server sends it */}
           {committees && committees.length > 0
             ? (
-              <ul>
-                {committees.map((c) => (
-                  <li key={c.id}>{lang === 'nl' ? c.name_nl : c.name_en}</li>
+              <ListGroup>
+                {committees.map((committee) => (
+                  <ListGroup.Item
+                    key={committee.id}
+                    action
+                    as={Link}
+                    to={`/committees/${committee.id}`}
+                    className='d-flex justify-content-between align-items-center'
+                  >
+                    <span>{lang === 'nl' ? (committee.name_nl || committee.name_en) : (committee.name_en || committee.name_nl)}</span>
+                    {committee.function && <small className='text-muted ml-3'>{committee.function}</small>}
+                  </ListGroup.Item>
                 ))}
-              </ul>
+              </ListGroup>
               )
             : <p>-</p>}
 

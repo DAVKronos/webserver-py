@@ -45,6 +45,7 @@ class NewsItem(NewsItemBase, table=True):
 class NewsItemPublicResponse(NewsItemBase):
     id: int
     photo_file: Optional["FileResponse"] = None
+    comment_count: int = 0
 
 class NewsItemExtendedResponse(NewsItemPublicResponse):
     creator: Optional["UserBasicResponse"] = None

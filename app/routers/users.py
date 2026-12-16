@@ -1,4 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends, status, Form, UploadFile, File
+from io import BytesIO
+from pathlib import Path
 from sqlalchemy.sql import extract
 from sqlmodel import select, or_
 from ..dependencies import Database
@@ -10,7 +12,8 @@ from ..models.committees import *
 from ..authentication import get_current_user, hash_password
 from ..time_utils import now
 from ..permissions import *
-from ..file_utils import store_file
+from ..file_utils import delete_file_from_disk, store_file
+from ..image_utils import compress_image
 import json
 
 # All user endpoints need authentication
@@ -22,10 +25,23 @@ router = APIRouter(
 AVATAR_DIR = Path("static/avatars")
 AVATAR_DIR.mkdir(parents=True, exist_ok=True)
 
+DISCOVERABLE_USER_TYPE_IDS = {1, 2, 6}
+
+
+def _is_discoverable_user(user: User) -> bool:
+    return user.user_type_id in DISCOVERABLE_USER_TYPE_IDS
+
+
+def _filter_discoverable_users(query):
+    return query.where(User.user_type_id.in_(DISCOVERABLE_USER_TYPE_IDS))
+
+
 @router.get("")
 async def get_all(database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
     query = select(User) \
         .order_by(User.name.asc())
+    if not user_can(user_context.permissions, VIEW_EXTENDED, "User"):
+        query = _filter_discoverable_users(query)
     users = (await database.exec(query)).all()
 
     users_response = []
@@ -38,7 +54,7 @@ async def get_all(database: Database, user_context: Annotated[UserContext, Depen
     return users_response
 
 @router.get("/birthdays", response_model=list[UserBasicResponse])
-async def get_birthdays(database: Database):
+async def get_birthdays(database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
     today = date.today()
     next_month = (today.month % 12) + 1
     query = select(User).where(
@@ -52,8 +68,17 @@ async def get_birthdays(database: Database):
         extract("month", User.birthdate),
         extract("day", User.birthdate)
     )
+    if not user_can(user_context.permissions, VIEW_EXTENDED, "User"):
+        query = _filter_discoverable_users(query)
     users = await database.exec(query)
-    return users.all()
+    birthdays = users.all()
+    return sorted(
+        birthdays,
+        key=lambda user: (
+            (user.birthdate.month - today.month) % 12,
+            user.birthdate.day
+        )
+    )
 
 @router.get("/{id}")
 async def get_one(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
@@ -62,8 +87,12 @@ async def get_one(id: int, database: Database, user_context: Annotated[UserConte
         raise HTTPException(status_code=404, detail="User not found")
     if user_can(user_context.permissions, VIEW_EXTENDED, "User", user):
         return UserExtendedResponse.model_validate(user)
-    
-    return UserBasicResponse.model_validate(user)
+    if user_can(user_context.permissions, EDIT, "User", user):
+        return UserExtendedResponse.model_validate(user)
+    if user_can(user_context.permissions, VIEW, "User", user) or _is_discoverable_user(user):
+        return UserBasicResponse.model_validate(user)
+
+    raise HTTPException(status_code=404, detail="User not found")
 
 
 @router.delete("/{id}")
@@ -92,6 +121,12 @@ async def update_user(
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
     user_dict = data.model_dump(exclude_unset=True)
+    restricted_fields = {"joined_in", "user_type_id"}
+    if restricted_fields.intersection(user_dict) and not user_can(
+        user_context.permissions, EDIT_EXTENDED, "User", user
+    ):
+        raise HTTPException(status.HTTP_403_FORBIDDEN)
+
     user.sqlmodel_update(user_dict)
     user.updated_at = now()
 
@@ -115,14 +150,28 @@ async def upload_user_avatar(
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
     try:
-        db_file = await store_file(database, avatar, AVATAR_DIR)
+        compressed, extension, content_type = compress_image(await avatar.read())
+        filename = Path(avatar.filename or "avatar").stem
+        avatar.filename = f"{filename}.{extension}"
+        avatar.file = BytesIO(compressed)
+
+        old_file = user.avatar_file
+        db_file = await store_file(database, avatar, AVATAR_DIR, content_type=content_type)
         user.avatar_file_id = db_file.id
         user.updated_at = now()
 
         database.add(user)
         await database.commit()
+
+        if old_file is not None and old_file.id != db_file.id:
+            await database.delete(old_file)
+            await database.commit()
+            delete_file_from_disk(old_file)
+
         await database.refresh(user)
         return user
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as e:
         print(f"Avatar upload failed: {e}")
         raise HTTPException(status_code=500, detail="Failed to upload avatar")

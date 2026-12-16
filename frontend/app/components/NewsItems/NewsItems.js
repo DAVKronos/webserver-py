@@ -2,13 +2,35 @@ import React, { useEffect } from 'react'
 import { getNewsItems } from '../HomePage/queries'
 import { useQuery } from 'react-query'
 import { useTranslation } from 'react-i18next'
-import { Button, Col, Row, Form } from 'react-bootstrap'
+import { Button, Col, Row, Form, Card, ListGroup } from 'react-bootstrap'
 import { Link, useHistory, useLocation } from 'react-router-dom'
 import { BsPlusLg } from 'react-icons/bs'
-import DefaultSpinner from '../Generic/Spinner'
-import { Can } from '../../utils/auth-helper'
+import { NewsCardSkeleton } from '../Generic/Skeletons'
+import { Can, ability } from '../../utils/auth-helper'
+import { getUnapprovedNewsItems } from '../Admin/queries'
 import NewsCard from '../HomePage/ShortNewsItem' // same card as on the homepage
 import { NEWS_STEP, sortNewsItems, newsYear, saveListSearch } from './newsUtils'
+
+// Admins: card at the side with the news items waiting for approval (links to the articles).
+// Hidden when there is nothing to approve.
+const ApproveNewsCard = () => {
+  const { t } = useTranslation('admin')
+  const { data: unapproved = [] } = useQuery('unapproved-newsitems', getUnapprovedNewsItems)
+  if (unapproved.length === 0) return null
+  return (
+    // Same style as the Settings card (AdminCard)
+    <Card className='mt-3 mb-5'>
+      <Card.Header><h6 className='mb-0'>{t('approveNewsShort')}</h6></Card.Header>
+      <ListGroup variant='flush'>
+        {unapproved.map(item => (
+          <ListGroup.Item key={item.id} action as={Link} to={`/newsitems/unapproved/${item.id}`}>
+            {item.title_nl || item.title_en}
+          </ListGroup.Item>
+        ))}
+      </ListGroup>
+    </Card>
+  )
+}
 
 const NewsItems = () => {
   const { isLoading, data } = useQuery('newsitems', getNewsItems)
@@ -67,12 +89,13 @@ const NewsItems = () => {
 
   return (
     <Row>
-      <Col md={{ span: 8, offset: 2 }}>
+      <Col md={2} />
+      <Col md={8}>
         {/* Title with the "add new article" button on the right */}
-        <div className='d-flex justify-content-between align-items-center mt-4 mb-2'>
-          <h1 className='m-0'>{t('news')}</h1>
+        <div className='d-flex flex-wrap justify-content-between align-items-center mt-4 mb-2'>
+          <h1 className='m-0 mr-3'>{t('news')}</h1>
           <Can I='create' a='Newsitem'>
-            <Button size='sm' variant='warning' as={Link} to='/newsitems/new'>
+            <Button size='sm' variant='warning' className='my-2' as={Link} to='/newsitems/new'>
               <BsPlusLg />{' '}{t('homepage:addNewsItem')}
             </Button>
           </Can>
@@ -94,7 +117,8 @@ const NewsItems = () => {
           </Form.Control>
         </Form.Group>
 
-        {isLoading && <DefaultSpinner />}
+        {/* While loading: placeholder cards in the shape of the news cards */}
+        {isLoading && <NewsCardSkeleton count={4} />}
 
         {/* News cards, same as on the homepage. The id is used to scroll back to an article. */}
         {visible.map(item => (
@@ -123,6 +147,11 @@ const NewsItems = () => {
               )}
           </div>
         )}
+      </Col>
+
+      {/* Admins: news waiting for approval */}
+      <Col md={2}>
+        {ability.can('manage', 'all') && <ApproveNewsCard />}
       </Col>
     </Row>
   )

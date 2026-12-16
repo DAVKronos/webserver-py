@@ -22,7 +22,8 @@ const EditFolder = ({ folder }) => {
   const editableFields = { name, folder_id }
   const onSuccess = (savedFolder) => {
     queryCache.setQueryData(['folders', savedFolder.id], savedFolder)
-    history.push(`/documents/${savedFolder.id}`)
+    queryCache.invalidateQueries('folders')
+    history.push(`/folders/${savedFolder.id}`)
   }
 
   return (
@@ -33,6 +34,7 @@ const EditFolder = ({ folder }) => {
       updateFunction={updateFolder}
       onSuccess={onSuccess}
       FormComponent={FolderForm}
+      pageLayout
     />
   )
 }

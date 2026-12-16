@@ -4,8 +4,12 @@ import { useHistory } from 'react-router-dom'
 import NewObjectComponent from '../Generic/NewObjectComponent'
 import { createUser } from './queries'
 import UserForm, { newUserFields } from './UserForm'
+import { HeaderAvatar } from './EditUser'
+import './User.scss' // .user-header / .user-avatar, same header as the edit member page
 
-const NewFolder = () => {
+// Same layout as the edit member page: back column, admin header with the profile photo
+// (placeholder, or the chosen image) on the right, form in the white centre column.
+const NewUser = () => {
   const queryCache = useQueryCache()
   const history = useHistory()
 
@@ -22,8 +26,12 @@ const NewFolder = () => {
       onSuccess={onSuccess}
       FormComponent={UserForm}
       fields={newUserFields}
+      pageLayout
+      requiredFields={newUserFields.filter(f => f.required).map(f => f.name)}
+      headerClassName='user-header position-relative'
+      headerExtra={(values) => <HeaderAvatar file={values.avatar} name={values.name} />}
     />
   )
 }
 
-export default NewFolder
+export default NewUser

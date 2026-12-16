@@ -82,7 +82,7 @@ class PhotoAlbumWithPhotosResponse(PhotoAlbumBase):
 class PhotoAlbumUpdate(SQLModel):
     name_nl: Optional[str] = None
     name_en: Optional[str] = None
-    event_date: Optional[str] = None
+    event_date: Optional[datetime] = None
     url: Optional[str] = None
     is_public: Optional[bool] = None
 

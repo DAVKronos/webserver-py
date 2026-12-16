@@ -15,7 +15,13 @@ def generate_unique_filename(upload_file: UploadFile) -> str:
     extension = os.path.splitext(original_name)[1]
     return f"{hashed}{extension}"
 
-async def store_file(database: Database, file: UploadFile, path: Path) -> File:
+async def store_file(
+    database: Database,
+    file: UploadFile,
+    path: Path,
+    *,
+    content_type: str | None = None,
+) -> File:
     filename = generate_unique_filename(file)
     path.mkdir(parents=True, exist_ok=True)
     file_path = path / filename
@@ -23,7 +29,7 @@ async def store_file(database: Database, file: UploadFile, path: Path) -> File:
     file_path.write_bytes(contents)
 
     db_file = File(
-        content_type=file.content_type or "application/octet-stream",
+        content_type=content_type or file.content_type or "application/octet-stream",
         path="/" + file_path.as_posix().lstrip("/"),
         file_size=len(contents),
     )
@@ -31,3 +37,11 @@ async def store_file(database: Database, file: UploadFile, path: Path) -> File:
     await database.commit()
     await database.refresh(db_file)
     return db_file
+
+
+def delete_file_from_disk(db_file: File) -> None:
+    relative_path = db_file.path.replace("\\", "/").lstrip("/")
+    file_path = Path(relative_path)
+
+    if file_path.exists():
+        file_path.unlink()

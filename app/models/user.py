@@ -83,11 +83,22 @@ class User(UserBase, table=True):
     )
 
 
-class UserBasicResponse(UserBase):
+class UserBasicResponse(TimestampModel):
     id: int
+    name: str
+    initials: Optional[str] = None
+    birthdate: Optional[date] = None
+    sex: Optional[str] = None
+    institution: Optional[str] = None
+    joined_in: Optional[int] = None
+    avatar_file_id: Optional[int] = None
+    user_type_id: Optional[int] = None
     user_type: UserTypeResponse
+    avatar_file: Optional["FileResponse"] = None
 
 class UserExtendedResponse(UserBasicResponse):
+    email: str
+    phonenumber: Optional[str] = None
     bank_account_number: Optional[str] = None
     unioncard_number: Optional[str] = None
     address: Optional[str] = None
@@ -113,6 +124,7 @@ class UserCreate(SQLModel):
 
 class UserUpdate(SQLModel):
     name: Optional[str] = None
+    initials: Optional[str] = None
     email: Optional[str] = None
     birthdate: Optional[date] = None
     address: Optional[str] = None
@@ -120,7 +132,7 @@ class UserUpdate(SQLModel):
     city: Optional[str] = None
     sex: Optional[str] = None
     phonenumber: Optional[str] = None
-    joined_in: Optional[str] = None
+    joined_in: Optional[int] = None
     bank_account_number: Optional[str] = None
     unioncard_number: Optional[str] = None
     institution: Optional[str] = None

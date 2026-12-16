@@ -1,11 +1,12 @@
-import React, { useState, useContext } from 'react'
-import { Nav, Navbar, NavDropdown, Container, Button } from 'react-bootstrap'
-import { NavLink } from 'react-router-dom'
-import UserMenu from './LoginMenu'
+import React, { useState, useContext, useEffect, useRef } from 'react'
+import { Nav, Navbar, NavDropdown, Container, Button, Image } from 'react-bootstrap'
+import { NavLink, useLocation } from 'react-router-dom'
+import UserMenu, { MobileUserMenu } from './LoginMenu'
 import { useQuery } from 'react-query'
 import { getPages } from './queries'
 import { useTranslation } from 'react-i18next'
 import { BsBoxArrowUpRight } from 'react-icons/bs'
+import missingAvatar from '../../images/avatar-missing.png'
 import { authContext } from '../../utils/AuthContext'
 // import LanguageSwitch from './LanguageSwitch' // replaced by NavLanguageSwitch
 import NavLanguageSwitch from './NavLanguageSwitch'
@@ -38,26 +39,67 @@ function getHighlightPages (pages) {
 }
 
 const NavBar = () => {
+  // Mobile menu open/closed. It closes when you go to another page (also via dropdown items,
+  // the user menu or the logo), and when you pick an item that opens elsewhere (external links).
+  const [expanded, setExpanded] = useState(false)
+  const location = useLocation()
+  useEffect(() => { setExpanded(false) }, [location.pathname, location.search])
+
+  // Mobile: the opened menu fills exactly the visible screen below the bar and scrolls by itself.
+  // Measured with window.innerHeight (the part of the screen you can actually see): CSS 100vh on
+  // phones also counts the space behind the browser's address/tool bars, so the last items would
+  // end up out of reach. Re-measured when the screen size changes (bars hiding, rotating).
+  // Measured from the bottom of the bar (logo / menu button row): the menu itself is still hidden
+  // (display: none) at the moment it opens, so measuring the menu gave 0 and it became too tall.
+  const collapseRef = useRef(null)
+  const navbarRef = useRef(null)
+  const setMenuHeight = () => {
+    const menu = collapseRef.current
+    const bar = navbarRef.current
+    if (!menu || !bar || window.innerWidth >= 992) return
+    const rowBottoms = ['.navbar-brand', '.navbar-toggler']
+      .map(selector => bar.querySelector(selector))
+      .filter(Boolean)
+      .map(element => element.getBoundingClientRect().bottom)
+    const top = Math.max(0, ...rowBottoms)
+    menu.style.setProperty('--menu-height', `${window.innerHeight - top}px`)
+  }
+  useEffect(() => {
+    if (!expanded) return
+    setMenuHeight()
+    window.addEventListener('resize', setMenuHeight)
+    return () => window.removeEventListener('resize', setMenuHeight)
+  }, [expanded])
+
   const { isLoading, isError, data } = useQuery('pages', getPages)
   const { t } = useTranslation('navigation')
   const pages = data || []
   const { user } = useContext(authContext)
   const memberPages = getPageLinksForMenu(pages, 'Leden')
   return (
-    <Navbar id='navbar-kronos' expand='lg' variant='dark' collapseOnSelect>
+    <Navbar ref={navbarRef} id='navbar-kronos' expand='lg' variant='dark' expanded={expanded} onToggle={setExpanded} onSelect={() => setExpanded(false)}>
       {/* When brand + menu don't fit on one line, the menu wraps to a second line by itself
           (flexbox wrap). justify-content-center then centres the brand alone on the first line.
           On one line nothing changes: the menu grows to fill the space, so the brand stays on the left.
           flex-wrap is needed because Bootstrap sets `flex-wrap: nowrap` on the container from the lg breakpoint. */}
       <Container className='flex-wrap justify-content-center'>
       <Navbar.Brand as={NavLink} to='/' href='/' exact>
+        {/* Very narrow screens: first the logo disappears, then "D.A.V.", so the bar stays on
+            one line with the menu button top right (Header.scss) */}
         <img src={logo} alt='' className='navbar-brand-logo' />
-        D.A.V. Kronos
+        <span className='navbar-brand-prefix'>D.A.V.&nbsp;</span>Kronos
       </Navbar.Brand>
       {/* NL | EN on mobile: outside the collapsible menu, next to the menu button (hidden from lg) */}
       <NavLanguageSwitch className='d-flex d-lg-none ml-auto mr-3' />
-      <Navbar.Toggle aria-controls='basic-navbar-nav' />
-      <Navbar.Collapse id='basic-navbar-nav' className='flex-wrap'>
+      {/* Menu button (mobile): profile photo when logged in, otherwise the hamburger */}
+      {user
+        ? (
+          <Navbar.Toggle aria-controls='basic-navbar-nav' className='navbar-toggler--avatar'>
+            <Image src={user.avatar_file?.path || missingAvatar} alt={t('menu')} roundedCircle className='navbar-avatar' />
+          </Navbar.Toggle>
+          )
+        : <Navbar.Toggle aria-controls='basic-navbar-nav' />}
+      <Navbar.Collapse id='basic-navbar-nav' className='flex-wrap' ref={collapseRef} onEntering={setMenuHeight} onEntered={setMenuHeight}>
         <Nav>
           {/* Association: agenda, committees, association pages, photos */}
           <NavDropdown title={t('association')} id='basic-nav-dropdown'>
@@ -94,9 +136,11 @@ const NavBar = () => {
             {getHighlightPages(pages)}
           </div>
           {/* "Users" link moved to the user dropdown (LoginMenu.js) */}
-          <UserMenu />
+          {/* Desktop: dropdown (avatar / Login). Mobile: the same items as normal menu items. */}
+          <div className='d-none d-lg-flex'><UserMenu /></div>
+          <div className='d-block d-lg-none'><MobileUserMenu /></div>
           {/* NL | EN on larger screens: right of the user menu (hidden on mobile) */}
-          <NavLanguageSwitch className='d-none d-lg-flex ml-3' />
+          <NavLanguageSwitch className='d-none d-lg-flex ml-2' />
           {/* <LanguageSwitch /> */}
         </Nav>
       </Navbar.Collapse>

@@ -1,0 +1,33 @@
+// Loading placeholders ("skeletons"), copied from Bootstrap 5.3's placeholder styling.
+// Bootstrap 4 doesn't have these. Same class names as Bootstrap 5, so after an upgrade this file can go.
+//
+// Usage: <p className='placeholder-glow'><span className='placeholder w-75' /></p>
+// The colour follows the text colour (currentColor), e.g. add `text-primary` for a green bar.
+
+.placeholder {
+  display: inline-block;
+  min-height: 1em;
+  vertical-align: middle;
+  cursor: wait;
+  background-color: currentColor;
+  opacity: 0.25;
+  border-radius: 0.25rem;
+}
+
+// Slow fade in and out, so it looks like something is loading
+.placeholder-glow .placeholder {
+  animation: placeholder-glow 2s ease-in-out infinite;
+}
+
+@keyframes placeholder-glow {
+  50% {
+    opacity: 0.1;
+  }
+}
+
+// No animation for people who turned on "reduce motion"
+@media (prefers-reduced-motion: reduce) {
+  .placeholder-glow .placeholder {
+    animation: none;
+  }
+}
