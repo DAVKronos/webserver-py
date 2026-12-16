@@ -32,7 +32,9 @@ const EditNewsItem = ({ newsItem }) => {
       objectName='newsItem'
       updateFunction={updateNewsItem}
       onSuccess={onSuccess}
+      pageLayout
       FormComponent={NewsItemForm}
+      requiredFields={['title_nl', 'title_en', 'content_nl', 'content_en']}
     />
   )
 }

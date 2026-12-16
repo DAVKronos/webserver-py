@@ -85,7 +85,7 @@ const Subscriptions = ({ agendaItem }) => {
       <Card.Header>
         {t('subscriptions.list')} <br />
         <small>{formatDistanceToNow(new Date(agendaItem.subscription_deadline), lang, true)}</small><br />
-        {subscriptionOpen && agendaItem.max_subscriptions && <small>{t('subscriptions.placesLeft', { places: agendaItem.maxsubscription - subscriptions.length })}</small>}
+        {subscriptionOpen && agendaItem.max_subscriptions && <small>{t('subscriptions.placesLeft', { places: agendaItem.max_subscriptions - subscriptions.length })}</small>}
       </Card.Header>
       <ListGroup variant='flush'>
         {subscriptions && subscriptions.map(subscription => {

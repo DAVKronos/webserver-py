@@ -1,181 +1,144 @@
 import React from 'react'
-import { Col, Row, Table, Image, Button } from 'react-bootstrap'
+import { Col, Row, Image, Button } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import { UserTypeName } from './UserType'
 import { useQuery } from 'react-query'
 import { Can } from '../../utils/auth-helper'
-import { getUser } from './queries'
+import { getUserCommittees, getUser } from './queries'
 import { subject } from '@casl/ability'
 
 import { Link, useHistory } from 'react-router-dom'
+import missingAvatar from '../../images/avatar-missing.png'
+import AdminCard from '../Generic/AdminCard'
+
+import './User.scss'
 
 const User = (props) => {
   const id = parseInt(props.match.params.id)
-  const { isLoading, data: user } = useQuery(['users', id], getUser)
+  const { isLoadingUser, data: user } = useQuery(['users', id], getUser)
+  const { isLoadingCommittees, data: committees } = useQuery(['users', id, 'committees'], getUserCommittees)
   const { t, i18n } = useTranslation('userpage')
   const lang = i18n.language
-  if (user) {
-    const date = new Date(user.birthdate)
-    const created_at = new Date(user.created_at)
-    return (
-      <>
-        <h1>{user.name}</h1>
-        <Row>
-          <Col>
-            <Table>
-              <tbody>
-                <tr>
-                  <td>
-                    <b>{t('initials')}</b>
-                  </td>
-                  <td>{user.initials}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('birthdate')}</b>
-                  </td>
-                  <td>{date.toLocaleDateString()}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>E-mail</b>
-                  </td>
-                  <td>{user.email}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('membertype')}</b>
-                  </td>
-                  <td>
-                    <UserTypeName id={user.user_type_id} />
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('phonenumber')}</b>
-                  </td>
-                  <td>{user.phonenumber}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('address')}</b>
-                  </td>
-                  <td>{user.address}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('postalcode')}</b>
-                  </td>
-                  <td>{user.postalcode}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('city')}</b>
-                  </td>
-                  <td>{user.city}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('study')}</b>
-                  </td>
-                  <td>{user.studie}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('institution')}</b>
-                  </td>
-                  <td>{user.instelling}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>Start</b>
-                  </td>
-                  <td>{user.aanvang}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('sex')}</b>
-                  </td>
-                  <td>{user.sex}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('licensenumber')}</b>
-                  </td>
-                  <td>{user.licensenumber}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('unioncardnumber')}</b>
-                  </td>
-                  <td>{user.xtracard}</td>
-                </tr>
-                <tr>
-                  <td>
-                    <b>{t('paperkronometer')}</b>
-                  </td>
-                  <td>{user.papieren_kronometer.toString()}</td>
-                </tr>
-                <Can I='manage' this='User'>
-                  <tr>
-                    <td>
-                      <b>{t('banknumber')}</b>
-                    </td>
-                    <td>{user.bank_account_number}</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>IBAN</b>
-                    </td>
-                    <td>{user.iban}</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <b>{t('createdat')}</b>
-                    </td>
-                    <td>{created_at.toLocaleDateString()}</td>
-                  </tr>
+  if (!user) return null
+  const date = new Date(user.birthdate)
+  const created_at = new Date(user.created_at)
+  const userType = i18n.language === 'nl' ? user.user_type && user.user_type.name_nl : user.user_type && user.user_type.name_en
+
+  // Helpers for the info block
+  const formatDate = (value) => (value ? new Date(value).toLocaleDateString() : '-')
+  const formatYear = (value) => (value ? new Date(value).getFullYear() : '-')
+  const show = (value) => value || '-'
+  // "t.n.v. Hr./Mw." based on gender, nothing for other
+  const salutation = (sex) => (sex === 'Male' ? 'Hr. ' : sex === 'Female' ? 'Mw. ' : '')
+
+  return (
+    <Row>
+      {/* Left column: back to the members overview, scrolled to this member */}
+      <Col md={2}>
+        <Can I='view' a='User'>
+          <Button variant='link' className='px-0' as={Link} to={`/users#user-${user.id}`}>
+            &lt;&lt;&lt; {t('backToMembers')}
+          </Button>
+        </Can>
+      </Col>
+
+      <Col md={8} className='bg-white px-0'>
+        <div className='kronos-header user-header'>
+          <h1>{user.name}</h1>
+          {/* Profile picture: circle, its centre on the bottom edge of the header */}
+          <Image src={user.avatar_file?.path || missingAvatar} alt={user.name} roundedCircle className='user-avatar' />
+        </div>
+        <div className='page-content user-info'>
+          {/* General */}
+          <Row>
+            <Col md={6}>
+              <p className='mb-1'>{t('sex')}: <b>{show(user.sex)}</b></p>
+              <p>{t('birthdate')}: <b>{formatDate(user.birthdate)}</b></p>
+            </Col>
+          </Row>
+
+          {/* Contact & address */}
+          <Row>
+            <Col md={6}>
+              <h3>{t('contact')}</h3>
+              <p>
+                {t('email')}: <b><a href={`mailto:${user.email}`}>{user.email}</a></b><br />
+                {t('phone')}: <b>{show(user.phonenumber)}</b>
+              </p>
+            </Col>
+            <Can I='view.extended' this='User'>
+              <Col md={6}>
+                <h3>{t('address')}</h3>
+                <p>
+                  {user.address}<br />
+                  {user.postalcode}, {user.city}
+                </p>
+              </Col>
+            </Can>
+          </Row>
+
+          <hr />
+
+          {/* Membership & study */}
+          <Row>
+            <Col md={6}>
+              <h3>{t('membership')}</h3>
+              <p>
+                <em>{show(userType)}</em><br />
+                {t('kronautSince')} {formatYear(user.created_at)}
+                <Can I='view.extended' this='User'>
+                  <br />{t('auLicensenumber')}: <b>{show(user.license_number)}</b>
                 </Can>
-                <tr>
-                  <td>
-                    <b>{t('Committees')}</b>
-                  </td>
-                  <td>
-                    {user.Committees
-                      .map((c) => (lang === 'nl' ? c.name : c.name_en))
-                      .toString()}
-                  </td>
-                </tr>
-              </tbody>
-            </Table>
-          </Col>
-          <Col>
-            <section className='polaroid'>
-              <figure>
-                <Image src={user.avatar_file.path} />
-                <figcaption>{user.name}</figcaption>
-              </figure>
-            </section>
-          </Col>
-        </Row>
-        <Row>
-          <Col>
-            <Can I='update' this={subject('User', user)}>
-              <Button as={Link} to={`/users/${user.id}/edit`}>
-                {t('generic:edit')}
-              </Button>
-            </Can>
-            <Can I='editpassword' this={subject('User', user)}>
-              <Button as={Link} to={`/users/${user.id}/password/edit`}>
-                {t('changePassword')}
-              </Button>
-            </Can>
-          </Col>
-        </Row>
-      </>
-    )
-  }
-  return null
+              </p>
+            </Col>
+            <Col md={6}>
+              <h3>{t('study')}</h3>
+              <p>
+                <em>{show(user.study)}</em><br />
+                {t('studentAt')} {show(user.institution)} {t('since')} {show(user.joined_in)}
+                <Can I='view.extended' this='User'>
+                  <br />{t('studentnumber')}: <b>{show(user.unioncard_number)}</b>
+                </Can>
+              </p>
+            </Col>
+          </Row>
+
+          {/* Bank info */}
+          <Can I='view.extended' this='User'>
+            <h3>{t('bankInfo')}</h3>
+            <p>
+              IBAN: <b>{show(user.bank_account_number)}</b><br />
+              <em>{t('accountHolder')} {salutation(user.sex)}{user.initials}</em>
+            </p>
+          </Can>
+
+          {/* Committees */}
+          <h3>{t('Committees')}</h3>
+          {committees && committees.length > 0
+            ? (
+              <ul>
+                {committees.map((c) => (
+                  <li key={c.id}>{lang === 'nl' ? c.name_nl : c.name_en}</li>
+                ))}
+              </ul>
+              )
+            : <p>-</p>}
+
+        </div>
+      </Col>
+
+      {/* Settings card on the side, like the news, info and committee pages */}
+      <Col md={2}>
+        <Can I='edit' this={subject('User', user)}>
+          <AdminCard>
+            <Button size='sm' variant='warning' block as={Link} to={`/users/${user.id}/edit`}>
+              {t('generic:edit')}
+            </Button>
+          </AdminCard>
+        </Can>
+      </Col>
+    </Row>
+  )
 }
 
 export default User

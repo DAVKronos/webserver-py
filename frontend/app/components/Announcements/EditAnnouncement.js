@@ -35,6 +35,7 @@
         objectName='announcement'
         updateFunction={updateAnnouncement}
         onSuccess={onSuccess}
+        pageLayout
         FormComponent={AnnouncementForm}
       />
     )

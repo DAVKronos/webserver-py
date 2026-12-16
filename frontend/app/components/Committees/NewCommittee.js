@@ -23,9 +23,10 @@ const NewCommittee = () => {
 
   return (
     <NewObjectComponent
-      objectName='committee'
+      objectName='Committee'
       createFunction={createCommittee}
       onSuccess={onSuccess}
+      pageLayout
       FormComponent={CommitteeForm}
     />
   )

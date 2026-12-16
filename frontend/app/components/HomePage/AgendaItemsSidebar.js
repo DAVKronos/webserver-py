@@ -7,7 +7,7 @@ import DefaultSpinner from '../Generic/Spinner'
 
 function AgendaItemsSideBar () {
   const { isLoading, isError, data, error } = useQuery('agendaitems', agendaItems)
-  const agendaitems = data && data.filter(agendaitem => !agendaitem.agendaitem_type?.name.match('Training'))
+  const agendaitems = data && data.filter(agendaitem => !agendaitem.agendaitem_type.name_nl.match('Training'))
   let content
   if (isLoading) {
     content = <DefaultSpinner />
@@ -17,7 +17,7 @@ function AgendaItemsSideBar () {
 
   return (
     <Card className='side-panel'>
-      <Card.Header>Agenda</Card.Header>
+      <Card.Header><h6 className='mb-0'>Agenda</h6></Card.Header>
       <ListGroup variant='flush'>
         {content}
       </ListGroup>

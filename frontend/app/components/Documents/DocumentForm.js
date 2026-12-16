@@ -22,11 +22,13 @@ const documentFields = [
   {
     name: 'folder_id',
     type: 'reference',
+    required: true,
     itemQuery: [['folders'], getFolders]
   },
   {
     name: 'file',
-    type: 'file'
+    type: 'file',
+    required: true
   }
 ]
 

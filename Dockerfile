@@ -1,4 +1,4 @@
-FROM node:23.3-alpine3.19 AS esbuild
+FROM node:24-alpine AS esbuild
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/esbuild.js ./
 RUN npm ci
@@ -7,24 +7,25 @@ COPY ./frontend/app ./app
 RUN npm run build:prod
 
 FROM python:3.11 AS builder
-ENV POETRY_VERSION=1.8.3 \
-    POETRY_HOME="/opt/poetry" \
-    POETRY_VIRTUALENVS_IN_PROJECT=true \
+ENV POETRY_VIRTUALENVS_IN_PROJECT=true \
     POETRY_NO_INTERACTION=1
-ENV PATH="$POETRY_HOME/bin:$PATH"
 
 WORKDIR /app
 
-RUN curl -sSL https://install.python-poetry.org | python3 -
+RUN pip install --no-cache-dir poetry==1.8.3
 
 COPY pyproject.toml poetry.lock ./
 RUN touch README.md
 
 RUN poetry install --without=dev --no-root
 
+# Debian 10 (OpenSSL 1.1.1) on purpose: with Debian 12 (OpenSSL 3) the app couldn't reach the database
+# on the server. Buster is end of life, so move on once the database side is sorted out.
 FROM python:3.11-slim-buster AS runtime
 ENV VIRTUAL_ENV=/app/.venv \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 WORKDIR /app
 COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
@@ -32,7 +33,7 @@ COPY ./app ./app
 COPY ./templates ./templates
 
 RUN mkdir static
-COPY --from=esbuild ./app/build ./static/react
+COPY --from=esbuild /app/build ./frontend_build
 
-EXPOSE 8001
+EXPOSE 8000
 CMD ["python", "-m", "app.main"]

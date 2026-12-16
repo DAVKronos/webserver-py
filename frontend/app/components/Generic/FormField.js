@@ -3,8 +3,7 @@ import { Col, Form, Row } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import DatePicker, { registerLocale } from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
-import nl from 'date-fns/locale/nl'
-import en from 'date-fns/locale/en-GB'
+import { nl, enGB as en } from 'date-fns/locale'
 import DefaultSpinner from './Spinner'
 import Select from 'react-select'
 
@@ -14,22 +13,27 @@ import { langFromLocale } from '../../utils/date-format'
 registerLocale('nl', nl)
 registerLocale('en', en)
 
-const FormField = ({ modelName, fieldName, value, setValue, type, ...props }) => {
+const FormField = ({ modelName, fieldName, value, setValue, type, required, ...props }) => {
   return (
     <Form.Group as={Row} controlId={fieldName}>
       <Form.Label column sm='2'>
-        <FieldLabel modelName={modelName} fieldName={fieldName} />
+        <FieldLabel modelName={modelName} fieldName={fieldName} required={required} />
       </Form.Label>
       <Col sm='10'>
-        <FieldControl setValue={setValue} value={value} type={type} {...props} />
+        <FieldControl setValue={setValue} value={value} type={type} required={required} {...props} />
       </Col>
     </Form.Group>
   )
 }
 
-const FieldLabel = ({ modelName, fieldName }) => {
+const FieldLabel = ({ modelName, fieldName, required }) => {
   const { t } = useTranslation('models')
-  return t(`${modelName}.${fieldName}`)
+  return (
+    <>
+      {t(`${modelName}.${fieldName}`)}
+      {required && <span className='text-danger' aria-hidden='true'> *</span>}
+    </>
+  )
 }
 
 const ReferenceControl = ({ value, setValue, required, itemQuery, multiple, ...props }) => {
@@ -99,16 +103,17 @@ const OptionControl = ({ value, setValue, required, options, ...props }) => {
 }
 
 const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) => {
+  const { i18n } = useTranslation()
   if (type === 'reference') {
     const allProps = { type, value, setValue, required, itemQuery, ...props }
     return <ReferenceControl {...allProps} />
   } else if (type === 'date' || type === 'datetime' || type === 'time') {
-    const { i18n } = useTranslation()
     const lang = langFromLocale(i18n.language)
-    if (!value) {
-      value = new Date()
-    } else if (!(value instanceof Date)) {
-      value = new Date(value)
+    let date = value
+    if (!date) {
+      date = new Date()
+    } else if (!(date instanceof Date)) {
+      date = new Date(date)
     }
     const { size } = props
     const className = size ? `form-control form-control-${size}` : 'form-control'
@@ -116,7 +121,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     if (type === 'datetime') {
       return (
         <DatePicker
-          selected={value}
+          selected={date}
           locale={lang}
           showTimeSelect
           dateFormat='Pp'
@@ -128,7 +133,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     } else if (type === 'time') {
       return (
         <DatePicker
-          selected={value}
+          selected={date}
           locale={lang}
           showTimeSelect
           showTimeSelectOnly
@@ -144,7 +149,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     }
 
     return (
-      <DatePicker selected={value} locale={lang} className='form-control form-control-sm' onChange={(date) => setValue(date)} />
+      <DatePicker selected={date} locale={lang} className='form-control form-control-sm' onChange={(date) => setValue(date)} />
     )
   } else if (type === 'boolean') {
     return <Form.Check type='checkbox' checked={value} onChange={() => setValue(!value)} {...props} />
@@ -154,7 +159,7 @@ const FieldControl = ({ type, value, setValue, required, itemQuery, ...props }) 
     }
     return <Form.Control type='text' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'textarea') {
-    return <Form.Control as='textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
+    return <Form.Control as='textarea' className='form-field-textarea' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'number') {
     return <Form.Control type='number' value={value || ''} onChange={(e) => setValue(e.target.value)} {...props} />
   } else if (type === 'file') {

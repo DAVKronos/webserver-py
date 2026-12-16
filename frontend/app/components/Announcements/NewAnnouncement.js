@@ -20,6 +20,7 @@ const NewAnnouncement = () => {
       objectName='announcement'
       createFunction={createAnnouncement}
       onSuccess={onSuccess}
+      pageLayout
       FormComponent={AnnouncementForm}
     />
   )

@@ -1,19 +1,23 @@
 import React, { useState } from 'react'
-import { Table, Button } from 'react-bootstrap'
+import { Table, Button, Row, Col } from 'react-bootstrap'
 import { useQuery, useQueryCache } from 'react-query'
 import { useTranslation } from 'react-i18next'
 import {
   createCommitteeMembership,
   getCommittee,
   getCommitteeMemberships,
-  removeCommitteeMembership
+  removeCommitteeMembership,
+  removeCommittee
 } from './queries'
 import DefaultSpinner from '../Generic/Spinner'
 import MultiLanguageText from '../Generic/MultiLanguageText'
 import { FieldControl } from '../Generic/FormField'
 import { Can } from '../../utils/auth-helper'
+import { Link, useHistory } from 'react-router-dom'
+import AdminCard from '../Generic/AdminCard'
 
 import { getUsers } from '../Users/queries'
+import RemoveButton from '../Generic/RemoveButton'
 
 
 const NewCommitteeMember = ({ CommitteeId }) => {
@@ -92,14 +96,14 @@ const CommitteeMembershipRow = ({ membership, removeFunction }) => {
       <td>{membership.function}</td>
       <td>
         <Can I='delete' a='CommitteeMembership'>
-          <Button
+          <RemoveButton
             variant='danger'
             disabled={removing}
             size='sm'
-            onClick={onClickRemove}
+            onRemove={onClickRemove}
           >
             {removing ? <DefaultSpinner inline size='sm' /> : 'Verwijder'}
-          </Button>
+          </RemoveButton>
         </Can>
       </td>
     </tr>
@@ -110,6 +114,8 @@ const CommitteeMembershipRow = ({ membership, removeFunction }) => {
 function Committee (props) {
   const id = parseInt(props.match.params.id)
   const queryCache = useQueryCache()
+  const history = useHistory()
+  const { t } = useTranslation('generic')
 
   const { isLoading, data } = useQuery(
     ['committees', id],
@@ -131,6 +137,14 @@ function Committee (props) {
     return <h1>Committee not found</h1>
   }
 
+  // Remove the whole committee (Settings card), then back to the overview
+  const onClickRemoveCommittee = () => {
+    return removeCommittee(Committee.id).then(() => {
+      queryCache.invalidateQueries(['committees'], { exact: true })
+      history.push('/committees')
+    })
+  }
+
   const removeFunction = (membershipId) => {
     return removeCommitteeMembership(Committee.id, membershipId).then(() => {
       queryCache.invalidateQueries(
@@ -141,49 +155,78 @@ function Committee (props) {
   }
 
   return (
-    <>
-      <h1>
-        <MultiLanguageText nl={Committee.name_nl} en={Committee.name_en} />
-      </h1>
+    <Row>
+      {/* Left column: back to the committees overview, scrolled to this committee */}
+      <Col md={2}>
+        <Button variant='link' className='px-0' as={Link} to={`/committees#committee-${Committee.id}`}>
+          &lt;&lt;&lt; {t('committeePage:backToCommittees')}
+        </Button>
+      </Col>
 
-      <p className='lead'>
-        <MultiLanguageText
-          nl={Committee.description_nl}
-          en={Committee.description_en}
-        />
-      </p>
+      <Col md={8} className='bg-white px-0'>
+        <div className='kronos-header'>
+          <h1>
+            <MultiLanguageText nl={Committee.name_nl} en={Committee.name_en} />
+          </h1>
+        </div>
 
-      <Table striped>
-        <thead>
-          <tr>
-            <th>Naam</th>
-            <th>Functie</th>
-            <Can I='delete' a='CommitteeMembership'>
-              <th>Action</th>
+        <div className='page-content'>
+          <p className='lead'>
+            <MultiLanguageText
+              nl={Committee.description_nl}
+              en={Committee.description_en}
+            />
+          </p>
+
+          <Table striped>
+            <thead>
+              <tr>
+                <th>Naam</th>
+                <th>Functie</th>
+                <Can I='delete' a='CommitteeMembership'>
+                  <th>Action</th>
+                </Can>
+              </tr>
+            </thead>
+
+            <tbody>
+              {memberships &&
+                memberships.map((membership) => {
+                  return (
+                    <CommitteeMembershipRow
+                      key={membership.id}
+                      removeFunction={removeFunction}
+                      membership={membership}
+                    />
+                  )
+                })}
+
+              <Can I='create' a='CommitteeMembership'>
+                <NewCommitteeMember CommitteeId={Committee.id} />
+              </Can>
+            </tbody>
+          </Table>
+
+          {isMembershipsLoading && <DefaultSpinner />}
+        </div>
+      </Col>
+
+      {/* Settings card on the side, like the news and info pages */}
+      <Col md={2}>
+        <Can I='update' a='Committee'>
+          <AdminCard>
+            <Button size='sm' variant='warning' block as={Link} to={`/committees/${Committee.id}/edit`}>
+              {t('edit')}
+            </Button>
+            <Can I='delete' a='Committee'>
+              <RemoveButton size='sm' block onRemove={onClickRemoveCommittee}>
+                {t('remove')}
+              </RemoveButton>
             </Can>
-          </tr>
-        </thead>
-
-        <tbody>
-          {memberships &&
-            memberships.map((membership) => {
-              return (
-                <CommitteeMembershipRow
-                  key={membership.id}
-                  removeFunction={removeFunction}
-                  membership={membership}
-                />
-              )
-            })}
-
-          <Can I='create' a='CommitteeMembership'>
-            <NewCommitteeMember CommitteeId={Committee.id} />
-          </Can>
-        </tbody>
-      </Table>
-
-      {isMembershipsLoading && <DefaultSpinner />}
-    </>
+          </AdminCard>
+        </Can>
+      </Col>
+    </Row>
   )
 }
 

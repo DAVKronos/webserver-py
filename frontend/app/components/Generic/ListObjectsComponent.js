@@ -3,6 +3,7 @@ import { Table, Button } from 'react-bootstrap'
 import { useTranslation } from 'react-i18next'
 import DefaultSpinner from '../Generic/Spinner'
 import { Link } from 'react-router-dom'
+import RemoveButton from './RemoveButton'
 
 const ListObjectsComponent = ({
   columns = [],
@@ -20,7 +21,7 @@ const ListObjectsComponent = ({
           {columns.map((column) => {
             return <th key={column}>{t(`models:${modelName}.${column}`)}</th>
           })}
-          <th colSpan={2}>Acties</th>
+          <th colSpan={2}>{t('admin:actions')}</th>
         </tr>
       </thead>
       <tbody>
@@ -47,24 +48,24 @@ const ListObjectsComponent = ({
                     as={Link}
                     to={`${baseUrl}/${object.id}/edit`}
                   >
-                    Bewerk
+                    {t('edit')}
                   </Button>
                 </td>
                 <td>
-                  <Button
+                  <RemoveButton
                     variant='danger'
                     disabled={removingThis}
                     size='sm'
-                    onClick={onClickRemove}
+                    onRemove={onClickRemove}
                   >
                     {removingThis
                       ? (
                         <DefaultSpinner inline size='sm' />
                         )
                       : (
-                          'Verwijder'
+                          t('remove')
                         )}
-                  </Button>
+                  </RemoveButton>
                 </td>
               </tr>
             )

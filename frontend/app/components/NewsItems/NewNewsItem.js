@@ -19,6 +19,8 @@ const NewNewsItem = () => {
       FormComponent={NewsItemForm}
       createFunction={createNewsItem}
       onSuccess={onSuccess}
+      pageLayout
+      requiredFields={['title_nl', 'title_en', 'content_nl', 'content_en']}
     />
   )
 }

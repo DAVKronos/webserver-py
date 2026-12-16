@@ -20,7 +20,7 @@ const DocumentRouter = () => {
         path='/documents/new'
         component={NewDocument}
         action='create'
-        subject='document'
+        subject='File'
       />
 
       {/* EDIT */}

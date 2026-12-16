@@ -20,13 +20,20 @@ import UserTypesRouter from './components/UserTypes'
 import AdminRouter from './components/Admin'
 import { Container } from 'react-bootstrap'
 import PrivateRoute from './components/Generic/PrivateRoute'
+import Footer from './components/Footer/Footer'
+import Announcement from './components/HomePage/Announcement'
 
 const AppRouter = () => {
   return (
     <Router>
-      <Container fluid='lg'>
-        <Header />
+      <div className='app-layout'>
+        <Header/>
         <div className='main'>
+          {/* Homepage banner: outside the Container, so it is full width and touches the nav bar */}
+          <Route exact path={['/', '/home']}>
+            <Announcement />
+          </Route>
+          <Container fluid='lg'>
           <Switch>
             <Route exact path='/'>
               <HomePage key='home' />
@@ -70,8 +77,10 @@ const AppRouter = () => {
             </Route>
 
           </Switch>
+          </Container>
         </div>
-      </Container>
+        <Footer />
+      </div>
     </Router>
   )
 }
