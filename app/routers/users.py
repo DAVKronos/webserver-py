@@ -185,10 +185,8 @@ async def create_user(data: UserCreate, database: Database, user_context: Annota
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
     
     t = now()
-    # OPEN DECISION: may the board set a password here, or should every new user get the email?
-    # For now both work: a password in the request is used, without one the user is invited.
-    # To always invite, ignore data.password here (and drop the field from NewUser.js).
-    password_hash = hash_password(data.password) if data.password else unusable_password_hash()
+
+    password_hash = unusable_password_hash()
     user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': password_hash})
     
     database.add(user)
@@ -196,13 +194,12 @@ async def create_user(data: UserCreate, database: Database, user_context: Annota
     await database.refresh(user)
 
     response = UserCreateResponse.model_validate(user)
-    if not data.password:
-        # The user exists either way; if the mail fails it can be sent again later.
-        response.invite_email = await send_set_password_mail(user, "invite")
+    response.invite_email = await send_set_password_mail(user, "invite")
     return response
 
 @router.post("/{id}/send-password-email")
-async def send_password_email(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
+async def send_password_email(id: int, database: Database, 
+                              user_context: Annotated[UserContext, Depends(get_current_user)]):
     """(Re)send the email with a link to set a password, e.g. when the first one expired."""
     user = await database.get(User, id)
     if not user:

@@ -8,16 +8,20 @@ import { useTranslation } from 'react-i18next'
 const ForgotPasswordPage = () => {
   const { t } = useTranslation('loginMenu')
   const [email, setEmail] = useState('')
-  const [resetSent, setResetSent] = useState({ loading: false, succesfull: false, failed: false })
+  const [resetState, setResetState] = useState({ loading: false, sent: false, resent: false, failed: false })
+
+  const sendResetLink = (isResend = false) => {
+    setResetState((prev) => ({ ...prev, loading: true, failed: false }))
+    forgotPassword(email.trim()).then(() => {
+      setResetState({ loading: false, sent: true, resent: isResend, failed: false })
+    }, () => {
+      setResetState((prev) => ({ ...prev, loading: false, failed: true }))
+    })
+  }
 
   const onSubmit = (e) => {
     e.preventDefault()
-    setResetSent({ loading: true, succesfull: false, failed: false })
-    forgotPassword(email.trim()).then(() => {
-      setResetSent({ loading: false, succesfull: true, failed: false })
-    }, () => {
-      setResetSent({ loading: false, succesfull: false, failed: true })
-    })
+    sendResetLink(false)
   }
 
   return (
@@ -29,9 +33,9 @@ const ForgotPasswordPage = () => {
       </Row>
       <Row>
         <Col md={6}>
-          {resetSent.loading && <DefaultSpinner />}
-          {resetSent.failed && <Alert variant='danger'>{t('resetPasswordFailedMessage')}</Alert>}
-          {!resetSent.loading && !resetSent.succesfull &&
+          {resetState.loading && !resetState.sent && <DefaultSpinner />}
+          {resetState.failed && <Alert variant='danger'>{t('resetPasswordFailedMessage')}</Alert>}
+          {!resetState.loading && !resetState.sent &&
             <Form onSubmit={onSubmit}>
               <p>{t('forgotPasswordExplanation')}</p>
               <Form.Group>
@@ -46,8 +50,20 @@ const ForgotPasswordPage = () => {
 
               <Button type='submit'>{t('resetPassword')}</Button>
             </Form>}
-          {!resetSent.loading && resetSent.succesfull &&
-            <Alert variant='success'>{t('resetPasswordSentMessage')}</Alert>}
+          {resetState.sent && (
+            <>
+              <Alert variant='success'>
+                {resetState.resent ? t('resetPasswordResentMessage') : t('resetPasswordSentMessage')}
+              </Alert>
+              <Button
+                variant='outline-primary'
+                onClick={() => sendResetLink(true)}
+                disabled={resetState.loading}
+              >
+                {resetState.loading ? <DefaultSpinner inline size='sm' /> : t('resendResetLink')}
+              </Button>
+            </>
+          )}
         </Col>
       </Row>
     </>

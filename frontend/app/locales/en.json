@@ -157,7 +157,9 @@
     "resetPassword": "Send link",
     "incorrectCredentials": "Username or password incorrect.",
     "forgotPasswordExplanation": "Enter the email address of your account and we'll email you a link to set a new password.",
-    "resetPasswordFailedMessage": "Something went wrong. Please try again later."
+    "resetPasswordFailedMessage": "Something went wrong. Please try again later.",
+    "resendResetLink": "Resend link",
+    "resetPasswordResentMessage": "If an account with this email address exists, we have sent a new link to set your password. Also check your spam folder."
   },
   "footer": {
     "sponsors": "Sponsors",
