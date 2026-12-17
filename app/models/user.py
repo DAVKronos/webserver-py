@@ -1,4 +1,5 @@
-from typing import List, Optional, TYPE_CHECKING
+from typing import List, Literal, Optional, TYPE_CHECKING
+from pydantic import field_validator
 from sqlmodel import Field, Relationship, SQLModel
 from .base import TimestampModel
 from datetime import datetime, date
@@ -106,21 +107,42 @@ class UserExtendedResponse(UserBasicResponse):
     city: Optional[str] = None
     avatar_file: Optional["FileResponse"] = None
 
+class UserCreateResponse(UserExtendedResponse):
+    # Only set when the user was created without a password: whether the email with the link
+    # to set one was "sent", "logged" (no [mail] configured) or "failed".
+    invite_email: Optional[Literal["sent", "logged", "failed"]] = None
+
+def _normalize_email(email: Optional[str]) -> str:
+    if email is None:
+        raise ValueError("Email cannot be empty")
+    cleaned = email.strip()
+    if not cleaned:
+        raise ValueError("Email cannot be empty")
+    return cleaned
+
+
 class UserCreate(SQLModel):
     name: str
+    initials: Optional[str] = None
     email: str
-    password: str
+    # Leave out to email the new user a link to set their own password.
+    password: Optional[str] = None
     birthdate: date
     address: str
     postalcode: str
     city: str
     sex: str
     phonenumber: str
-    user_type_id: str
+    user_type_id: int
     bank_account_number: str
     unioncard_number: str
     institution: str
     joined_in: int
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, email: str) -> str:
+        return _normalize_email(email)
 
 class UserUpdate(SQLModel):
     name: Optional[str] = None
@@ -137,6 +159,11 @@ class UserUpdate(SQLModel):
     unioncard_number: Optional[str] = None
     institution: Optional[str] = None
     user_type_id: Optional[int] = None
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, email: Optional[str]) -> str:
+        return _normalize_email(email)
 
 
 ######################################

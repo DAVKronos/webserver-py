@@ -1,11 +1,12 @@
 from fastapi import APIRouter, HTTPException, Depends, status, Form, UploadFile, File
 from io import BytesIO
 from pathlib import Path
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import extract
-from sqlmodel import select, or_
+from sqlmodel import select, or_, func
 from ..dependencies import Database
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Optional
 from pathlib import Path
 from ..models.user import *
 from ..models.committees import *
@@ -14,6 +15,7 @@ from ..time_utils import now
 from ..permissions import *
 from ..file_utils import delete_file_from_disk, store_file
 from ..image_utils import compress_image
+from ..set_password import send_set_password_mail, unusable_password_hash
 import json
 
 # All user endpoints need authentication
@@ -34,6 +36,32 @@ def _is_discoverable_user(user: User) -> bool:
 
 def _filter_discoverable_users(query):
     return query.where(User.user_type_id.in_(DISCOVERABLE_USER_TYPE_IDS))
+
+
+async def _ensure_email_available(
+    database: Database, email: str, exclude_user_id: Optional[int] = None
+) -> None:
+    """Reject duplicate emails case-insensitively before hitting DB constraints."""
+    normalized = email.strip().lower()
+    query = select(User.id).where(func.lower(func.trim(User.email)) == normalized)
+    if exclude_user_id is not None:
+        query = query.where(User.id != exclude_user_id)
+    if (await database.exec(query)).first() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A user with this email address already exists.",
+        )
+
+
+async def _save_user(database: Database, user: User) -> None:
+    database.add(user)
+    try:
+        await database.commit()
+    except IntegrityError:
+        await database.rollback()
+        await _ensure_email_available(database, user.email, exclude_user_id=user.id)
+        raise
+    await database.refresh(user)
 
 
 @router.get("")
@@ -127,12 +155,13 @@ async def update_user(
     ):
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
+    if "email" in user_dict:
+        await _ensure_email_available(database, user_dict["email"], exclude_user_id=id)
+
     user.sqlmodel_update(user_dict)
     user.updated_at = now()
 
-    database.add(user)
-    await database.commit()
-    await database.refresh(user)
+    await _save_user(database, user)
     return user
 
 # TODO: Remove old avatar if present
@@ -176,19 +205,41 @@ async def upload_user_avatar(
         print(f"Avatar upload failed: {e}")
         raise HTTPException(status_code=500, detail="Failed to upload avatar")
 
-@router.post("", response_model=UserExtendedResponse)
+@router.post("", response_model=UserCreateResponse)
 async def create_user(data: UserCreate, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
+    """Without a password the account can't be logged into yet, and the user gets an email
+    with a link to set their password (POST /users/{id}/send-password-email sends it again)."""
     if not user_can(user_context.permissions, CREATE, "User"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
-    
+
+    await _ensure_email_available(database, data.email)
+
     t = now()
-    user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': hash_password(data.password)})
-    
-    database.add(user)
-    await database.commit()
-    await database.refresh(user)
-     
-    return user
+
+    password_hash = unusable_password_hash()
+    user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': password_hash})
+
+    await _save_user(database, user)
+
+    response = UserCreateResponse.model_validate(user)
+    response.invite_email = await send_set_password_mail(user, "invite")
+    return response
+
+@router.post("/{id}/send-password-email")
+async def send_password_email(id: int, database: Database, 
+                              user_context: Annotated[UserContext, Depends(get_current_user)]):
+    """(Re)send the email with a link to set a password, e.g. when the first one expired."""
+    user = await database.get(User, id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not (user_can(user_context.permissions, EDIT_EXTENDED, "User", user)
+            or user_can(user_context.permissions, CREATE, "User")):
+        raise HTTPException(status.HTTP_403_FORBIDDEN)
+
+    result = await send_set_password_mail(user, "invite")
+    if result == "failed":
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail="The email could not be sent.")
+    return {"detail": "Email sent.", "email": result}
 
 @router.get("/{id}/committees", response_model=list[CommitteePublicResponse])
 async def get_committees(id: int, database: Database):

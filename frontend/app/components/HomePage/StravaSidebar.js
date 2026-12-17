@@ -18,7 +18,6 @@ const StravaSidebar = () => {
           height='468' // 454px widget + 14px room for the card's rounded bottom corners
           scrolling='no'
           frameBorder='0'
-          allowTransparency
           loading='lazy'
           className='d-block'
         />

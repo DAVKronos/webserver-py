@@ -91,6 +91,19 @@ const UserTableSkeleton = ({ count = 8 }) => (
   </Table>
 )
 
+// Header cell that can be clicked to sort
+const SortHeader = ({ column, sort, onSort, children }) => (
+  <th
+    onClick={() => onSort(column)}
+    className='text-nowrap'
+    style={{ cursor: 'pointer', userSelect: 'none' }}
+    aria-sort={sort.column === column ? (sort.ascending ? 'ascending' : 'descending') : 'none'}
+  >
+    {children}{' '}
+    {sort.column === column && (sort.ascending ? <BsCaretUpFill /> : <BsCaretDownFill />)}
+  </th>
+)
+
 const Users = () => {
   const { t, i18n } = useTranslation('userpage')
   const lang = i18n.language?.startsWith('nl') ? 'nl' : 'en'
@@ -146,19 +159,6 @@ const Users = () => {
       ascending: current.column === column ? !current.ascending : true
     }))
   }
-
-  // Header cell that can be clicked to sort
-  const SortHeader = ({ column, children }) => (
-    <th
-      onClick={() => onClickSort(column)}
-      className='text-nowrap'
-      style={{ cursor: 'pointer', userSelect: 'none' }}
-      aria-sort={sort.column === column ? (sort.ascending ? 'ascending' : 'descending') : 'none'}
-    >
-      {children}{' '}
-      {sort.column === column && (sort.ascending ? <BsCaretUpFill /> : <BsCaretDownFill />)}
-    </th>
-  )
 
   return (
     <>
@@ -227,10 +227,10 @@ const Users = () => {
             <tr>
               <th />
               {/* Sortable: name, birthday, email */}
-              <SortHeader column='name'>{t('name')}</SortHeader>
-              <SortHeader column='birthdate'>{t('birthday')}</SortHeader>
+              <SortHeader column='name' sort={sort} onSort={onClickSort}>{t('name')}</SortHeader>
+              <SortHeader column='birthdate' sort={sort} onSort={onClickSort}>{t('birthday')}</SortHeader>
               <Can I='view.extended' this='User'>
-                <SortHeader column='email'>{t('email')}</SortHeader>
+                <SortHeader column='email' sort={sort} onSort={onClickSort}>{t('email')}</SortHeader>
                 <th className='text-nowrap'>{t('phone')}</th>
                 <th className='text-nowrap'>{t('address')}</th>
                 <th className='text-nowrap'>{t('studentNo')}</th>

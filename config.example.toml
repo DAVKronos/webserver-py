@@ -32,5 +32,37 @@ expiration_minutes = 40320
 [authentication.refresh_token]
 expiration_minutes = 60
 
+# Optional: how long links to set a password stay valid (these are the defaults;
+# the final values haven't been decided yet).
+# [authentication.set_password_token]
+# invite_expiration_minutes = 2880   # new users, 48 hours
+# reset_expiration_minutes = 120     # "forgot password", 2 hours
+# reset_cooldown_seconds = 120       # min seconds between reset emails per address
+
+# Outgoing email (invites for new users, "forgot password").
+# These values are for the Mailpit container from docker-compose.yml: every mail
+# ends up in the inbox at http://localhost:8025, nothing is really sent.
+# Without a [mail] section mails aren't sent but printed to the backend's log.
+[mail]
+host = "mail"
+port = 1025
+security = "none"      # "starttls" (usually port 587), "ssl" (465) or "none"
+# username = "<smtp user>"
+# password = "<smtp password>"
+from_address = "noreply@kronos.nl"
+from_name = "D.A.V. Kronos"
+site_url = "http://localhost:8000"   # base of the links in emails
+
+# On the servers we send through Google Workspace, e.g.:
+# host = "smtp.gmail.com"
+# port = 587
+# security = "starttls"
+# username = "<sending account, e.g. noreply@kronos.nl>"
+# password = "<app password of that account (needs 2-step verification)>"
+# from_address = "<same account, or an alias it may send as>"
+# site_url = "https://kronos.nl"
+# Alternative: Workspace's SMTP relay (host = "smtp-relay.gmail.com"), set up by the
+# Workspace admin, which can allow the server's IP address instead of a password.
+
 [permissions.scopes]
 test = ["basic"]

@@ -52,6 +52,8 @@ const NewsItemCover = ({ newsItem }) => {
     </div>
   )
 }
+const NewsItemOldEntry = ({ item }) => <NewsItemCover newsItem={item} />
+
 const NewsItemsOld = () => {
   const { isLoading, isError, data: newsItems, error } = useQuery('newsitems', getNewsItems)
   const { t } = useTranslation('newsItemPage')
@@ -61,7 +63,6 @@ const NewsItemsOld = () => {
     console.log(newsItems.length);
   }
 
-  const Item = ({ item }) => <NewsItemCover newsItem={item} />
   return (
     <>
       <Row>
@@ -71,7 +72,7 @@ const NewsItemsOld = () => {
       </Row>
       <Row>
         {isLoading && <DefaultSpinner />}
-        {newsItems && newsItems.length > 0 && <Paginate data={newsItems} itemsPerPage={8} colSize={{ lg: 8 }} Item={Item} />}
+        {newsItems && newsItems.length > 0 && <Paginate data={newsItems} itemsPerPage={8} colSize={{ lg: 8 }} Item={NewsItemOldEntry} />}
       </Row>
       <Row>
         <Col lg={12}>

@@ -153,9 +153,15 @@
     "kronosCloud": "Kronos cloud",
     "admin": "Beheer",
     "forgotPassword": "Wachtwoord vergeten",
-    "resetPasswordSentMessage": "Wachtwoord is gereset. Volg de instructies uit de email.",
-    "resetPassword": "Wachtwoord resetten",
-    "incorrectCredentials": "Gebruikersnaam of wachtwoord onjuist."  
+    "resetPasswordSentMessage": "Als er een account met dit e-mailadres bestaat, hebben we er een link naartoe gestuurd om een nieuw wachtwoord in te stellen. Kijk ook in je spamfolder.",
+    "resetPassword": "Verstuur link",
+    "incorrectCredentials": "Gebruikersnaam of wachtwoord onjuist.",
+    "forgotPasswordExplanation": "Vul het e-mailadres van je account in, dan mailen we je een link om een nieuw wachtwoord in te stellen.",
+    "resetPasswordFailedMessage": "Er ging iets mis. Probeer het later opnieuw.",
+    "resendResetLink": "Link opnieuw versturen",
+    "resendResetLinkCooldown": "Link opnieuw versturen ({{time}})",
+    "resendWaitHint": "Je kunt over {{time}} opnieuw een link aanvragen.",
+    "resetPasswordResentMessage": "Als er een account met dit e-mailadres bestaat, hebben we opnieuw een link gestuurd om een nieuw wachtwoord in te stellen. Kijk ook in je spamfolder."
   },
   "footer": {
     "sponsors": "Sponsoren",
@@ -315,7 +321,19 @@
     "Committees": "Commissies",
     "changePassword": "Wachtwoord veranderen",
     "changePasswordSentMessage": "Wachtwoord is veranderd",
-    "unEqualPassword": "Wachtwoorden zijn niet hetzelfde"
+    "unEqualPassword": "Wachtwoorden zijn niet hetzelfde",
+    "setPassword": "Wachtwoord instellen",
+    "newPassword": "Nieuw wachtwoord",
+    "newPasswordConfirmation": "Herhaal nieuw wachtwoord",
+    "passwordTooShort": "Het wachtwoord moet minstens {{min}} tekens lang zijn.",
+    "passwordRejected": "Dit wachtwoord is niet toegestaan. Gebruik minstens {{min}} tekens (en niet extreem lang).",
+    "passwordSetMessage": "Je wachtwoord is ingesteld. Je kunt nu inloggen met je e-mailadres en nieuwe wachtwoord via het menu rechtsboven.",
+    "toHomePage": "Naar de homepagina",
+    "invalidResetLink": "Deze link is ongeldig, verlopen of al gebruikt.",
+    "requestNewLink": "Vraag een nieuwe link aan",
+    "somethingWentWrong": "Er ging iets mis. Probeer het later opnieuw.",
+    "newUserPasswordHint": "Optioneel: laat leeg om het nieuwe lid een link te mailen waarmee hij/zij zelf een wachtwoord instelt",
+    "inviteEmailFailed": "Het lid is aangemaakt, maar de e-mail met de link om een wachtwoord in te stellen kon niet worden verstuurd."
   },
   "contactPage": {
     "title": "Stuur ons een bericht"
@@ -497,7 +515,8 @@
       "unioncard_number": "Studentnummer",
       "bank_account_number": "IBAN-nummer",
       "joined_in": "Lid sinds (jaar)",
-      "license_number": "AU-licentienummer"
+      "license_number": "AU-licentienummer",
+      "password": "Wachtwoord"
     },
     "kronometer": {
       "name": "Naam",

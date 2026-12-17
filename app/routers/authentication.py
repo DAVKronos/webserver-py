@@ -1,7 +1,8 @@
 from typing import Annotated, Optional
-from fastapi import APIRouter, Form, Depends, Request, Security, Query
+from fastapi import APIRouter, BackgroundTasks, Form, Depends, Request, Security, Query
 from fastapi.responses import Response
 from fastapi.security import OAuth2PasswordRequestForm
+from pydantic import BaseModel, field_validator
 from sqlmodel import select, func, column
 from ..authentication import *
 from ..models.committees import Committee, CommitteeMember
@@ -10,6 +11,8 @@ from ..dependencies import Database
 from ..permissions import *
 from ..config import config
 from ..time_utils import now
+from ..mail import send_mail
+from ..set_password import allow_reset_email, reset_cooldown_seconds, set_password_mail, user_for_set_password_token, MIN_PASSWORD_LENGTH, MAX_PASSWORD_BYTES
 
 router = APIRouter(prefix="/auth")
 
@@ -43,21 +46,55 @@ async def endpoint_current_user(user_context: Annotated[UserContext, Depends(get
     return UserExtendedResponse.model_validate(user_context.user)
 
 
-# TODO: Implement
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    password: str
+
+    @field_validator("password")
+    @classmethod
+    def password_policy(cls, password: str) -> str:
+        if len(password) < MIN_PASSWORD_LENGTH:
+            raise ValueError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+        # bcrypt ignores everything after the first 72 bytes
+        if len(password.encode()) > MAX_PASSWORD_BYTES:
+            raise ValueError(f"Password can be at most {MAX_PASSWORD_BYTES} bytes")
+        return password
+
+
 @router.post("/forgot-password")
-async def forgot_password():
-    # generate temporary login token (validity xx hours)
-    # add field {can_reset_password: true}
-    # lookup user in db if last_reset is more than some time ago: set it to now() and return succes,
-    # send email
-    # 
-    return Response(200)
+async def forgot_password(data: ForgotPasswordRequest, database: Database, background_tasks: BackgroundTasks):
+    normalized_email = data.email.strip().lower()
+    user = None
+    if normalized_email:
+        query = select(User).where(func.lower(func.trim(User.email)) == normalized_email)
+        user = (await database.exec(query)).first()
+
+    # Same answer, and (by sending in the background) about the same timing, whether or not
+    # the account exists or is on cooldown, so this can't be used to find out who has an account.
+    if user and allow_reset_email(user.email):
+        background_tasks.add_task(send_mail, set_password_mail(user, "reset"))
+    return {
+        "detail": "If an account with this email address exists, we have sent it a link to set a new password.",
+        "cooldown_seconds": max(0, int(reset_cooldown_seconds())),
+    }
 
 
 @router.post("/reset-password")
-async def reset_password():
-    # requires valid token that  has {can_reset_password:true }
-    return Response(200)
+async def reset_password(data: ResetPasswordRequest, database: Database):
+    user = await user_for_set_password_token(database, data.token)
+    if not user:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="This link is invalid, expired or has already been used.")
+
+    user.password = hash_password(data.password)
+    user.updated_at = now()
+
+    database.add(user)
+    await database.commit()
+    return {"detail": "Password has been set."}
 
 @router.get("/permissions", response_model=List[Ability])
 async def get_permissions(database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):

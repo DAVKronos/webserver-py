@@ -121,7 +121,7 @@ const PhotoAlbum = (props) => {
 
   // Back to the overview with the same filter / number shown, at this album's card
   let listSearch = ''
-  try { listSearch = window.sessionStorage.getItem(ALBUM_LIST_KEY) || '' } catch (e) {}
+  try { listSearch = window.sessionStorage.getItem(ALBUM_LIST_KEY) || '' } catch (e) { /* storage unavailable: ignore */ }
   const backLink = `/photoalbums${listSearch}#album-${id}`
 
   // One request: the server removes the photos, their files and the album.
