@@ -113,6 +113,7 @@ class UserCreateResponse(UserExtendedResponse):
 
 class UserCreate(SQLModel):
     name: str
+    initials: Optional[str] = None
     email: str
     # Leave out to email the new user a link to set their own password.
     password: Optional[str] = None
@@ -122,7 +123,7 @@ class UserCreate(SQLModel):
     city: str
     sex: str
     phonenumber: str
-    user_type_id: str
+    user_type_id: int
     bank_account_number: str
     unioncard_number: str
     institution: str
