@@ -1,11 +1,12 @@
 from fastapi import APIRouter, HTTPException, Depends, status, Form, UploadFile, File
 from io import BytesIO
 from pathlib import Path
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.sql import extract
-from sqlmodel import select, or_
+from sqlmodel import select, or_, func
 from ..dependencies import Database
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Optional
 from pathlib import Path
 from ..models.user import *
 from ..models.committees import *
@@ -35,6 +36,32 @@ def _is_discoverable_user(user: User) -> bool:
 
 def _filter_discoverable_users(query):
     return query.where(User.user_type_id.in_(DISCOVERABLE_USER_TYPE_IDS))
+
+
+async def _ensure_email_available(
+    database: Database, email: str, exclude_user_id: Optional[int] = None
+) -> None:
+    """Reject duplicate emails case-insensitively before hitting DB constraints."""
+    normalized = email.strip().lower()
+    query = select(User.id).where(func.lower(func.trim(User.email)) == normalized)
+    if exclude_user_id is not None:
+        query = query.where(User.id != exclude_user_id)
+    if (await database.exec(query)).first() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A user with this email address already exists.",
+        )
+
+
+async def _save_user(database: Database, user: User) -> None:
+    database.add(user)
+    try:
+        await database.commit()
+    except IntegrityError:
+        await database.rollback()
+        await _ensure_email_available(database, user.email, exclude_user_id=user.id)
+        raise
+    await database.refresh(user)
 
 
 @router.get("")
@@ -128,12 +155,13 @@ async def update_user(
     ):
         raise HTTPException(status.HTTP_403_FORBIDDEN)
 
+    if "email" in user_dict:
+        await _ensure_email_available(database, user_dict["email"], exclude_user_id=id)
+
     user.sqlmodel_update(user_dict)
     user.updated_at = now()
 
-    database.add(user)
-    await database.commit()
-    await database.refresh(user)
+    await _save_user(database, user)
     return user
 
 # TODO: Remove old avatar if present
@@ -183,15 +211,15 @@ async def create_user(data: UserCreate, database: Database, user_context: Annota
     with a link to set their password (POST /users/{id}/send-password-email sends it again)."""
     if not user_can(user_context.permissions, CREATE, "User"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
-    
+
+    await _ensure_email_available(database, data.email)
+
     t = now()
 
     password_hash = unusable_password_hash()
     user = User.model_validate(data, update={'created_at': t, 'updated_at': t, 'password': password_hash})
-    
-    database.add(user)
-    await database.commit()
-    await database.refresh(user)
+
+    await _save_user(database, user)
 
     response = UserCreateResponse.model_validate(user)
     response.invite_email = await send_set_password_mail(user, "invite")

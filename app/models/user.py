@@ -1,4 +1,5 @@
 from typing import List, Literal, Optional, TYPE_CHECKING
+from pydantic import field_validator
 from sqlmodel import Field, Relationship, SQLModel
 from .base import TimestampModel
 from datetime import datetime, date
@@ -111,6 +112,15 @@ class UserCreateResponse(UserExtendedResponse):
     # to set one was "sent", "logged" (no [mail] configured) or "failed".
     invite_email: Optional[Literal["sent", "logged", "failed"]] = None
 
+def _normalize_email(email: Optional[str]) -> str:
+    if email is None:
+        raise ValueError("Email cannot be empty")
+    cleaned = email.strip()
+    if not cleaned:
+        raise ValueError("Email cannot be empty")
+    return cleaned
+
+
 class UserCreate(SQLModel):
     name: str
     initials: Optional[str] = None
@@ -129,6 +139,11 @@ class UserCreate(SQLModel):
     institution: str
     joined_in: int
 
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, email: str) -> str:
+        return _normalize_email(email)
+
 class UserUpdate(SQLModel):
     name: Optional[str] = None
     initials: Optional[str] = None
@@ -144,6 +159,11 @@ class UserUpdate(SQLModel):
     unioncard_number: Optional[str] = None
     institution: Optional[str] = None
     user_type_id: Optional[int] = None
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, email: Optional[str]) -> str:
+        return _normalize_email(email)
 
 
 ######################################
