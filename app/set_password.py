@@ -8,6 +8,7 @@ working.
 import hashlib
 import hmac
 import secrets
+import time
 from datetime import datetime, timedelta, timezone
 from html import escape
 from typing import Literal, Optional
@@ -26,6 +27,10 @@ Kind = Literal["invite", "reset"]
 # Minutes a link stays valid, overridable in [authentication.set_password_token].
 # OPEN DECISION: these defaults (48 h / 2 h) are a proposal, not agreed on yet.
 DEFAULT_EXPIRATION_MINUTES = {"invite": 48 * 60, "reset": 2 * 60}
+# Minimum seconds between forgot-password emails to the same address.
+DEFAULT_RESET_COOLDOWN_SECONDS = 45
+_MAX_COOLDOWN_ENTRIES = 10_000
+_reset_sent_until: dict[str, float] = {}
 
 # bcrypt only looks at the first 72 bytes.
 MIN_PASSWORD_LENGTH = 8
@@ -40,6 +45,34 @@ def _jwt_settings():
 def _expiration_minutes(kind: Kind) -> int:
     token_config = config["authentication"].get("set_password_token", {})
     return token_config.get(f"{kind}_expiration_minutes", DEFAULT_EXPIRATION_MINUTES[kind])
+
+
+def reset_cooldown_seconds() -> float:
+    token_config = config["authentication"].get("set_password_token", {})
+    return float(token_config.get("reset_cooldown_seconds", DEFAULT_RESET_COOLDOWN_SECONDS))
+
+
+def allow_reset_email(email: str, now_monotonic: Optional[float] = None) -> bool:
+    """Return True and record a cooldown deadline if this address may receive a reset mail."""
+    normalized = email.strip().lower()
+    if not normalized:
+        return False
+    cooldown = reset_cooldown_seconds()
+    if cooldown <= 0:
+        return True
+
+    current = time.monotonic() if now_monotonic is None else now_monotonic
+    if len(_reset_sent_until) >= _MAX_COOLDOWN_ENTRIES:
+        expired = [addr for addr, deadline in _reset_sent_until.items() if deadline <= current]
+        for addr in expired:
+            del _reset_sent_until[addr]
+
+    deadline = _reset_sent_until.get(normalized)
+    if deadline is not None and deadline > current:
+        return False
+
+    _reset_sent_until[normalized] = current + cooldown
+    return True
 
 
 def _password_fingerprint(password_hash: str) -> str:

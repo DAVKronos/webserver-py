@@ -12,7 +12,7 @@ from ..permissions import *
 from ..config import config
 from ..time_utils import now
 from ..mail import send_mail
-from ..set_password import set_password_mail, user_for_set_password_token, MIN_PASSWORD_LENGTH, MAX_PASSWORD_BYTES
+from ..set_password import allow_reset_email, reset_cooldown_seconds, set_password_mail, user_for_set_password_token, MIN_PASSWORD_LENGTH, MAX_PASSWORD_BYTES
 
 router = APIRouter(prefix="/auth")
 
@@ -67,15 +67,20 @@ class ResetPasswordRequest(BaseModel):
 
 @router.post("/forgot-password")
 async def forgot_password(data: ForgotPasswordRequest, database: Database, background_tasks: BackgroundTasks):
-    query = select(User) \
-        .where(func.lower(column("email")) == func.lower(data.email.strip()))
-    user = (await database.exec(query)).first()
+    normalized_email = data.email.strip().lower()
+    user = None
+    if normalized_email:
+        query = select(User).where(func.lower(func.trim(User.email)) == normalized_email)
+        user = (await database.exec(query)).first()
 
     # Same answer, and (by sending in the background) about the same timing, whether or not
-    # the account exists, so this can't be used to find out who has an account.
-    if user:
+    # the account exists or is on cooldown, so this can't be used to find out who has an account.
+    if user and allow_reset_email(user.email):
         background_tasks.add_task(send_mail, set_password_mail(user, "reset"))
-    return {"detail": "If an account with this email address exists, we have sent it a link to set a new password."}
+    return {
+        "detail": "If an account with this email address exists, we have sent it a link to set a new password.",
+        "cooldown_seconds": max(0, int(reset_cooldown_seconds())),
+    }
 
 
 @router.post("/reset-password")

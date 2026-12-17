@@ -159,6 +159,8 @@
     "forgotPasswordExplanation": "Vul het e-mailadres van je account in, dan mailen we je een link om een nieuw wachtwoord in te stellen.",
     "resetPasswordFailedMessage": "Er ging iets mis. Probeer het later opnieuw.",
     "resendResetLink": "Link opnieuw versturen",
+    "resendResetLinkCooldown": "Link opnieuw versturen ({{time}})",
+    "resendWaitHint": "Je kunt over {{time}} opnieuw een link aanvragen.",
     "resetPasswordResentMessage": "Als er een account met dit e-mailadres bestaat, hebben we opnieuw een link gestuurd om een nieuw wachtwoord in te stellen. Kijk ook in je spamfolder."
   },
   "footer": {
