@@ -4,6 +4,22 @@ import { useTranslation } from 'react-i18next'
 import { BsTypeBold, BsTypeItalic, BsBlockquoteLeft, BsListUl, BsListOl, BsLink45Deg, BsImage, BsTable } from 'react-icons/bs'
 import Markdown from './Markdown'
 
+// Toolbar button; onMouseDown preventDefault keeps the selection in the textarea
+const ToolButton = ({ title, onClick, disabled, children }) => (
+  <Button
+    variant='primary'
+    size='sm'
+    className='markdown-editor__button'
+    title={title}
+    aria-label={title}
+    disabled={disabled}
+    onMouseDown={(e) => e.preventDefault()}
+    onClick={onClick}
+  >
+    {children}
+  </Button>
+)
+
 // Markdown editor: a textarea with a green toolbar (headings, bold, italic, quote, lists, link, image, table)
 // and a Write / Preview switch. Shortcuts: Ctrl/Cmd + B (bold), I (italic), K (link).
 // Used for FormField type 'markdown' (see FormField.js). Styling: MarkdownEditor.scss.
@@ -140,22 +156,6 @@ const MarkdownEditor = ({ value, setValue, invalid, label, ...props }) => {
     if (key === 'k') { e.preventDefault(); link() }
   }
 
-  // Toolbar button; onMouseDown preventDefault keeps the selection in the textarea
-  const ToolButton = ({ title, onClick, children }) => (
-    <Button
-      variant='primary'
-      size='sm'
-      className='markdown-editor__button'
-      title={title}
-      aria-label={title}
-      disabled={preview}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  )
-
   return (
     <div className={`markdown-editor ${invalid ? 'is-invalid' : ''}`}>
       {/* Label on the left, Write / Preview switch on the right (active one filled, other one outline) */}
@@ -171,25 +171,25 @@ const MarkdownEditor = ({ value, setValue, invalid, label, ...props }) => {
         <div className='d-flex flex-wrap align-items-center'>
           <ButtonGroup className='mr-2'>
             {[1, 2, 3, 4, 5, 6].map(level => (
-              <ToolButton key={level} title={t('markdown.heading', { level })} onClick={() => heading(level)}>
+              <ToolButton key={level} title={t('markdown.heading', { level })} disabled={preview} onClick={() => heading(level)}>
                 {/* h1, h3, h5 are italic on the website, so the buttons are too */}
                 <span className={level % 2 === 1 ? 'font-italic' : ''}>H{level}</span>
               </ToolButton>
             ))}
           </ButtonGroup>
           <ButtonGroup className='mr-2'>
-            <ToolButton title={t('markdown.bold') + ' (Ctrl+B)'} onClick={() => wrap('**', t('markdown.boldText'))}><BsTypeBold /></ToolButton>
-            <ToolButton title={t('markdown.italic') + ' (Ctrl+I)'} onClick={() => wrap('*', t('markdown.italicText'))}><BsTypeItalic /></ToolButton>
-            <ToolButton title={t('markdown.blockquote')} onClick={blockquote}><BsBlockquoteLeft /></ToolButton>
+            <ToolButton title={t('markdown.bold') + ' (Ctrl+B)'} disabled={preview} onClick={() => wrap('**', t('markdown.boldText'))}><BsTypeBold /></ToolButton>
+            <ToolButton title={t('markdown.italic') + ' (Ctrl+I)'} disabled={preview} onClick={() => wrap('*', t('markdown.italicText'))}><BsTypeItalic /></ToolButton>
+            <ToolButton title={t('markdown.blockquote')} disabled={preview} onClick={blockquote}><BsBlockquoteLeft /></ToolButton>
           </ButtonGroup>
           <ButtonGroup className='mr-2'>
-            <ToolButton title={t('markdown.bulletList')} onClick={() => list(false)}><BsListUl /></ToolButton>
-            <ToolButton title={t('markdown.numberedList')} onClick={() => list(true)}><BsListOl /></ToolButton>
+            <ToolButton title={t('markdown.bulletList')} disabled={preview} onClick={() => list(false)}><BsListUl /></ToolButton>
+            <ToolButton title={t('markdown.numberedList')} disabled={preview} onClick={() => list(true)}><BsListOl /></ToolButton>
           </ButtonGroup>
           <ButtonGroup className='mr-2'>
-            <ToolButton title={t('markdown.link') + ' (Ctrl+K)'} onClick={link}><BsLink45Deg /></ToolButton>
-            <ToolButton title={t('markdown.image')} onClick={image}><BsImage /></ToolButton>
-            <ToolButton title={t('markdown.table')} onClick={table}><BsTable /></ToolButton>
+            <ToolButton title={t('markdown.link') + ' (Ctrl+K)'} disabled={preview} onClick={link}><BsLink45Deg /></ToolButton>
+            <ToolButton title={t('markdown.image')} disabled={preview} onClick={image}><BsImage /></ToolButton>
+            <ToolButton title={t('markdown.table')} disabled={preview} onClick={table}><BsTable /></ToolButton>
           </ButtonGroup>
         </div>
       </div>

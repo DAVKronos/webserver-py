@@ -38,6 +38,7 @@ const DotsToggle = React.forwardRef(({ onClick, label }, ref) => (
     <BsThreeDotsVertical aria-hidden='true' />
   </button>
 ))
+DotsToggle.displayName = 'DotsToggle'
 
 const ItemMenu = ({ editTo, onRemove, t }) => {
   const [confirm, setConfirm] = useState(false)

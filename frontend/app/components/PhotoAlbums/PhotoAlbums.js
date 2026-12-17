@@ -48,7 +48,7 @@ function PhotoAlbums () {
 
   // Remember the list state for the album page's back button
   useEffect(() => {
-    try { window.sessionStorage.setItem(ALBUM_LIST_KEY, location.search) } catch (e) {}
+    try { window.sessionStorage.setItem(ALBUM_LIST_KEY, location.search) } catch (e) { /* storage unavailable: ignore */ }
   }, [location.search])
 
   // Coming back from an album (#album-123): scroll that card into view
