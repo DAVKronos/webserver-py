@@ -12,20 +12,20 @@ const MailingListRouter = () => {
         path='/admin/mailinglists/new'
         component={NewMailingList}
         action='create'
-        subject='Mailinglist'
+        subject='MailingList'
       />
       <PrivateRoute
         path='/admin/mailinglists/:id/edit'
         component={EditMailingList}
-        action='update'
-        subject='Mailinglist'
+        action='edit'
+        subject='MailingList'
       />
       <PrivateRoute
         exact
         path='/admin/mailinglists'
         component={MailingLists}
-        action='read'
-        subject='Mailinglist'
+        action='view'
+        subject='MailingList'
       />
     </Switch>
   )

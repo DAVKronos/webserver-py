@@ -237,10 +237,17 @@
       "name": "Naam",
       "description": "Omschrijving",
       "local_part": "Lokaal deel (voor de @)",
-      "Committee_id": "Commissie",
-      "alias_ids": "Aliassen",
-      "user_ids": "Leden",
       "mailinglist_ids": "Mailinglijsten"
+    },
+    "mailingLists": {
+      "users": "Geregistreerde leden",
+      "selectUser": "Selecteer een lid",
+      "addUser": "Lid toevoegen",
+      "member": "Naam",
+      "email": "E-mailadres",
+      "standaloneEmails": "Losse e-mailadressen",
+      "addEmail": "E-mailadres toevoegen",
+      "saved": "Mailinglijst opgeslagen."
     },
     "alias": {
       "name": "Naam",

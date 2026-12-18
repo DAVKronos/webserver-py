@@ -299,6 +299,19 @@ CREATE TABLE public.mailing_list_members (
 );
 
 
+-- public.mailing_list_emails definition
+
+CREATE TABLE public.mailing_list_emails (
+	id serial4 NOT NULL,
+	mailing_list_id int4 NOT NULL,
+	email varchar NOT NULL,
+	created_at timestamp NULL,
+	updated_at timestamp NULL,
+	CONSTRAINT mailing_list_emails_pkey PRIMARY KEY (id),
+	CONSTRAINT mailing_list_emails_mailing_list_id_fkey FOREIGN KEY (mailing_list_id) REFERENCES public.mailing_lists(id) ON DELETE CASCADE
+);
+
+
 -- public.news_items definition
 
 -- Drop table

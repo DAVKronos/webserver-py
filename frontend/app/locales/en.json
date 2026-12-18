@@ -238,10 +238,17 @@
       "name": "Name",
       "description": "Description",
       "local_part": "Local part",
-      "Committee_id": "Committee",
-      "alias_ids": "Aliases",
-      "user_ids": "Members",
       "mailinglist_ids": "Mailinglists"
+    },
+    "mailingLists": {
+      "users": "Registered users",
+      "selectUser": "Select a user",
+      "addUser": "Add user",
+      "member": "Name",
+      "email": "Email address",
+      "standaloneEmails": "Standalone email addresses",
+      "addEmail": "Add email address",
+      "saved": "Mailing list saved."
     },
     "alias": {
       "name": "Name",
@@ -295,4 +302,3 @@
     
   }
 }
-

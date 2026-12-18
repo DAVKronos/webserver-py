@@ -11,15 +11,41 @@ function getMailingLists () {
 function createMailingList (data) {
   return restCall('mailinglists', {
     method: 'POST',
-    data: { mailinglist: data }
+    data
   }).then((res) => res.data)
 }
 
 function updateMailingList (id, data) {
   return restCall(`mailinglists/${id}`, {
-    method: 'PUT',
-    data: { mailinglist: data }
+    method: 'PATCH',
+    data
   }).then((res) => res.data)
+}
+
+function addMailingListMember (id, userId) {
+  return restCall(`mailinglists/${id}/members`, {
+    method: 'POST',
+    data: { user_id: userId }
+  }).then((res) => res.data)
+}
+
+function removeMailingListMember (id, membershipId) {
+  return restCall(`mailinglists/${id}/memberships/${membershipId}`, {
+    method: 'DELETE'
+  })
+}
+
+function addMailingListEmail (id, email) {
+  return restCall(`mailinglists/${id}/emails`, {
+    method: 'POST',
+    data: { email }
+  }).then((res) => res.data)
+}
+
+function removeMailingListEmail (id, emailId) {
+  return restCall(`mailinglists/${id}/emails/${emailId}`, {
+    method: 'DELETE'
+  })
 }
 
 function removeMailingList (id) {
@@ -31,5 +57,9 @@ export {
   removeMailingList,
   updateMailingList,
   getMailingList,
-  createMailingList
+  createMailingList,
+  addMailingListMember,
+  removeMailingListMember,
+  addMailingListEmail,
+  removeMailingListEmail
 }
