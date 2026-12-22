@@ -15,6 +15,11 @@ class Folder(SQLModel, table=True):
     documents: List["Document"] = Relationship(back_populates="folder")
 
 
+class FolderCreate(SQLModel):
+    name: str
+    folder_id: Optional[int] = None
+
+
 class Document(TimestampModel, table=True):
     __tablename__ = "documents"
 

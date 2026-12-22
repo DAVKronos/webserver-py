@@ -1,15 +1,21 @@
 from datetime import date as Date
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Optional
-from fastapi import APIRouter, Depends, File as UploadFileField, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File as UploadFileField, Form, HTTPException, UploadFile, status
+from sqlalchemy import delete
 from sqlalchemy.orm import selectinload
 from sqlmodel import select
 
 from ..authentication import get_current_user
 from ..dependencies import Database
-from ..models.documents import Folder, Document, DocumentResponse
-from ..file_utils import store_file
-from ..permissions import CREATE, EDIT, UserContext, user_can
+from ..models.documents import Folder, FolderCreate, Document, DocumentResponse
+from ..models.announcement import Announcement
+from ..file_utils import delete_file_from_disk, store_file
+from ..models.files import File
+from ..models.news_item import NewsItem
+from ..models.photos import Photo
+from ..models.user import User
+from ..permissions import CREATE, DELETE, EDIT, UserContext, user_can
 from ..time_utils import now
 
 router = APIRouter()
@@ -45,12 +51,111 @@ async def get_all_folders(database: Database):
     return result.all()
 
 
+@router.post("/folders", response_model=Folder, status_code=status.HTTP_201_CREATED)
+async def create_folder(
+    folder: Annotated[FolderCreate, Body(embed=True)],
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+):
+    if not user_can(user_context.permissions, CREATE, "File"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
+
+    if folder.folder_id is not None and not await database.get(Folder, folder.folder_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Parent folder not found")
+
+    new_folder = Folder(name=folder.name, parent_folder_id=folder.folder_id)
+    database.add(new_folder)
+    await database.commit()
+    await database.refresh(new_folder)
+    return new_folder
+
+
 @router.get("/folders/{id}", response_model=Folder)
 async def get_one_folder(id: int, database: Database):
     folder = await database.get(Folder, id)
     if not folder:
         raise HTTPException(status_code=404, detail="Folder not found")
     return folder
+
+
+@router.delete("/folders/{id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_folder(
+    id: int,
+    database: Database,
+    user_context: Annotated[UserContext, Depends(get_current_user)],
+):
+    if not user_can(user_context.permissions, DELETE, "File"):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Not enough permissions.")
+
+    folder = await database.get(Folder, id)
+    if not folder:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Folder not found")
+
+    folders = (await database.exec(select(Folder))).all()
+    children_by_parent: dict[int, list[Folder]] = {}
+    for child in folders:
+        if child.parent_folder_id is not None:
+            children_by_parent.setdefault(child.parent_folder_id, []).append(child)
+
+    folder_ids = []
+    pending = [folder]
+    while pending:
+        current = pending.pop()
+        if current.id is None or current.id in folder_ids:
+            continue
+        folder_ids.append(current.id)
+        pending.extend(children_by_parent.get(current.id, []))
+
+    query = (
+        select(Document)
+        .where(Document.folder_id.in_(folder_ids))
+        .options(selectinload(Document.file))
+    )
+    documents = (await database.exec(query)).all()
+    files_by_id: dict[int, File] = {}
+
+    for document in documents:
+        if document.file and document.file.id is not None:
+            files_by_id[document.file.id] = document.file
+        await database.delete(document)
+
+    await database.flush()
+    file_ids = list(files_by_id)
+    externally_referenced_file_ids = set()
+    if file_ids:
+        reference_queries = (
+            select(Document.file_id).where(Document.file_id.in_(file_ids)),
+            select(Announcement.photo_file_id).where(Announcement.photo_file_id.in_(file_ids)),
+            select(NewsItem.photo_file_id).where(NewsItem.photo_file_id.in_(file_ids)),
+            select(Photo.file_id).where(Photo.file_id.in_(file_ids)),
+            select(Photo.thumbnail_file_id).where(Photo.thumbnail_file_id.in_(file_ids)),
+            select(User.avatar_file_id).where(User.avatar_file_id.in_(file_ids)),
+        )
+        for reference_query in reference_queries:
+            externally_referenced_file_ids.update(
+                (await database.exec(reference_query)).all()
+            )
+
+    files_to_delete = {
+        file_id: db_file
+        for file_id, db_file in files_by_id.items()
+        if file_id not in externally_referenced_file_ids
+    }
+
+    for db_file in files_to_delete.values():
+        await database.delete(db_file)
+
+    await database.flush()
+    for folder_id in reversed(folder_ids):
+        await database.exec(delete(Folder).where(Folder.id == folder_id))
+
+    await database.commit()
+
+    for db_file in files_to_delete.values():
+        delete_file_from_disk(db_file)
+
+    return None
+
 
 @router.get("/folders/{id}/folders", response_model=list[Folder])
 async def get_subfolders(id: int, database: Database):
