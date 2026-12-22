@@ -16,6 +16,7 @@ from ..permissions import *
 from ..file_utils import delete_file_from_disk, store_file
 from ..image_utils import compress_image
 from ..set_password import send_set_password_mail, unusable_password_hash
+from ..user_service import DUMMY_USER_ID, delete_user as delete_user_account
 import json
 
 # All user endpoints need authentication
@@ -125,15 +126,21 @@ async def get_one(id: int, database: Database, user_context: Annotated[UserConte
 
 @router.delete("/{id}")
 async def delete_user(id: int, database: Database, user_context: Annotated[UserContext, Depends(get_current_user)]):
+    if id == DUMMY_USER_ID:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The dummy user cannot be deleted.",
+        )
+
     user = await database.get(User, id)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
     if not user_can(user_context.permissions, DELETE, "User", user):
         raise HTTPException(status.HTTP_403_FORBIDDEN)
-    
-    await database.delete(user)
-    await database.commit()
+
+    if not await delete_user_account(database, id):
+        raise HTTPException(status_code=404, detail="User not found")
 
 @router.patch("/{id}", response_model=UserExtendedResponse)
 async def update_user(
